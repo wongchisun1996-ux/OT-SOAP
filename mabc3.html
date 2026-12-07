@@ -416,7 +416,7 @@
   <nav class="navbar">
     <a href="index.html" class="brand">常模與臨床輔助系統</a>
     <div class="nav-links">
-      <a href="index.html">首頁</a>
+      <a href="index.html">報告系統 (首頁)</a>
       <a href="soap.html">SOAP 病歷庫</a>
       <a href="bot2.html">BOT-2</a>
       <a href="vmi6.html">VMI-6</a>
@@ -613,7 +613,7 @@
       <h3 style="font-size:15px; margin:14px 0 8px 0;">📝 臨床病歷摘要（可直接貼入或傳送至報告系統）：</h3>
       <div class="summary-box" id="clinicalSummaryText"></div>
       <div class="action-row no-print" style="margin-top:0;">
-        <button type="button" class="btn" style="background:var(--primary); color:white; flex:1.2; min-width:200px;" onclick="sendToReportSystem()">📤 傳送至報告系統 (SOAP)</button>
+        <button type="button" class="btn" style="background:var(--primary); color:white; flex:1.2; min-width:200px;" onclick="sendToReportSystem()">📤 傳送至報告系統 (index.html)</button>
         <button type="button" class="btn" style="background:var(--success); color:white; flex:1; min-width:170px;" onclick="copyReport(false)">📋 複製臨床文字摘要</button>
         <button type="button" class="btn btn-ghost" onclick="copyReport(true)">📊 複製完整明細版</button>
       </div>
@@ -882,7 +882,7 @@ const BAND_CONFIG = {
       "B&L3": {
         domain: "BL", domainZh: "平衡與移動", code: "B&L3*", name: "單腳之字形跳躍 Zigzag Hopping (左右腳各兩次加總滿分 10)",
         desc: "動態平衡 / 快速爆發動作（雙側計分）", type: "hops_bilateral_leg",
-        postureOpts: ["姿勢：難以維持頭部穩定位置", "姿勢控制：身體顯得僵硬或軟弱無力", "下肢控制：缺乏彈性／膝蓋僵直平腳落地", "上下肢協調：未使用雙臂擺動協助跳躍"],
+        postureOpts: ["姿勢：難以維持頭部穩定位置", "姿勢控制：身體顯得僵硬或軟弱無力", "下肢控制：缺乏彈性／膝蓋僵直平腳落地／落地絆倒", "上下肢協調：未使用雙臂擺動協助跳躍"],
         adaptOpts: ["空間：難以維持在墊子邊界內跳躍", "時間：動作緩慢費力或過快失誤", "施力：落地難以吸收衝擊力"]
       }
     }
@@ -2083,7 +2083,7 @@ function queryMABC3Norms() {
   document.getElementById("qualTableWrap").style.display = "block";
   document.getElementById("qualSummaryBody").innerHTML = qualRows;
 
-  // 生成 SOAP 臨床文字摘要
+  // 生成臨床文字摘要
   const clientName = document.getElementById("clientName").value.trim();
   const assessor = document.getElementById("assessor").value.trim();
   const testDate = document.getElementById("testDate").value;
@@ -2113,7 +2113,7 @@ function queryMABC3Norms() {
     `\n\n【各分測驗原始表現與量表分數明細】\n` + detailLines.join("\n") +
     (qualLines.length > 0 ? `\n\n【質性動作觀察摘要】\n` + qualLines.join("\n") : "");
 
-  // 儲存結構化報告封包供報告系統讀取
+  // 儲存結構化報告封包供報告系統 (index.html) 讀取
   lastReportPayload = {
     tool: "MABC-3",
     timestamp: new Date().toISOString(),
@@ -2159,7 +2159,7 @@ function queryMABC3Norms() {
   document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
 }
 
-// 9. 報告系統對接：一鍵傳送至 SOAP / 報告頁面與 JSON 匯出
+// 9. 報告系統對接：一鍵傳送至報告系統 (index.html) 與 JSON 匯出
 async function sendToReportSystem() {
   if (!lastReportPayload) {
     queryMABC3Norms();
@@ -2175,8 +2175,8 @@ async function sendToReportSystem() {
     await navigator.clipboard.writeText(lastSummaryPlain);
   } catch (e) {}
 
-  if (confirm("✅ 評估結果與臨床摘要已儲存至系統暫存區並複製到剪貼簿！\n\n是否立即前往「SOAP 病歷庫 / 報告系統」自動帶入？")) {
-    window.location.href = "soap.html?import=mabc3";
+  if (confirm("✅ 評估結果與臨床摘要已儲存至系統暫存區並複製到剪貼簿！\n\n是否立即前往「報告系統 (index.html)」自動帶入？")) {
+    window.location.href = "index.html?import=mabc3";
   }
 }
 
@@ -2244,7 +2244,7 @@ async function copyReport(isDetailed) {
   const text = isDetailed ? lastSummaryDetailed : lastSummaryPlain;
   try {
     await navigator.clipboard.writeText(text);
-    alert(isDetailed ? "✅ 已複製含分數明細與質性觀察的完整報告！" : "✅ 已複製臨床文字摘要！可直接貼入 SOAP 病歷庫。");
+    alert(isDetailed ? "✅ 已複製含分數明細與質性觀察的完整報告！" : "✅ 已複製臨床文字摘要！可直接貼入報告系統。");
   } catch (e) {
     alert("複製失敗，請手動選取文字複製。");
   }
