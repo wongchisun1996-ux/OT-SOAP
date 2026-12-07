@@ -135,28 +135,16 @@
     white-space: nowrap;
   }
 
-  .btn-print {
-    background: #16a34a;
-    color: #fff;
-  }
+  .btn-print { background: #16a34a; color: #fff; }
   .btn-print:hover { background: #15803d; }
 
-  .btn-save {
-    background: #2563eb;
-    color: #fff;
-  }
+  .btn-save { background: #2563eb; color: #fff; }
   .btn-save:hover { background: #1d4ed8; }
 
-  .btn-secondary {
-    background: #475569;
-    color: #fff;
-  }
+  .btn-secondary { background: #475569; color: #fff; }
   .btn-secondary:hover { background: #334155; }
 
-  .btn-danger {
-    background: #991b1b;
-    color: #fff;
-  }
+  .btn-danger { background: #991b1b; color: #fff; }
   .btn-danger:hover { background: #7f1d1d; }
 
   /* 帳號與個案快速管理列 */
@@ -202,9 +190,7 @@
       flex-direction: column;
       align-items: stretch;
     }
-    .toolbar-brand {
-      justify-content: center;
-    }
+    .toolbar-brand { justify-content: center; }
     .tab-group {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -229,19 +215,10 @@
       flex-direction: column;
       align-items: stretch;
     }
-    .case-bar-group {
-      width: 100%;
-    }
-    .case-bar select, .case-bar input {
-      font-size: 16px;
-    }
-    #academicYearControl {
-      width: 128px;
-    }
-    #caseSelector {
-      flex: 1;
-      min-width: 160px;
-    }
+    .case-bar-group { width: 100%; }
+    .case-bar select, .case-bar input { font-size: 16px; }
+    #academicYearControl { width: 128px; }
+    #caseSelector { flex: 1; min-width: 160px; }
   }
 
   /* ================= A4 紙張與跨裝置縮放外層容器 ================= */
@@ -274,14 +251,14 @@
     overflow: visible;
   }
 
-  /* 精準 210mm x 297mm A4 頁面 (對齊 Word 邊界：上14mm, 下11mm, 左18mm, 右18mm) */
+  /* 精準 210mm x 297mm A4 頁面 */
   .a4-page {
     width: 210mm;
     min-width: 210mm;
     min-height: 297mm;
     background: #ffffff;
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    padding: 14mm 18mm 11mm 18mm;
+    padding: 13mm 18mm 10mm 18mm;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -291,12 +268,12 @@
   }
 
   .a4-page.daily-page {
-    padding-top: 15mm;
+    padding-top: 14mm;
   }
 
   .page-inner {
     width: 100%;
-    transform-origin: top center;
+    transform-origin: top left;
   }
 
   /* ================= 澳門特殊奧運會會徽精準定位 ================= */
@@ -312,7 +289,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: -6mm;
+    margin-top: -5mm;
     margin-bottom: 2px;
   }
 
@@ -357,7 +334,7 @@
     margin-bottom: 6px;
   }
 
-  /* ================= 報告主表格 (獨立區塊堆疊，視覺無縫相連，分頁永遠完整封口) ================= */
+  /* ================= 報告主表格 ================= */
   .report-stack {
     width: 100%;
     max-width: 174mm;
@@ -373,7 +350,6 @@
     margin: 0;
   }
 
-  /* 螢幕與單頁模式下相鄰區塊合併頂線避免雙倍粗線 */
   table.report-table + table.report-table {
     margin-top: -1px;
   }
@@ -388,27 +364,32 @@
 
   table.report-table tr.sec-header td {
     background-color: #D9D9D9 !important;
-    height: 7.5mm;
+    height: 7.2mm;
     vertical-align: middle;
     font-weight: normal;
     padding: 2px 6px;
   }
 
   table.report-table tr.info-row td {
-    height: 7.5mm;
+    height: 7.2mm;
     vertical-align: middle;
   }
 
   table.report-table tr.content-row td {
-    min-height: 14mm;
-    height: 15mm;
     padding: 4px 6px;
   }
 
   table.report-table tr.sign-row td {
-    height: 12mm;
+    height: 11.5mm;
     vertical-align: middle;
   }
+
+  /* 螢幕預覽時的預設高度（讓空白表格在螢幕上看起比例勻稱） */
+  .box-h-lg { height: 36mm; }
+  .box-h-md { height: 27mm; }
+  .box-h-sm { height: 23mm; }
+  .box-h-xl { height: 48mm; }
+  .box-h-closing-goal { height: 34mm; }
 
   /* 評估日期與出生日期同一行不折行排版 */
   .date-pair-row {
@@ -417,12 +398,8 @@
     white-space: nowrap;
     line-height: 1.35;
   }
-  .date-pair-row + .date-pair-row {
-    margin-top: 2px;
-  }
-  .date-pair-row span {
-    flex-shrink: 0;
-  }
+  .date-pair-row + .date-pair-row { margin-top: 2px; }
+  .date-pair-row span { flex-shrink: 0; }
   .date-pair-row .date-input {
     flex: 1;
     min-width: 0;
@@ -580,9 +557,7 @@
     min-height: 18px;
   }
 
-  .multi-select-trigger.is-placeholder {
-    color: #64748b;
-  }
+  .multi-select-trigger.is-placeholder { color: #64748b; }
 
   .multi-select-trigger::after {
     content: "▾";
@@ -613,9 +588,7 @@
     padding: 4px 0;
   }
 
-  .multi-select-dropdown.open .multi-select-menu {
-    display: block;
-  }
+  .multi-select-dropdown.open .multi-select-menu { display: block; }
 
   .multi-select-menu label {
     display: flex;
@@ -629,9 +602,7 @@
     margin: 0;
   }
 
-  .multi-select-menu label:hover {
-    background: #f1f5f9;
-  }
+  .multi-select-menu label:hover { background: #f1f5f9; }
 
   .multi-select-menu input[type="checkbox"] {
     width: 14px;
@@ -661,11 +632,9 @@
     font-weight: bold;
     vertical-align: middle;
   }
-  .chk-item.checked .chk-box::after {
-    content: "✓";
-  }
+  .chk-item.checked .chk-box::after { content: "✓"; }
 
-  /* 可編輯多行區塊 (自動隨內容長高，列印無捲軸) */
+  /* 可編輯多行區塊 */
   .editable-area {
     width: 100%;
     min-height: 12mm;
@@ -682,9 +651,7 @@
     font-style: italic;
   }
 
-  .editable-area:focus {
-    background: #fffbeb;
-  }
+  .editable-area:focus { background: #fffbeb; }
 
   .obs-line {
     display: flex;
@@ -723,9 +690,7 @@
     font-size: 9.5pt;
     outline: none;
   }
-  .cell-input:focus {
-    background: #fef9c3;
-  }
+  .cell-input:focus { background: #fef9c3; }
 
   /* 頁尾 */
   .doc-footer {
@@ -739,9 +704,7 @@
     align-items: center;
   }
 
-  .daily-page .doc-footer {
-    max-width: 168mm;
-  }
+  .daily-page .doc-footer { max-width: 168mm; }
 
   .daily-controls {
     display: flex;
@@ -750,7 +713,7 @@
     justify-content: center;
   }
 
-  /* ================= 列印專用 CSS (自動調整與防裁切引擎) ================= */
+  /* ================= 列印專用 CSS (自動調整與緊湊消除多餘空白) ================= */
   @media print {
     html, body {
       width: 210mm !important;
@@ -768,12 +731,8 @@
       gap: 0 !important;
       display: block !important;
     }
-    .doc-section {
-      display: none !important;
-    }
-    .doc-section.active {
-      display: block !important;
-    }
+    .doc-section { display: none !important; }
+    .doc-section.active { display: block !important; }
     .a4-responsive-wrapper {
       height: auto !important;
       display: block !important;
@@ -785,15 +744,15 @@
       margin-bottom: 0 !important;
     }
 
-    /* 模式 A：自動縮放適應單頁 A4 */
+    /* 模式 A：自動縮放塞入單頁 A4 */
     body.print-fit-single .a4-page {
       width: 210mm !important;
-      height: 296.5mm !important;
+      height: 296mm !important;
       min-height: 0 !important;
-      max-height: 296.5mm !important;
+      max-height: 296mm !important;
       overflow: hidden !important;
       margin: 0 !important;
-      padding: 12mm 16mm 10mm 16mm !important;
+      padding: 10mm 16mm 9mm 16mm !important;
       box-shadow: none !important;
       page-break-after: always;
       break-after: page;
@@ -805,23 +764,39 @@
       break-after: auto !important;
     }
 
-    /* 模式 B：多頁自然分頁 — 每個獨立區塊完整封口，跨頁絕不缺上下框線 */
+    /* 模式 B：多頁自然分頁 — 取消空白格子死板高度，隨文字實際長度緊湊排版，消除大片空白 */
     body.print-multi-page .a4-page {
       width: 210mm !important;
       height: auto !important;
       min-height: 0 !important;
       margin: 0 !important;
-      padding: 12mm 18mm 12mm 18mm !important;
+      padding: 11mm 18mm 11mm 18mm !important;
       box-shadow: none !important;
       display: block !important;
     }
 
-    body.print-multi-page table.report-table + table.report-table {
-      margin-top: 0 !important;
+    body.print-multi-page .box-h-lg,
+    body.print-multi-page .box-h-md,
+    body.print-multi-page .box-h-sm,
+    body.print-multi-page .box-h-xl,
+    body.print-multi-page .box-h-closing-goal {
+      height: auto !important;
+      min-height: 14mm !important;
     }
 
-    body.print-multi-page table.report-block-keep,
-    body.print-multi-page tr.sec-header,
+    body.print-multi-page .editable-area {
+      min-height: 10mm !important;
+    }
+
+    body.print-multi-page table.report-table + table.report-table {
+      margin-top: -1px !important;
+    }
+
+    /* 僅在標題列與緊鄰的第一行之間避免斷開，允許長文字內容區塊自然跨頁不留大空白 */
+    body.print-multi-page tr.sec-header {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
     body.print-multi-page tr.info-row,
     body.print-multi-page tr.sign-row,
     body.print-multi-page table.inner-table,
@@ -838,28 +813,17 @@
       -moz-appearance: none !important;
     }
 
-    .multi-select-trigger {
-      padding-right: 0 !important;
-    }
+    .multi-select-trigger { padding-right: 0 !important; }
+    .multi-select-trigger::after { display: none !important; }
+    .multi-select-trigger.is-placeholder { color: transparent !important; }
 
-    .multi-select-trigger::after {
-      display: none !important;
-    }
-
-    .multi-select-trigger.is-placeholder {
-      color: transparent !important;
-    }
-
-    /* 隱藏瀏覽器原生日期選擇器日曆小圖示，列印更美觀 */
     input[type="date"]::-webkit-calendar-picker-indicator,
     input[type="date"]::-webkit-inner-spin-button {
       display: none !important;
       -webkit-appearance: none !important;
     }
 
-    .editable-area:empty::before {
-      content: "" !important;
-    }
+    .editable-area:empty::before { content: "" !important; }
   }
 </style>
 </head>
@@ -937,7 +901,7 @@
 
           <div class="report-stack">
             <!-- 區塊 1：基本資料 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 24%;">
                 <col style="width: 7.3%;">
@@ -1026,57 +990,57 @@
             </table>
 
             <!-- 區塊 2：臨床觀察 / 評估工具 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>臨床觀察 / 評估工具</td>
               </tr>
               <tr class="content-row">
-                <td style="height:36mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入臨床觀察及標準化評估工具結果..."></div></td>
+                <td class="box-h-lg"><div class="editable-area" contenteditable="true" data-placeholder="請輸入臨床觀察及標準化評估工具結果..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 3：主要問題 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>主要問題</td>
               </tr>
               <tr class="content-row">
-                <td style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請條列個案目前主要功能問題..."></div></td>
+                <td class="box-h-md"><div class="editable-area" contenteditable="true" data-placeholder="請條列個案目前主要功能問題..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 4：學年目標 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>學年目標</td>
               </tr>
               <tr class="content-row">
-                <td style="height:28mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年治療/訓練目標..."></div></td>
+                <td class="box-h-md"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年治療/訓練目標..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 5：治療/訓練項目 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>治療/訓練項目</td>
               </tr>
               <tr class="content-row">
-                <td style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入預計進行之治療/訓練介入項目..."></div></td>
+                <td class="box-h-md"><div class="editable-area" contenteditable="true" data-placeholder="請輸入預計進行之治療/訓練介入項目..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 6：建議/總結 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>建議/總結</td>
               </tr>
               <tr class="content-row">
-                <td style="height:24mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校配合建議及總結..."></div></td>
+                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校配合建議及總結..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 7：簽名欄 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 50%;">
                 <col style="width: 50%;">
@@ -1121,7 +1085,7 @@
 
           <div class="report-stack">
             <!-- 區塊 1：基本資料 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 24%;">
                 <col style="width: 7.3%;">
@@ -1207,7 +1171,7 @@
             </table>
 
             <!-- 區塊 2：本學年的跟進問題 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>本學年的跟進問題</td>
               </tr>
@@ -1446,47 +1410,47 @@
             </table>
 
             <!-- 區塊 4：現在的主要問題 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>現在的主要問題</td>
               </tr>
               <tr class="content-row">
-                <td><div class="editable-area" contenteditable="true" data-placeholder="請輸入現在的主要問題..."></div></td>
+                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入現在的主要問題..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 5：新學年目標 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>新學年目標</td>
               </tr>
               <tr class="content-row">
-                <td><div class="editable-area" contenteditable="true" data-placeholder="請輸入新學年治療目標..."></div></td>
+                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入新學年治療目標..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 6：治療/訓練項目 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>治療/訓練項目</td>
               </tr>
               <tr class="content-row">
-                <td><div class="editable-area" contenteditable="true" data-placeholder="請輸入治療/訓練項目..."></div></td>
+                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入治療/訓練項目..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 7：建議/總結 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>建議/總結</td>
               </tr>
               <tr class="content-row">
-                <td><div class="editable-area" contenteditable="true" data-placeholder="請輸入建議/總結..."></div></td>
+                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入建議/總結..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 8：簽名欄 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 50%;">
                 <col style="width: 50%;">
@@ -1531,7 +1495,7 @@
 
           <div class="report-stack">
             <!-- 區塊 1：基本資料 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 24%;">
                 <col style="width: 7.3%;">
@@ -1617,47 +1581,47 @@
             </table>
 
             <!-- 區塊 2：本學年的跟進問題 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>本學年的跟進問題</td>
               </tr>
               <tr class="content-row">
-                <td style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年的跟進問題..."></div></td>
+                <td class="box-h-md"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年的跟進問題..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 3：本學年進展狀況 (臨床觀察 / 評估工具) -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>本學年進展狀況 (臨床觀察 / 評估工具)</td>
               </tr>
               <tr class="content-row">
-                <td style="height:48mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年進展狀況（臨床觀察及評估工具結果）..."></div></td>
+                <td class="box-h-xl"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年進展狀況（臨床觀察及評估工具結果）..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 4：現在的主要問題 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>現在的主要問題</td>
               </tr>
               <tr class="content-row">
-                <td style="height:28mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入目前尚存問題（或填寫已達預期目標）..."></div></td>
+                <td class="box-h-md"><div class="editable-area" contenteditable="true" data-placeholder="請輸入目前尚存問題（或填寫已達預期目標）..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 5：建議/結案原因 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <tr class="sec-header">
                 <td>建議/結案原因</td>
               </tr>
               <tr class="content-row">
-                <td style="height:34mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校後續建議及結案原因..."></div></td>
+                <td class="box-h-closing-goal"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校後續建議及結案原因..."></div></td>
               </tr>
             </table>
 
             <!-- 區塊 6：簽名欄 -->
-            <table class="report-table report-block-keep">
+            <table class="report-table">
               <colgroup>
                 <col style="width: 50%;">
                 <col style="width: 50%;">
@@ -1724,22 +1688,18 @@
               </colgroup>
               <tr class="daily-meta">
                 <td>姓名：<input type="text" class="inline-input sync-name" style="width:30mm;"></td>
-                <td>服務時間：<input type="text" class="inline-input" placeholder="如 10:00-10:40" style="width:36mm;"></td>
-                <td>日期：<input type="date" class="date-input" style="width:32mm;"></td>
+                <td>日期：<input type="date" class="date-input default-today" style="width:36mm;"></td>
+                <td>時間：<input type="text" class="inline-input" placeholder="10:00-10:40" style="width:32mm;"></td>
               </tr>
               <tr class="daily-body">
                 <td colspan="3">
-                  <div>內容：</div>
+                  <div>治療項目內容及進度：</div>
                   <div class="editable-area" contenteditable="true" style="min-height:48mm;"></div>
                 </td>
               </tr>
               <tr class="daily-sign">
-                <td colspan="3">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span>治療師 / 訓練員簽名：<input type="text" class="inline-input sync-therapist" style="width:35mm;"></span>
-                    <span>家長簽名：<input type="text" class="inline-input" style="width:35mm;"></span>
-                  </div>
-                </td>
+                <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
+                <td>家長簽名：<input type="text" class="inline-input" style="width:26mm;"></td>
               </tr>
             </table>
 
@@ -1752,22 +1712,18 @@
               </colgroup>
               <tr class="daily-meta">
                 <td>姓名：<input type="text" class="inline-input sync-name" style="width:30mm;"></td>
-                <td>服務時間：<input type="text" class="inline-input" placeholder="如 10:00-10:40" style="width:36mm;"></td>
-                <td>日期：<input type="date" class="date-input" style="width:32mm;"></td>
+                <td>日期：<input type="date" class="date-input" style="width:36mm;"></td>
+                <td>時間：<input type="text" class="inline-input" placeholder="10:00-10:40" style="width:32mm;"></td>
               </tr>
               <tr class="daily-body">
                 <td colspan="3">
-                  <div>內容：</div>
+                  <div>治療項目內容及進度：</div>
                   <div class="editable-area" contenteditable="true" style="min-height:48mm;"></div>
                 </td>
               </tr>
               <tr class="daily-sign">
-                <td colspan="3">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span>治療師 / 訓練員簽名：<input type="text" class="inline-input sync-therapist" style="width:35mm;"></span>
-                    <span>家長簽名：<input type="text" class="inline-input" style="width:35mm;"></span>
-                  </div>
-                </td>
+                <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
+                <td>家長簽名：<input type="text" class="inline-input" style="width:26mm;"></td>
               </tr>
             </table>
 
@@ -1780,28 +1736,24 @@
               </colgroup>
               <tr class="daily-meta">
                 <td>姓名：<input type="text" class="inline-input sync-name" style="width:30mm;"></td>
-                <td>服務時間：<input type="text" class="inline-input" placeholder="如 10:00-10:40" style="width:36mm;"></td>
-                <td>日期：<input type="date" class="date-input" style="width:32mm;"></td>
+                <td>日期：<input type="date" class="date-input" style="width:36mm;"></td>
+                <td>時間：<input type="text" class="inline-input" placeholder="10:00-10:40" style="width:32mm;"></td>
               </tr>
               <tr class="daily-body">
                 <td colspan="3">
-                  <div>內容：</div>
+                  <div>治療項目內容及進度：</div>
                   <div class="editable-area" contenteditable="true" style="min-height:48mm;"></div>
                 </td>
               </tr>
               <tr class="daily-sign">
-                <td colspan="3">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span>治療師 / 訓練員簽名：<input type="text" class="inline-input sync-therapist" style="width:35mm;"></span>
-                    <span>家長簽名：<input type="text" class="inline-input" style="width:35mm;"></span>
-                  </div>
-                </td>
+                <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
+                <td>家長簽名：<input type="text" class="inline-input" style="width:26mm;"></td>
               </tr>
             </table>
           </div>
 
           <div class="doc-footer">
-            <span>表格更新日期︰2024/11/12</span>
+            <span>表格更新日期︰2025/07/22</span>
             <span>澳門特殊奧運會</span>
           </div>
         </div>
@@ -1812,152 +1764,39 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'mso_therapy_emr_cases_v4';
-  const ROLE_KEY = 'mso_therapy_account_role';
-  let currentTabId = 'initial';
+  const STORAGE_KEY_CASES = 'mso_rehab_cases_v2';
+  const STORAGE_KEY_ROLE = 'mso_therapist_role_v2';
+  const STORAGE_KEY_YEAR = 'mso_academic_year_v2';
+  const STORAGE_KEY_PRINT_MODE = 'mso_print_mode_v2';
 
-  // ==================== 0. 跨裝置 A4 紙張等比例響應式縮放引擎 ====================
-  function updateResponsiveA4Scale() {
-    const wrappers = document.querySelectorAll('.a4-responsive-wrapper');
-    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-    const horizontalPadding = viewportWidth < 860 ? 16 : 40;
-    const availableWidth = Math.max(280, viewportWidth - horizontalPadding);
-
-    wrappers.forEach(wrapper => {
-      const page = wrapper.querySelector('.a4-page');
-      if (!page) return;
-      page.style.transform = 'none';
-      wrapper.style.height = 'auto';
-
-      const naturalWidth = page.offsetWidth;
-      const naturalHeight = page.offsetHeight;
-
-      if (naturalWidth > 0 && availableWidth < naturalWidth) {
-        const scale = availableWidth / naturalWidth;
-        page.style.transform = `scale(${scale})`;
-        wrapper.style.height = `${Math.ceil(naturalHeight * scale)}px`;
-      } else {
-        page.style.transform = 'none';
-        wrapper.style.height = 'auto';
-      }
-    });
-  }
-
-  window.addEventListener('resize', updateResponsiveA4Scale);
-  window.addEventListener('orientationchange', () => setTimeout(updateResponsiveA4Scale, 150));
-
-  document.addEventListener('input', (e) => {
-    if (e.target.classList && (e.target.classList.contains('editable-area') || e.target.classList.contains('obs-val'))) {
-      updateResponsiveA4Scale();
-    }
-  });
-
-  // ==================== 1. 自動學年判定 (每年 9 月 1 日跨學年) ====================
-  function getAutoAcademicYear() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth() + 1;
-    return m >= 9 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  function getAutoAcademicYear(dateObj = new Date()) {
+    const year = dateObj.getFullYear();
+    const month = dateObj.getMonth() + 1;
+    const startYear = (month >= 9) ? year : year - 1;
+    return `${startYear}-${startYear + 1}`;
   }
 
   function updateAllAcademicYears(val) {
+    const cleanVal = (val || '').trim() || getAutoAcademicYear();
     document.querySelectorAll('.academic-year-display').forEach(el => {
-      el.textContent = val;
+      el.textContent = cleanVal;
     });
+    localStorage.setItem(STORAGE_KEY_YEAR, cleanVal);
   }
 
-  // ==================== 2. 治療師帳號角色切換 ====================
-  function applyAccountRole(role) {
-    localStorage.setItem(ROLE_KEY, role);
-    document.querySelectorAll('.therapy-role-display').forEach(el => {
-      el.textContent = role;
-    });
-    document.querySelectorAll('.daily-therapy-select').forEach(sel => {
-      sel.value = role;
-    });
-  }
+  function calculateDetailedAge(dobStr, refDateStr) {
+    if (!dobStr) return '';
+    const dob = new Date(dobStr + 'T00:00:00');
+    const ref = refDateStr ? new Date(refDateStr + 'T00:00:00') : new Date();
+    if (isNaN(dob.getTime()) || isNaN(ref.getTime()) || ref < dob) return '';
 
-  // ==================== 3. 分頁切換 ====================
-  function switchTab(tabId, btnEl) {
-    currentTabId = tabId;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    document.querySelectorAll('.doc-section').forEach(sec => sec.classList.remove('active'));
-    document.getElementById('sec-' + tabId).classList.add('active');
-    setTimeout(updateResponsiveA4Scale, 10);
-  }
-
-  // ==================== 4. 勾選框與「曾接受治療」多選下拉選單 ====================
-  function toggleCheck(el) {
-    el.classList.toggle('checked');
-  }
-
-  function toggleMultiSelect(triggerEl) {
-    const dropdown = triggerEl.closest('.multi-select-dropdown');
-    const isOpen = dropdown.classList.contains('open');
-    document.querySelectorAll('.multi-select-dropdown.open').forEach(d => d.classList.remove('open'));
-    if (!isOpen) dropdown.classList.add('open');
-  }
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.multi-select-dropdown')) {
-      document.querySelectorAll('.multi-select-dropdown.open').forEach(d => d.classList.remove('open'));
-    }
-  });
-
-  function updateMultiSelect(checkboxEl) {
-    const dropdown = checkboxEl.closest('.multi-select-dropdown');
-    const allChecks = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
-    if (checkboxEl.value === '無' && checkboxEl.checked) {
-      allChecks.forEach(cb => { if (cb.value !== '無') cb.checked = false; });
-    } else if (checkboxEl.value !== '無' && checkboxEl.checked) {
-      allChecks.forEach(cb => { if (cb.value === '無') cb.checked = false; });
-    }
-    const selected = allChecks.filter(cb => cb.checked).map(cb => cb.value);
-    setMultiSelectValues(dropdown, selected);
-  }
-
-  function setMultiSelectValues(dropdown, valuesArr) {
-    const trigger = dropdown.querySelector('.multi-select-trigger');
-    const allChecks = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
-    allChecks.forEach(cb => {
-      cb.checked = valuesArr.includes(cb.value);
-    });
-    dropdown.dataset.values = valuesArr.join('、');
-    if (valuesArr.length > 0) {
-      trigger.textContent = valuesArr.join('、');
-      trigger.classList.remove('is-placeholder');
-    } else {
-      trigger.textContent = '請選擇(可多選)';
-      trigger.classList.add('is-placeholder');
-    }
-  }
-
-  // ==================== 5. 精準年齡計算引擎 (X歲Y個月Z日) ====================
-  function parseFlexibleDate(str) {
-    if (!str) return null;
-    const clean = str.trim().replace(/[年\.\/]/g, '-').replace(/[月日]/g, '');
-    const parts = clean.split('-').filter(Boolean);
-    if (parts.length !== 3) return null;
-    const y = parseInt(parts[0], 10);
-    const m = parseInt(parts[1], 10) - 1;
-    const d = parseInt(parts[2], 10);
-    const dt = new Date(y, m, d);
-    if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) {
-      return dt;
-    }
-    return null;
-  }
-
-  function calculateExactAge(dobDate, evalDate) {
-    if (!dobDate || !evalDate || evalDate < dobDate) return '';
-    let years = evalDate.getFullYear() - dobDate.getFullYear();
-    let months = evalDate.getMonth() - dobDate.getMonth();
-    let days = evalDate.getDate() - dobDate.getDate();
+    let years = ref.getFullYear() - dob.getFullYear();
+    let months = ref.getMonth() - dob.getMonth();
+    let days = ref.getDate() - dob.getDate();
 
     if (days < 0) {
       months -= 1;
-      const prevMonthLastDay = new Date(evalDate.getFullYear(), evalDate.getMonth(), 0).getDate();
+      const prevMonthLastDay = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
       days += prevMonthLastDay;
     }
     if (months < 0) {
@@ -1968,174 +1807,286 @@
   }
 
   function handleDateChange(inputEl) {
-    const page = inputEl.closest('.a4-page');
-    if (!page) return;
-    const evalInput = page.querySelector('.sync-evaldate');
-    const dobInput = page.querySelector('.sync-dob');
-    const ageInput = page.querySelector('.sync-age');
-    if (evalInput && dobInput && ageInput) {
-      const d1 = parseFlexibleDate(dobInput.value);
-      const d2 = parseFlexibleDate(evalInput.value);
-      const ageStr = calculateExactAge(d1, d2);
-      if (ageStr) ageInput.value = ageStr;
+    const table = inputEl.closest('table');
+    if (!table) return;
+    const dobInput = table.querySelector('.sync-dob');
+    const evalInput = table.querySelector('.sync-evaldate');
+    const ageInput = table.querySelector('.sync-age');
+
+    if (dobInput && ageInput) {
+      const dobVal = dobInput.value;
+      const refVal = (evalInput && evalInput.value) ? evalInput.value : new Date().toISOString().split('T')[0];
+      const ageStr = calculateDetailedAge(dobVal, refVal);
+      if (ageStr) {
+        ageInput.value = ageStr;
+      }
+    }
+    if (inputEl.classList.contains('sync-evaldate') && inputEl.value) {
+      const d = new Date(inputEl.value + 'T00:00:00');
+      if (!isNaN(d.getTime())) {
+        const autoYr = getAutoAcademicYear(d);
+        document.getElementById('academicYearControl').value = autoYr;
+        updateAllAcademicYears(autoYr);
+      }
     }
   }
 
-  // ==================== 6. 跨報告基本資料一鍵同步 ====================
-  function syncBasicInfoAcrossReports() {
-    const activeSec = document.getElementById('sec-' + currentTabId);
-    const syncClasses = [
-      'sync-name', 'sync-gender', 'sync-evaldate', 'sync-dob', 'sync-age',
-      'sync-school', 'sync-placement', 'sync-startdate',
-      'sync-mode', 'sync-freq', 'sync-location', 'sync-diag',
-      'sync-medhist', 'sync-cond', 'sync-therapist', 'sync-evalno'
-    ];
+  function toggleMultiSelect(triggerEl) {
+    const dropdown = triggerEl.closest('.multi-select-dropdown');
+    const isOpen = dropdown.classList.contains('open');
+    document.querySelectorAll('.multi-select-dropdown.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) dropdown.classList.add('open');
+  }
 
-    syncClasses.forEach(cls => {
-      const source = activeSec.querySelector('.' + cls);
-      if (!source) return;
-      const isTextContent = source.hasAttribute('contenteditable');
-      const val = isTextContent ? source.textContent.trim() : source.value;
-      if (val !== '') {
-        document.querySelectorAll('.' + cls).forEach(target => {
-          if (target.hasAttribute('contenteditable')) {
-            target.textContent = val;
-          } else {
-            target.value = val;
-          }
-        });
+  function updateMultiSelect(checkboxEl) {
+    const dropdown = checkboxEl.closest('.multi-select-dropdown');
+    const checkboxes = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
+    if (checkboxEl.value === '無' && checkboxEl.checked) {
+      checkboxes.forEach(cb => { if (cb.value !== '無') cb.checked = false; });
+    } else if (checkboxEl.value !== '無' && checkboxEl.checked) {
+      const noneCb = checkboxes.find(cb => cb.value === '無');
+      if (noneCb) noneCb.checked = false;
+    }
+    const selected = checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+    setMultiSelectValues(dropdown, selected);
+  }
+
+  function setMultiSelectValues(dropdown, valuesArr) {
+    const trigger = dropdown.querySelector('.multi-select-trigger');
+    const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => { cb.checked = valuesArr.includes(cb.value); });
+    dropdown.dataset.values = valuesArr.join('、');
+    if (valuesArr.length > 0) {
+      trigger.textContent = valuesArr.join('、');
+      trigger.classList.remove('is-placeholder');
+    } else {
+      trigger.textContent = '請選擇(可多選)';
+      trigger.classList.add('is-placeholder');
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.multi-select-dropdown')) {
+      document.querySelectorAll('.multi-select-dropdown.open').forEach(el => el.classList.remove('open'));
+    }
+  });
+
+  /* ================= 跨裝置 A4 預覽縮放 ================= */
+  function adjustResponsiveA4Scale() {
+    const wrappers = document.querySelectorAll('.doc-section.active .a4-responsive-wrapper');
+    const viewportWidth = window.innerWidth;
+    const horizontalPadding = viewportWidth < 600 ? 16 : 32;
+    const availableWidth = Math.max(280, viewportWidth - horizontalPadding);
+
+    wrappers.forEach(wrapper => {
+      const page = wrapper.querySelector('.a4-page');
+      if (!page) return;
+      page.style.transform = '';
+      wrapper.style.height = '';
+
+      const naturalWidth = page.offsetWidth || 794;
+      const naturalHeight = page.offsetHeight || 1123;
+
+      if (availableWidth < naturalWidth) {
+        const scale = availableWidth / naturalWidth;
+        page.style.transform = `scale(${scale})`;
+        wrapper.style.height = `${Math.ceil(naturalHeight * scale)}px`;
+      } else {
+        page.style.transform = 'none';
+        wrapper.style.height = 'auto';
       }
     });
-
-    const sourcePast = activeSec.querySelector('.sync-past-therapy');
-    if (sourcePast) {
-      const vals = sourcePast.dataset.values ? sourcePast.dataset.values.split('、').filter(Boolean) : [];
-      document.querySelectorAll('.sync-past-therapy').forEach(target => {
-        setMultiSelectValues(target, vals);
-      });
-    }
-
-    alert('已將目前頁面的個案基本資料同步更新至所有報告與日報！');
   }
 
-  // ==================== 7. 日報動態增減頁數 ====================
+  window.addEventListener('resize', adjustResponsiveA4Scale);
+
+  /* ================= 列印模式與自動縮放調整 (消除空白) ================= */
+  function changePrintMode(mode) {
+    document.body.classList.remove('print-fit-single', 'print-multi-page');
+    document.body.classList.add('print-' + mode);
+    localStorage.setItem(STORAGE_KEY_PRINT_MODE, mode);
+    resetSinglePageFitScale();
+  }
+
+  function resetSinglePageFitScale() {
+    document.querySelectorAll('.page-inner').forEach(inner => {
+      inner.style.zoom = '';
+      inner.style.transform = '';
+      inner.style.width = '100%';
+    });
+  }
+
+  function applySinglePageFitScale() {
+    resetSinglePageFitScale();
+    if (!document.body.classList.contains('print-fit-single')) return;
+
+    const activePages = document.querySelectorAll('.doc-section.active .a4-page');
+    // 296mm 扣掉上下邊距 19mm 與頁尾 8mm，可用內容高度約 269mm (~1016px)
+    const maxContentHeightPx = 1015;
+
+    activePages.forEach(page => {
+      const inner = page.querySelector('.page-inner');
+      if (!inner) return;
+      const contentHeight = inner.scrollHeight;
+      if (contentHeight > maxContentHeightPx) {
+        const ratio = Math.max(0.55, maxContentHeightPx / contentHeight);
+        // 同時套用 zoom 與標準寬度調整，完整兼容 Chrome / Edge / iOS Safari 列印引擎
+        inner.style.zoom = ratio.toFixed(4);
+      }
+    });
+  }
+
+  function triggerSmartPrint() {
+    document.querySelectorAll('.a4-page').forEach(p => p.style.transform = 'none');
+    document.querySelectorAll('.a4-responsive-wrapper').forEach(w => w.style.height = 'auto');
+    applySinglePageFitScale();
+    setTimeout(() => {
+      window.print();
+    }, 80);
+  }
+
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('.a4-page').forEach(p => p.style.transform = 'none');
+    document.querySelectorAll('.a4-responsive-wrapper').forEach(w => w.style.height = 'auto');
+    applySinglePageFitScale();
+  });
+
+  window.addEventListener('afterprint', () => {
+    resetSinglePageFitScale();
+    adjustResponsiveA4Scale();
+  });
+
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.doc-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('sec-' + tabName).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+    setTimeout(adjustResponsiveA4Scale, 15);
+  }
+
+  function applyAccountRole(role) {
+    document.querySelectorAll('.therapy-role-display').forEach(el => el.textContent = role);
+    document.querySelectorAll('.daily-therapy-select').forEach(sel => sel.value = role);
+    localStorage.setItem(STORAGE_KEY_ROLE, role);
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
   function addDailyPage() {
     const container = document.getElementById('daily-pages-container');
     const firstWrapper = container.querySelector('.a4-responsive-wrapper');
     const cloneWrapper = firstWrapper.cloneNode(true);
-    cloneWrapper.querySelectorAll('input').forEach(inp => {
-      if (!inp.classList.contains('sync-name') && !inp.classList.contains('sync-therapist') && !inp.classList.contains('sync-evalno')) {
+    cloneWrapper.querySelectorAll('input[type="text"], input[type="date"]').forEach(inp => {
+      if (!inp.classList.contains('sync-name') && !inp.classList.contains('sync-evalno') && !inp.classList.contains('sync-therapist')) {
         inp.value = '';
       }
     });
-    cloneWrapper.querySelectorAll('.editable-area').forEach(div => div.innerHTML = '');
-    const currentRole = document.getElementById('therapistAccountRole').value;
+    cloneWrapper.querySelectorAll('.editable-area').forEach(area => area.innerHTML = '');
+    const role = document.getElementById('therapistAccountRole').value;
     const sel = cloneWrapper.querySelector('.daily-therapy-select');
-    if (sel) sel.value = currentRole;
+    if (sel) sel.value = role;
     container.appendChild(cloneWrapper);
-    updateResponsiveA4Scale();
+    adjustResponsiveA4Scale();
   }
 
   function removeLastDailyPage() {
     const container = document.getElementById('daily-pages-container');
     const wrappers = container.querySelectorAll('.a4-responsive-wrapper');
-    if (wrappers.length <= 1) {
-      alert('至少需保留 1 頁日報表單。');
-      return;
-    }
-    if (confirm('確定要移除最後一頁日報嗎？')) {
+    if (wrappers.length > 1) {
       container.removeChild(wrappers[wrappers.length - 1]);
-      updateResponsiveA4Scale();
-    }
-  }
-
-  // ==================== 8. 智慧型列印與自動單頁縮放引擎 ====================
-  function changePrintMode(mode) {
-    document.body.classList.remove('print-fit-single', 'print-multi-page');
-    document.body.classList.add('print-' + mode);
-  }
-
-  function triggerSmartPrint() {
-    const mode = document.getElementById('printModeSelect').value;
-    changePrintMode(mode);
-
-    const activeSection = document.getElementById('sec-' + currentTabId);
-    const wrappers = activeSection.querySelectorAll('.a4-responsive-wrapper');
-    const pages = activeSection.querySelectorAll('.a4-page');
-
-    wrappers.forEach(w => { w.style.height = 'auto'; });
-    pages.forEach(p => { p.style.transform = 'none'; });
-
-    if (mode === 'fit-single') {
-      pages.forEach(page => {
-        const inner = page.querySelector('.page-inner');
-        if (!inner) return;
-        inner.style.transform = 'none';
-        inner.style.width = '100%';
-
-        const maxContentHeightPx = 1020;
-        const actualHeightPx = inner.scrollHeight;
-
-        if (actualHeightPx > maxContentHeightPx) {
-          const scale = Math.max(0.55, maxContentHeightPx / actualHeightPx);
-          inner.style.transform = `scale(${scale})`;
-          inner.style.width = `${(100 / scale).toFixed(2)}%`;
-        }
-      });
+      adjustResponsiveA4Scale();
     } else {
-      pages.forEach(page => {
-        const inner = page.querySelector('.page-inner');
-        if (inner) {
-          inner.style.transform = 'none';
-          inner.style.width = '100%';
-        }
-      });
-    }
-
-    setTimeout(() => {
-      window.print();
-    }, 100);
-  }
-
-  window.addEventListener('afterprint', () => {
-    document.querySelectorAll('.page-inner').forEach(inner => {
-      inner.style.transform = 'none';
-      inner.style.width = '100%';
-    });
-    updateResponsiveA4Scale();
-  });
-
-  // ==================== 9. 個案病歷本機儲存與載入系統 ====================
-  function getAllCases() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch (e) {
-      return {};
+      alert('至少需保留一頁日報表格。');
     }
   }
 
-  function refreshCaseSelector(selectedName = '') {
-    const cases = getAllCases();
-    const sel = document.getElementById('caseSelector');
-    sel.innerHTML = '<option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>';
-    Object.keys(cases).sort().forEach(name => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = `${name} (更新於 ${cases[name].updatedAt || ''})`;
-      if (name === selectedName) opt.selected = true;
-      sel.appendChild(opt);
-    });
+  function syncBasicInfoAcrossReports() {
+    const activeSec = document.querySelector('.doc-section.active');
+    if (!activeSec) return;
+
+    const getVal = (cls) => {
+      const el = activeSec.querySelector('.' + cls);
+      return el ? el.value : '';
+    };
+
+    const name = getVal('sync-name');
+    const gender = getVal('sync-gender');
+    const evaldate = getVal('sync-evaldate');
+    const dob = getVal('sync-dob');
+    const age = getVal('sync-age');
+    const school = getVal('sync-school');
+    const placement = getVal('sync-placement');
+    const startdate = getVal('sync-startdate');
+    const mode = getVal('sync-mode');
+    const location = getVal('sync-location');
+    const diag = getVal('sync-diag');
+    const medhist = getVal('sync-medhist');
+    const cond = getVal('sync-cond');
+    const therapist = getVal('sync-therapist');
+    const evalno = getVal('sync-evalno');
+
+    const freqEl = activeSec.querySelector('.sync-freq');
+    const freqText = freqEl ? freqEl.textContent.trim() : '';
+
+    const pastDropdown = activeSec.querySelector('.sync-past-therapy');
+    const pastValues = pastDropdown && pastDropdown.dataset.values
+      ? pastDropdown.dataset.values.split('、').filter(Boolean)
+      : [];
+
+    const setAll = (cls, val) => {
+      if (val === undefined || val === '') return;
+      document.querySelectorAll('.' + cls).forEach(el => el.value = val);
+    };
+
+    setAll('sync-name', name);
+    setAll('sync-gender', gender);
+    setAll('sync-evaldate', evaldate);
+    setAll('sync-dob', dob);
+    setAll('sync-age', age);
+    setAll('sync-school', school);
+    setAll('sync-placement', placement);
+    setAll('sync-startdate', startdate);
+    setAll('sync-mode', mode);
+    setAll('sync-location', location);
+    setAll('sync-diag', diag);
+    setAll('sync-medhist', medhist);
+    setAll('sync-cond', cond);
+    setAll('sync-therapist', therapist);
+    setAll('sync-evalno', evalno);
+
+    if (freqText) {
+      document.querySelectorAll('.sync-freq').forEach(el => el.textContent = freqText);
+    }
+
+    if (pastDropdown) {
+      document.querySelectorAll('.sync-past-therapy').forEach(dd => setMultiSelectValues(dd, pastValues));
+    }
+
+    alert('已將目前頁面的個案基本資料同步套用至初評、跟進、結案及日報！');
   }
 
   function serializeWorkspace() {
     const workspace = document.querySelector('.workspace');
-    const inputs = Array.from(workspace.querySelectorAll('input')).map(el => el.value);
+    const inputs = Array.from(workspace.querySelectorAll('input[type="text"], input[type="date"]')).map(el => el.value);
     const selects = Array.from(workspace.querySelectorAll('select')).map(el => el.value);
     const editables = Array.from(workspace.querySelectorAll('[contenteditable="true"]')).map(el => el.innerHTML);
     const checks = Array.from(workspace.querySelectorAll('.chk-item')).map(el => el.classList.contains('checked'));
-    const multiSelects = Array.from(workspace.querySelectorAll('.multi-select-dropdown')).map(el => el.dataset.values || '');
+    const multiSelects = Array.from(workspace.querySelectorAll('.multi-select-dropdown')).map(dd => dd.dataset.values || '');
     const dailyPageCount = document.querySelectorAll('#daily-pages-container .a4-responsive-wrapper').length;
-    return { inputs, selects, editables, checks, multiSelects, dailyPageCount };
+
+    return {
+      dailyPageCount,
+      inputs,
+      selects,
+      editables,
+      checks,
+      multiSelects,
+      role: document.getElementById('therapistAccountRole').value,
+      academicYear: document.getElementById('academicYearControl').value,
+      updatedAt: new Date().toLocaleString('zh-Hant')
+    };
   }
 
   function deserializeWorkspace(data) {
@@ -2144,12 +2095,13 @@
     while (container.querySelectorAll('.a4-responsive-wrapper').length > 1) {
       container.removeChild(container.lastChild);
     }
-    for (let i = 1; i < (data.dailyPageCount || 1); i++) {
+    const targetDailyCount = data.dailyPageCount || 1;
+    for (let i = 1; i < targetDailyCount; i++) {
       addDailyPage();
     }
 
     const workspace = document.querySelector('.workspace');
-    const inputs = workspace.querySelectorAll('input');
+    const inputs = workspace.querySelectorAll('input[type="text"], input[type="date"]');
     const selects = workspace.querySelectorAll('select');
     const editables = workspace.querySelectorAll('[contenteditable="true"]');
     const checks = workspace.querySelectorAll('.chk-item');
@@ -2159,10 +2111,7 @@
     (data.selects || []).forEach((val, idx) => { if (selects[idx]) selects[idx].value = val; });
     (data.editables || []).forEach((html, idx) => { if (editables[idx]) editables[idx].innerHTML = html; });
     (data.checks || []).forEach((isChk, idx) => {
-      if (checks[idx]) {
-        if (isChk) checks[idx].classList.add('checked');
-        else checks[idx].classList.remove('checked');
-      }
+      if (checks[idx]) checks[idx].classList.toggle('checked', !!isChk);
     });
     (data.multiSelects || []).forEach((valStr, idx) => {
       if (multiSelects[idx]) {
@@ -2170,111 +2119,135 @@
         setMultiSelectValues(multiSelects[idx], arr);
       }
     });
-    updateResponsiveA4Scale();
+
+    if (data.role) {
+      document.getElementById('therapistAccountRole').value = data.role;
+      applyAccountRole(data.role);
+    }
+    if (data.academicYear) {
+      document.getElementById('academicYearControl').value = data.academicYear;
+      updateAllAcademicYears(data.academicYear);
+    }
+    adjustResponsiveA4Scale();
+  }
+
+  function getSavedCases() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_CASES) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function refreshCaseSelector(selectedKey = '') {
+    const sel = document.getElementById('caseSelector');
+    const cases = getSavedCases();
+    sel.innerHTML = '<option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>';
+    Object.keys(cases).forEach(key => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = `${key} (${cases[key].role || ''} | 更新: ${cases[key].updatedAt || ''})`;
+      if (key === selectedKey) opt.selected = true;
+      sel.appendChild(opt);
+    });
   }
 
   function saveCurrentCase() {
-    const activeSec = document.getElementById('sec-' + currentTabId);
-    const nameInput = activeSec.querySelector('.sync-name');
-    let caseName = nameInput ? nameInput.value.trim() : '';
-    if (!caseName) {
-      caseName = prompt('請輸入個案姓名作為病歷存檔名稱：');
-      if (!caseName || !caseName.trim()) return;
-      caseName = caseName.trim();
-      document.querySelectorAll('.sync-name').forEach(inp => inp.value = caseName);
+    const activeSec = document.querySelector('.doc-section.active');
+    let name = '';
+    if (activeSec && activeSec.querySelector('.sync-name')) {
+      name = activeSec.querySelector('.sync-name').value.trim();
+    }
+    if (!name) {
+      const anyName = Array.from(document.querySelectorAll('.sync-name')).find(el => el.value.trim() !== '');
+      if (anyName) name = anyName.value.trim();
+    }
+    if (!name) {
+      name = prompt('請輸入個案姓名作為病歷存檔名稱：');
+      if (!name || !name.trim()) return;
+      name = name.trim();
+      document.querySelectorAll('.sync-name').forEach(el => { if (!el.value) el.value = name; });
     }
 
-    const cases = getAllCases();
-    const now = new Date();
-    const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-
-    cases[caseName] = {
-      updatedAt: timeStr,
-      payload: serializeWorkspace()
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-    refreshCaseSelector(caseName);
-    alert(`個案「${caseName}」病歷已成功儲存！`);
+    const cases = getSavedCases();
+    cases[name] = serializeWorkspace();
+    localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(cases));
+    refreshCaseSelector(name);
+    alert(`已成功儲存個案「${name}」之全部報告與日報資料！`);
   }
 
   function loadSelectedCase() {
-    const sel = document.getElementById('caseSelector');
-    const caseName = sel.value;
-    if (!caseName) return;
-    const cases = getAllCases();
-    if (cases[caseName]) {
-      deserializeWorkspace(cases[caseName].payload);
+    const key = document.getElementById('caseSelector').value;
+    if (!key) return;
+    const cases = getSavedCases();
+    if (cases[key]) {
+      deserializeWorkspace(cases[key]);
     }
   }
 
   function createNewCase() {
-    if (!confirm('確定要清空目前畫面建立空白病歷嗎？（未儲存的修改將會遺失）')) return;
-    const container = document.getElementById('daily-pages-container');
-    while (container.querySelectorAll('.a4-responsive-wrapper').length > 1) {
-      container.removeChild(container.lastChild);
-    }
+    if (!confirm('確定要清空目前畫面建立空白新病歷嗎？（未儲存的變更將會遺失）')) return;
+    document.getElementById('caseSelector').value = '';
     const workspace = document.querySelector('.workspace');
-    workspace.querySelectorAll('input').forEach(el => {
-      el.value = el.classList.contains('default-today') ? getTodayISO() : '';
-    });
+    workspace.querySelectorAll('input[type="text"], input[type="date"]').forEach(el => el.value = '');
     workspace.querySelectorAll('select').forEach(el => {
-      if (el.classList.contains('daily-therapy-select')) {
-        el.value = document.getElementById('therapistAccountRole').value;
-      } else {
-        el.selectedIndex = 0;
-      }
+      if (el.classList.contains('sync-mode')) el.value = '個別';
+      else el.selectedIndex = 0;
     });
     workspace.querySelectorAll('[contenteditable="true"]').forEach(el => {
-      if (el.classList.contains('sync-freq')) {
-        el.textContent = '一週一次，每次40分鐘';
-      } else {
-        el.innerHTML = '';
-      }
+      if (el.classList.contains('sync-freq')) el.textContent = '一週一次，每次40分鐘';
+      else el.innerHTML = '';
     });
     workspace.querySelectorAll('.chk-item').forEach(el => el.classList.remove('checked'));
-    workspace.querySelectorAll('.multi-select-dropdown').forEach(el => setMultiSelectValues(el, []));
-    document.getElementById('caseSelector').value = '';
-    updateResponsiveA4Scale();
+    workspace.querySelectorAll('.multi-select-dropdown').forEach(dd => setMultiSelectValues(dd, []));
+
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('.default-today').forEach(el => el.value = today);
+
+    const role = document.getElementById('therapistAccountRole').value;
+    applyAccountRole(role);
+
+    const autoYr = getAutoAcademicYear();
+    document.getElementById('academicYearControl').value = autoYr;
+    updateAllAcademicYears(autoYr);
+
+    adjustResponsiveA4Scale();
   }
 
   function deleteSelectedCase() {
-    const sel = document.getElementById('caseSelector');
-    const caseName = sel.value;
-    if (!caseName) {
+    const key = document.getElementById('caseSelector').value;
+    if (!key) {
       alert('請先從下拉選單選擇要刪除的個案。');
       return;
     }
-    if (!confirm(`確定要永久刪除個案「${caseName}」的病歷資料嗎？`)) return;
-    const cases = getAllCases();
-    delete cases[caseName];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
+    if (!confirm(`確定要永久刪除個案「${key}」的病歷資料嗎？`)) return;
+    const cases = getSavedCases();
+    delete cases[key];
+    localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(cases));
     refreshCaseSelector('');
-    alert(`已刪除「${caseName}」的病歷。`);
+    alert(`已刪除個案「${key}」。`);
   }
 
-  function getTodayISO() {
-    const today = new Date();
-    return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-  }
-
-  // ==================== 10. 系統初始化 ====================
   window.addEventListener('DOMContentLoaded', () => {
-    const autoYear = getAutoAcademicYear();
-    document.getElementById('academicYearControl').value = autoYear;
-    updateAllAcademicYears(autoYear);
-
-    const savedRole = localStorage.getItem(ROLE_KEY) || '職業治療';
+    const savedRole = localStorage.getItem(STORAGE_KEY_ROLE) || '職業治療';
     document.getElementById('therapistAccountRole').value = savedRole;
     applyAccountRole(savedRole);
 
-    const isoToday = getTodayISO();
-    document.querySelectorAll('.default-today').forEach(inp => {
-      if (!inp.value) inp.value = isoToday;
+    const savedYear = localStorage.getItem(STORAGE_KEY_YEAR) || getAutoAcademicYear();
+    document.getElementById('academicYearControl').value = savedYear;
+    updateAllAcademicYears(savedYear);
+
+    const savedPrintMode = localStorage.getItem(STORAGE_KEY_PRINT_MODE) || 'fit-single';
+    document.getElementById('printModeSelect').value = savedPrintMode;
+    changePrintMode(savedPrintMode);
+
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('.default-today').forEach(el => {
+      if (!el.value) el.value = today;
     });
 
     refreshCaseSelector();
-    updateResponsiveA4Scale();
+    adjustResponsiveA4Scale();
   });
 </script>
 </body>
