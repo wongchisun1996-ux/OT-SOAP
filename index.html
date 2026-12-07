@@ -1,1655 +1,658 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>澳門特殊奧運會 — 治療部病歷及報告系統 (A4自動調整列印版)</title>
-<style>
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  :root {
-    --ui-bg: #eef2f6;
-    --ui-panel: #ffffff;
-    --ui-primary: #b91c1c;
-    --ui-primary-dark: #991b1b;
-    --ui-border: #cbd5e1;
-    --doc-font: "Microsoft JhengHei", "微軟正黑體", "PingFang TC", "Noto Sans TC", sans-serif;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-    background-color: var(--ui-bg);
-    font-family: var(--doc-font);
-    color: #000;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  /* ================= 頂部系統控制列 (列印時隱藏) ================= */
-  .system-toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: #1e293b;
-    color: #fff;
-    padding: 10px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-  }
-
-  .toolbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: bold;
-    font-size: 15px;
-  }
-
-  .toolbar-brand span.badge {
-    background: #dc2626;
-    color: #fff;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-  }
-
-  .tab-group {
-    display: flex;
-    gap: 6px;
-    background: #0f172a;
-    padding: 4px;
-    border-radius: 8px;
-  }
-
-  .tab-btn {
-    background: transparent;
-    color: #cbd5e1;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: var(--doc-font);
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.15s;
-  }
-
-  .tab-btn:hover {
-    color: #fff;
-    background: rgba(255,255,255,0.08);
-  }
-
-  .tab-btn.active {
-    background: #dc2626;
-    color: #fff;
-  }
-
-  .action-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .print-mode-select {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #475569;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-family: var(--doc-font);
-    cursor: pointer;
-    outline: none;
-  }
-
-  .btn {
-    border: none;
-    padding: 7px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-family: var(--doc-font);
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: 0.15s;
-  }
-
-  .btn-print {
-    background: #16a34a;
-    color: #fff;
-  }
-  .btn-print:hover { background: #15803d; }
-
-  .btn-save {
-    background: #2563eb;
-    color: #fff;
-  }
-  .btn-save:hover { background: #1d4ed8; }
-
-  .btn-secondary {
-    background: #475569;
-    color: #fff;
-  }
-  .btn-secondary:hover { background: #334155; }
-
-  .btn-danger {
-    background: #991b1b;
-    color: #fff;
-  }
-  .btn-danger:hover { background: #7f1d1d; }
-
-  /* 個案快速管理列 */
-  .case-bar {
-    background: #f8fafc;
-    border-bottom: 1px solid #cbd5e1;
-    padding: 8px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    font-size: 13px;
-    color: #334155;
-  }
-
-  .case-bar select, .case-bar input {
-    padding: 4px 8px;
-    border: 1px solid #94a3b8;
-    border-radius: 4px;
-    font-family: var(--doc-font);
-    font-size: 13px;
-  }
-
-  .helper-tip {
-    font-size: 12px;
-    color: #64748b;
-  }
-
-  /* ================= A4 紙張容器 ================= */
-  .workspace {
-    padding: 20px 10px 40px 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .doc-section {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    width: 100%;
-  }
-
-  .doc-section.active {
-    display: flex;
-  }
-
-  /* 精準 210mm x 297mm A4 頁面 (對齊 Word 邊界：上14mm, 下11mm, 左18mm, 右18mm) */
-  .a4-page {
-    width: 210mm;
-    min-height: 297mm;
-    background: #ffffff;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    padding: 14mm 18mm 11mm 18mm;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .a4-page.daily-page {
-    padding-top: 15mm;
-  }
-
-  .page-inner {
-    width: 100%;
-    transform-origin: top center;
-  }
-
-  /* ================= 澳門特殊奧運會會徽精準定位 ================= */
-  .mso-header-wrap {
-    width: 100%;
-    text-align: center;
-    position: relative;
-    margin-bottom: 4px;
-  }
-
-  .mso-logo-box {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: -6mm;
-    margin-bottom: 2px;
-  }
-
-  .mso-logo-box img {
-    width: 14.16mm;
-    height: 18.75mm;
-    object-fit: contain;
-    display: block;
-  }
-
-  .a4-page.daily-page .mso-logo-box img {
-    width: 14.69mm;
-    height: 19.49mm;
-  }
-
-  .doc-title {
-    font-size: 13pt;
-    font-weight: normal;
-    text-align: center;
-    letter-spacing: 0.5px;
-    margin: 0 0 6px 0;
-    line-height: 1.3;
-  }
-
-  .daily-title {
-    font-size: 13pt;
-    font-weight: bold;
-    text-align: center;
-    margin: 0 0 6px 0;
-    line-height: 1.3;
-  }
-
-  .daily-sub-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 10.5pt;
-    font-weight: bold;
-    padding: 0 5mm;
-    margin-bottom: 6px;
-  }
-
-  /* ================= 報告主表格 ================= */
-  table.report-table {
-    width: 100%;
-    max-width: 174mm;
-    margin: 0 auto;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 10pt;
-    line-height: 1.4;
-  }
-
-  table.report-table td, table.report-table th {
-    border: 1px solid #000000;
-    padding: 3px 5px;
-    vertical-align: top;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-  }
-
-  table.report-table tr.sec-header td {
-    background-color: #D9D9D9 !important;
-    height: 7.5mm;
-    vertical-align: middle;
-    font-weight: normal;
-    padding: 2px 6px;
-  }
-
-  table.report-table tr.info-row td {
-    height: 7.5mm;
-    vertical-align: middle;
-  }
-
-  table.report-table tr.content-row td {
-    min-height: 14mm;
-    height: 15mm;
-    padding: 4px 6px;
-  }
-
-  table.report-table tr.sign-row td {
-    height: 12mm;
-    vertical-align: middle;
-  }
-
-  /* 日報表格 */
-  table.daily-table {
-    width: 100%;
-    max-width: 168mm;
-    margin: 0 auto;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 10pt;
-    line-height: 1.45;
-  }
-
-  table.daily-table td {
-    border: 1px solid #000000;
-    padding: 3px 6px;
-    vertical-align: top;
-  }
-
-  table.daily-table tr.daily-meta td {
-    height: 7mm;
-    vertical-align: middle;
-  }
-
-  table.daily-table tr.daily-body td {
-    height: 57.5mm;
-    padding: 5px 6px;
-  }
-
-  table.daily-table tr.daily-sign td {
-    height: 9.7mm;
-    vertical-align: middle;
-  }
-
-  /* ================= 嵌套評估工具表格 (MABC-2 / TVPS-4) ================= */
-  table.inner-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    margin: 4px 0 6px 0;
-    font-size: 9.5pt;
-  }
-
-  table.inner-table td, table.inner-table th {
-    border: 1px solid #000000;
-    padding: 2px 4px;
-    text-align: center;
-    vertical-align: middle;
-    height: 6.2mm;
-  }
-
-  table.inner-table td:first-child {
-    text-align: left;
-    padding-left: 5px;
-  }
-
-  /* ================= 互動輸入與可點擊選項樣式 ================= */
-  .inline-input {
-    border: none;
-    border-bottom: 1px dashed #94a3b8;
-    background: transparent;
-    font-family: var(--doc-font);
-    font-size: 10pt;
-    color: #000;
-    padding: 0 2px;
-    outline: none;
-  }
-
-  .inline-input:focus {
-    background: #fef9c3;
-    border-bottom: 1px solid #dc2626;
-  }
-
-  /* 可點擊圈選 / 刪除線切換的選項 */
-  .opt-choice {
-    cursor: pointer;
-    padding: 0 2px;
-    border-radius: 3px;
-    transition: 0.1s;
-    user-select: none;
-  }
-  .opt-choice:hover {
-    background: #fee2e2;
-  }
-  .opt-choice.selected {
-    font-weight: bold;
-    text-decoration: underline;
-    border: 1px solid #000;
-    border-radius: 10px;
-    padding: 0 4px;
-  }
-  .opt-choice.struck {
-    text-decoration: line-through;
-    color: #64748b;
-  }
-
-  /* SICO 核取方塊 */
-  .chk-item {
-    cursor: pointer;
-    user-select: none;
-    display: inline-flex;
-    align-items: center;
-    margin-right: 6px;
-  }
-  .chk-box {
-    display: inline-block;
-    width: 11px;
-    height: 11px;
-    border: 1px solid #000;
-    margin-right: 2px;
-    text-align: center;
-    line-height: 10px;
-    font-size: 9px;
-    font-weight: bold;
-    vertical-align: middle;
-  }
-  .chk-item.checked .chk-box::after {
-    content: "✓";
-  }
-
-  /* 可編輯多行區塊 (自動隨內容長高，列印無捲軸) */
-  .editable-area {
-    width: 100%;
-    min-height: 12mm;
-    outline: none;
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-size: 10pt;
-    line-height: 1.45;
-  }
-
-  .editable-area:empty::before {
-    content: attr(data-placeholder);
-    color: #94a3b8;
-    font-style: italic;
-  }
-
-  .editable-area:focus {
-    background: #fffbeb;
-  }
-
-  .obs-line {
-    display: flex;
-    align-items: flex-start;
-    margin-bottom: 1.5px;
-  }
-  .obs-label {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .obs-val {
-    flex: 1;
-    min-height: 18px;
-    outline: none;
-    border-bottom: 1px dotted #cbd5e1;
-    padding-left: 3px;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .obs-val:focus {
-    background: #fffbeb;
-    border-bottom: 1px solid #dc2626;
-  }
-
-  .sico-u-title {
-    text-decoration: underline;
-    margin-top: 2px;
-  }
-
-  .cell-input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    text-align: center;
-    font-family: var(--doc-font);
-    font-size: 9.5pt;
-    outline: none;
-  }
-  .cell-input:focus {
-    background: #fef9c3;
-  }
-
-  /* 頁尾 */
-  .doc-footer {
-    width: 100%;
-    max-width: 174mm;
-    margin: 4px auto 0 auto;
-    font-size: 8.5pt;
-    color: #333;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .daily-page .doc-footer {
-    max-width: 168mm;
-  }
-
-  .daily-controls {
-    display: flex;
-    gap: 10px;
-    margin-bottom: -10px;
-  }
-
-  /* ================= 列印專用 CSS (自動調整與防裁切引擎) ================= */
-  @media print {
-    html, body {
-      width: 210mm !important;
-      background: #fff !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    .system-toolbar, .case-bar, .daily-controls, .no-print {
-      display: none !important;
-    }
-    .workspace {
-      padding: 0 !important;
-      margin: 0 !important;
-      gap: 0 !important;
-      display: block !important;
-    }
-    .doc-section {
-      display: none !important;
-    }
-    .doc-section.active {
-      display: block !important;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澳門特殊奧運會 — 治療部病歷及初評報告</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    /* 模式 A：自動縮放適應單頁 A4 (預設，適合初評/結案/日報/一般跟進) */
-    body.print-fit-single .a4-page {
-      width: 210mm !important;
-      height: 296.5mm !important; /* 留 0.5mm 緩衝防止觸發空白第二頁 */
-      min-height: 0 !important;
-      max-height: 296.5mm !important;
-      overflow: hidden !important;
-      margin: 0 !important;
-      padding: 12mm 16mm 10mm 16mm !important;
-      box-shadow: none !important;
-      page-break-after: always;
-      break-after: page;
+    body {
+      font-family: "PMingLiU", "MingLiU", "Noto Serif TC", "Microsoft JhengHei", serif;
+      background-color: #f0f2f5;
+      color: #000;
+      padding: 20px;
+      line-height: 1.4;
     }
 
-    body.print-fit-single .a4-page:last-of-type,
-    body.print-fit-single #daily-pages-container .a4-page:last-child {
-      page-break-after: auto !important;
-      break-after: auto !important;
+    /* 頂部控制列（僅在螢幕瀏覽時顯示，列印時自動隱藏） */
+    .control-bar {
+      max-width: 210mm;
+      margin: 0 auto 16px auto;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-size: 13px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
-    /* 模式 B：多頁自然分頁 (適合內容極長的跟進報告，不強行縮小字體) */
-    body.print-multi-page .a4-page {
-      width: 210mm !important;
-      height: auto !important;
-      min-height: 297mm !important;
-      margin: 0 !important;
-      padding: 12mm 16mm 12mm 16mm !important;
-      box-shadow: none !important;
-      display: block !important;
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    body.print-multi-page tr {
-      page-break-inside: avoid;
-      break-inside: avoid;
+    .control-group label {
+      font-weight: bold;
+      color: #333;
     }
 
-    body.print-multi-page table.inner-table {
-      page-break-inside: avoid;
-      break-inside: avoid;
+    .control-bar select,
+    .control-bar input {
+      padding: 5px 8px;
+      border: 1px solid #888;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
     }
 
-    .inline-input, .obs-val {
-      border-bottom: none !important;
-      background: transparent !important;
+    .btn-print {
+      background-color: #b71c1c;
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
     }
-    .editable-area:empty::before {
-      content: "" !important;
+
+    .btn-print:hover {
+      background-color: #8e1515;
     }
-    .opt-choice:hover {
-      background: transparent !important;
+
+    /* A4 頁面容器 */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-  }
-</style>
+
+    /* 頁首 Logo 與主標題 */
+    .report-header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .logo-subtext {
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #333;
+      font-family: Arial, sans-serif;
+      margin-top: 2px;
+    }
+
+    .report-title {
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* 表格樣式 */
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #000;
+      font-size: 11.5px;
+    }
+
+    table.report-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+
+    .section-header {
+      background-color: #d9d9d9 !important;
+      font-weight: bold;
+      padding: 3px 6px !important;
+      font-size: 12px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      white-space: nowrap;
+      font-weight: normal;
+    }
+
+    /* 表單輸入框與下拉選單樣式 */
+    .inline-input {
+      border: none;
+      border-bottom: 1px dashed #aaa;
+      font-family: inherit;
+      font-size: 11.5px;
+      color: #000;
+      background: transparent;
+      width: 100%;
+      padding: 1px 2px;
+      outline: none;
+    }
+
+    .inline-input:focus {
+      background-color: #fffde7;
+      border-bottom: 1px solid #000;
+    }
+
+    .inline-select {
+      border: none;
+      border-bottom: 1px dashed #aaa;
+      font-family: inherit;
+      font-size: 11.5px;
+      color: #000;
+      background: transparent;
+      padding: 1px 2px;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .inline-select:focus {
+      background-color: #fffde7;
+    }
+
+    /* 大型文字輸入區 */
+    .section-textarea {
+      width: 100%;
+      border: none;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #000;
+      background: transparent;
+      outline: none;
+      display: block;
+    }
+
+    .section-textarea:focus {
+      background-color: #fffde7;
+    }
+
+    .h-obs { min-height: 135px; }
+    .h-prob { min-height: 62px; }
+    .h-goal { min-height: 62px; }
+    .h-plan { min-height: 55px; }
+    .h-sugg { min-height: 55px; }
+
+    /* 簽名欄 */
+    .sign-cell {
+      height: 36px;
+      vertical-align: middle !important;
+    }
+
+    /* 頁尾資訊 */
+    .report-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 10px;
+      color: #333;
+    }
+
+    /* 列印專用樣式 */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .control-bar {
+        display: none !important;
+      }
+
+      .a4-page {
+        width: 100%;
+        min-height: auto;
+        box-shadow: none;
+        padding: 8mm 10mm;
+        margin: 0;
+      }
+
+      .inline-input,
+      .inline-select {
+        border-bottom: none !important;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+      }
+
+      .section-textarea {
+        resize: none;
+        overflow: visible;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
 </head>
-<body class="print-fit-single">
+<body>
 
-<!-- 頂部病歷系統導覽與控制列 -->
-<div class="system-toolbar">
-  <div class="toolbar-brand">
-    <span class="badge">澳門特殊奧運會</span>
-    <span>治療部電子病歷與報告系統</span>
+  <!-- 系統控制列：模擬治療師帳號登入狀態與學年設定 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <label for="accountRoleSelect">目前治療師帳號專業：</label>
+      <select id="accountRoleSelect">
+        <option value="職業治療">職業治療 (OT)</option>
+        <option value="物理治療">物理治療 (PT)</option>
+        <option value="語言治療">語言治療 (ST)</option>
+        <option value="語言訓練">語言訓練</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="academicYearInput">目前學年（9月1日自動跨年）：</label>
+      <input type="text" id="academicYearInput" style="width: 110px; text-align: center; font-weight: bold;">
+    </div>
+
+    <button type="button" class="btn-print" onclick="window.print()">列印 / 輸出 PDF</button>
   </div>
 
-  <div class="tab-group">
-    <button class="tab-btn active" onclick="switchTab('initial', this)">1. 初評報告</button>
-    <button class="tab-btn" onclick="switchTab('followup', this)">2. 跟進報告</button>
-    <button class="tab-btn" onclick="switchTab('closing', this)">3. 結案報告</button>
-    <button class="tab-btn" onclick="switchTab('daily', this)">4. 治療日報</button>
-  </div>
-
-  <div class="action-group">
-    <select id="printModeSelect" class="print-mode-select" onchange="changePrintMode(this.value)" title="選擇列印版面調整方式">
-      <option value="fit-single" selected>📐 列印調整：自動縮放塞入單頁</option>
-      <option value="multi-page">📄 列印調整：內容過長自動分頁</option>
-    </select>
-    <button class="btn btn-secondary" onclick="syncBasicInfoAcrossReports()" title="將目前頁面的基本資料同步套用至初評、跟進、結案及日報">🔄 同步個案基本資料</button>
-    <button class="btn btn-save" onclick="saveCurrentCase()">💾 儲存病歷</button>
-    <button class="btn btn-print" onclick="triggerSmartPrint()">🖨️ 列印 A4 報告</button>
-  </div>
-</div>
-
-<!-- 個案病歷檔案管理列 -->
-<div class="case-bar">
-  <div>
-    <strong>已存個案檔案：</strong>
-    <select id="caseSelector" onchange="loadSelectedCase()">
-      <option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>
-    </select>
-    <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="createNewCase()">➕ 新增空白個案</button>
-    <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteSelectedCase()">🗑️ 刪除</button>
-  </div>
-  <div class="helper-tip">
-    💡 <strong>操作提示：</strong>所有「男 / 女、治療類別、地點、安置」等文字可直接點擊（第1次圈選、第2次劃線刪除、第3次還原）；方框 ☐ 點擊即可打勾 ✓。
-  </div>
-</div>
-
-<div class="workspace">
-
-  <!-- =====================================================================
-       模組 1：初評報告
-       ===================================================================== -->
-  <div id="sec-initial" class="doc-section active">
-    <div class="a4-page" id="page-initial">
-      <div class="page-inner">
-        <div class="mso-header-wrap">
-          <div class="mso-logo-box">
-            <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
-          </div>
-          <div class="doc-title">
-            <input type="text" class="inline-input" value="2025-2026" style="width:76px;text-align:center;font-size:13pt;">學年
-            <span class="opt-choice" onclick="cycleOption(this)">職業治療</span>/<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>/<span class="opt-choice" onclick="cycleOption(this)">語言治療</span>/<span class="opt-choice" onclick="cycleOption(this)">語言訓練</span>
-            初評報告
-          </div>
+  <!-- A4 報告主體 -->
+  <div class="a4-page">
+    <div>
+      <!-- 頁首 -->
+      <div class="report-header">
+        <div class="logo-container">
+          <!-- 澳門特殊奧運會示意標誌 -->
+          <svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#c62828" stroke-width="3.5"/>
+            <circle cx="32" cy="18" r="4.5" fill="#c62828"/>
+            <path d="M18 28 Q32 34 46 28" fill="none" stroke="#c62828" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 25 L32 42 M23 50 L32 41 L41 50" fill="none" stroke="#c62828" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-subtext">Special Olympics Macau</span>
         </div>
-
-        <table class="report-table">
-          <colgroup>
-            <col style="width: 25%;">
-            <col style="width: 8.3%;">
-            <col style="width: 16.7%;">
-            <col style="width: 16.7%;">
-            <col style="width: 8.3%;">
-            <col style="width: 25%;">
-          </colgroup>
-          <tr class="sec-header">
-            <td colspan="6">基本資料</td>
-          </tr>
-          <tr class="info-row">
-            <td>個案姓名：<input type="text" class="inline-input sync-name" style="width:23mm;"></td>
-            <td colspan="2">性別：&nbsp;&nbsp;<span class="opt-choice" onclick="cycleOption(this)">男</span> / <span class="opt-choice" onclick="cycleOption(this)">女</span></td>
-            <td colspan="2" style="line-height:1.25;">
-              評估日期︰<input type="text" class="inline-input sync-evaldate" style="width:22mm;"><br>
-              出生日期：<input type="text" class="inline-input sync-dob" style="width:22mm;">
-            </td>
-            <td>年齡：<input type="text" class="inline-input sync-age" style="width:26mm;"></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">就讀學校/年級：<input type="text" class="inline-input sync-school" style="width:52mm;"></td>
-            <td colspan="3">教育安置：<span class="opt-choice" onclick="cycleOption(this)">普通生</span>/<span class="opt-choice" onclick="cycleOption(this)">融合生</span>/<span class="opt-choice" onclick="cycleOption(this)">小班生</span>/<span class="opt-choice" onclick="cycleOption(this)">特教輕度</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">起始治療時間：<input type="text" class="inline-input sync-startdate" style="width:52mm;"></td>
-            <td colspan="3">曾接受治療：<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>、<span class="opt-choice" onclick="cycleOption(this)">職業治療</span>、<span class="opt-choice" onclick="cycleOption(this)">語言治療/訓練</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">治療形式/頻率：<span class="opt-choice" onclick="cycleOption(this)">個別</span> / <input type="text" class="inline-input sync-freq" value="一週一次，每次40分鐘" style="width:45mm;"></td>
-            <td colspan="3">治療地點：<span class="opt-choice" onclick="cycleOption(this)">建興龍</span>，<span class="opt-choice" onclick="cycleOption(this)">永添</span>，<span class="opt-choice" onclick="cycleOption(this)">奧康醫療中心</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="2">診斷：<input type="text" class="inline-input sync-diag" style="width:42mm;"></td>
-            <td colspan="2">疾病史：<input type="text" class="inline-input sync-medhist" style="width:39mm;"></td>
-            <td colspan="2">特別身體狀況：<input type="text" class="inline-input sync-cond" style="width:27mm;"></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="6">家長主訴：<input type="text" class="inline-input" style="width:146mm;"></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">臨床觀察 / 評估工具</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:36mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入臨床觀察及標準化評估工具結果..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">主要問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請條列個案目前主要功能問題..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">學年目標</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:28mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年治療/訓練目標..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">治療/訓練項目</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入預計進行之治療/訓練介入項目..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">建議/總結</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:24mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校配合建議及總結..."></div></td>
-          </tr>
-
-          <tr class="sign-row">
-            <td colspan="3">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:42mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-          <tr class="sign-row">
-            <td colspan="3">機構負責人簽名：<input type="text" class="inline-input" style="width:48mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-        </table>
-      </div>
-
-      <div class="doc-footer">
-        <span>表格更新日期︰2025/07/22</span>
-        <span>澳門特殊奧運會</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       模組 2：跟進報告
-       ===================================================================== -->
-  <div id="sec-followup" class="doc-section">
-    <div class="a4-page" id="page-followup">
-      <div class="page-inner">
-        <div class="mso-header-wrap">
-          <div class="mso-logo-box">
-            <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
-          </div>
-          <div class="doc-title">
-            <input type="text" class="inline-input" value="2025-2026" style="width:76px;text-align:center;font-size:13pt;">學年
-            <span class="opt-choice" onclick="cycleOption(this)">職業治療</span>
-            跟進報告
-          </div>
+        <div class="report-title">
+          <span id="displayAcademicYear">2026-2027</span>學年 <span id="displayTherapyTitle">職業治療</span> 初評報告
         </div>
-
-        <table class="report-table">
-          <colgroup>
-            <col style="width: 25%;">
-            <col style="width: 8.3%;">
-            <col style="width: 16.7%;">
-            <col style="width: 16.7%;">
-            <col style="width: 8.3%;">
-            <col style="width: 25%;">
-          </colgroup>
-          <tr class="sec-header">
-            <td colspan="6">基本資料</td>
-          </tr>
-          <tr class="info-row">
-            <td>個案姓名：<input type="text" class="inline-input sync-name" style="width:23mm;"></td>
-            <td colspan="2">性別：&nbsp;&nbsp;<span class="opt-choice" onclick="cycleOption(this)">男</span> / <span class="opt-choice" onclick="cycleOption(this)">女</span></td>
-            <td colspan="2" style="line-height:1.25;">
-              評估日期︰<input type="text" class="inline-input sync-evaldate" style="width:22mm;"><br>
-              出生日期：<input type="text" class="inline-input sync-dob" style="width:22mm;">
-            </td>
-            <td>年齡：<input type="text" class="inline-input sync-age" style="width:26mm;"></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">就讀學校/年級：<input type="text" class="inline-input sync-school" style="width:52mm;"></td>
-            <td colspan="3">教育安置：<span class="opt-choice" onclick="cycleOption(this)">普通生</span>/<span class="opt-choice" onclick="cycleOption(this)">融合生</span>/<span class="opt-choice" onclick="cycleOption(this)">小班生</span>/<span class="opt-choice" onclick="cycleOption(this)">特教輕度</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">起始治療時間：<input type="text" class="inline-input sync-startdate" style="width:52mm;"></td>
-            <td colspan="3">曾接受治療：<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>、<span class="opt-choice" onclick="cycleOption(this)">職業治療</span>、<span class="opt-choice" onclick="cycleOption(this)">語言治療/訓練</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">治療形式/頻率：<span class="opt-choice" onclick="cycleOption(this)">個別</span> / <input type="text" class="inline-input sync-freq" value="一週一次，每次40分鐘" style="width:45mm;"></td>
-            <td colspan="3">治療地點：<span class="opt-choice" onclick="cycleOption(this)">建興龍</span>，<span class="opt-choice" onclick="cycleOption(this)">永添</span>，<span class="opt-choice" onclick="cycleOption(this)">奧康醫療中心</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="2">診斷：<input type="text" class="inline-input sync-diag" style="width:42mm;"></td>
-            <td colspan="2">疾病史：<input type="text" class="inline-input sync-medhist" style="width:39mm;"></td>
-            <td colspan="2">特別身體狀況：<input type="text" class="inline-input sync-cond" style="width:27mm;"></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年的跟進問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:14mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年跟進問題..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年進展狀況 (臨床觀察 / 評估工具)</td>
-          </tr>
-          <tr>
-            <td colspan="6" style="padding: 5px 6px; line-height: 1.42;">
-              <div>臨床觀察︰</div>
-              <div class="obs-line"><span class="obs-label">粗大動作技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">精細動作技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">上肢操作協調及技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">感覺統合技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">視覺動作技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">視知覺技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">社交技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">專注力：</span><div class="obs-val" contenteditable="true"></div></div>
-              <div class="obs-line"><span class="obs-label">玩技巧：</span><div class="obs-val" contenteditable="true"></div></div>
-
-              <div style="margin-top:6px;">評估工具︰</div>
-              <div>感覺統合功能臨床觀察：(SICO) &nbsp;&nbsp;評估日期：<input type="text" class="inline-input" style="width:35mm;"></div>
-
-              <div style="margin-top:2px;">
-                <strong>A.感覺調節障礙(Sensory modulation Disorder)：</strong>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>障礙</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>正常</span>
-              </div>
-              <div class="sico-u-title">嫌惡反應（Aversive responses to movement）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>頭暈</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>嘔吐</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>其他</span><input type="text" class="inline-input" style="width:35mm;">
-              </div>
-
-              <div class="sico-u-title">重力不安全感（Gravitational insecurity）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>害怕頭部位置改變</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>低面積改變產生不安</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>身體基模不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div class="sico-u-title">感覺防禦（Sensory Defensiveness）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>觸覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>聽覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>視覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div class="sico-u-title">過度不敏感反應（Under responsiveness）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>疼痛</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>聽覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>觸覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>其他</span><input type="text" class="inline-input" style="width:35mm;">
-              </div>
-
-              <div class="sico-u-title">感覺尋求（Seeking）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>前庭</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>本體</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>觸覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>聽覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>疼覺</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>其他</span><input type="text" class="inline-input" style="width:28mm;">
-              </div>
-
-              <div style="margin-top:5px;">
-                <strong>B.動作協調障礙（Dyspraxia）：</strong>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>障礙</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>正常</span>
-              </div>
-              <div class="sico-u-title">姿勢性缺陷（Postural Deficits）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>張力性姿勢伸展20S以下</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>張力性姿勢屈曲20S以下</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>姿勢穩定度不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>平衡及翻正反應不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>眼球動作控制不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div class="sico-u-title">感覺區辨不良（Deficits in Sensory discrimination）：</div>
-              <div>
-                前庭：
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>平衡能力不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>頭部位置定位不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-              <div>
-                本體：
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>施力大小不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>身體概念不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>觸覺定位及材質辨識差</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>精細動作發展不良</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div class="sico-u-title">雙側整合順序障礙（Bilateral integration and Sequencing deficit）</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>跨中線動作不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>前置低動作順序不佳（如丟球）</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>左右分辨不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>慣用手發展慢</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div class="sico-u-title">體感覺動作障礙（Somatodyspraxia）：</div>
-              <div>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>連續動作不佳</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>學習新動作困難</span>
-                <span class="chk-item" onclick="toggleCheck(this)"><span class="chk-box"></span>無異常</span>
-              </div>
-
-              <div style="margin-top:6px;">MABC-2</div>
-              <table class="inner-table">
-                <colgroup>
-                  <col style="width: 24%;">
-                  <col style="width: 19%;">
-                  <col style="width: 19%;">
-                  <col style="width: 19%;">
-                  <col style="width: 19%;">
-                </colgroup>
-                <tr>
-                  <td></td>
-                  <td>Component score</td>
-                  <td>Standard Score</td>
-                  <td>Percentile</td>
-                  <td>Zone</td>
-                </tr>
-                <tr>
-                  <td>Manual Dexterity</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-                <tr>
-                  <td>Aiming &amp; Catching</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-                <tr>
-                  <td>Balance</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-                <tr>
-                  <td>Total Test Score</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-              </table>
-              <div class="obs-line"><span class="obs-label">評估結果：</span><div class="obs-val" contenteditable="true"></div></div>
-
-              <div style="margin-top:6px;">TVPS-4</div>
-              <table class="inner-table">
-                <colgroup>
-                  <col style="width: 13.6%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                  <col style="width: 10.8%;">
-                </colgroup>
-                <tr>
-                  <td></td>
-                  <td>視覺區辨</td>
-                  <td>視覺記憶</td>
-                  <td>空間關係</td>
-                  <td>形狀恆常</td>
-                  <td>順序記憶</td>
-                  <td>主題背景</td>
-                  <td>視覺完形</td>
-                  <td>平均能力</td>
-                </tr>
-                <tr>
-                  <td>原始分數</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-                <tr>
-                  <td>百分等級</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-                <tr>
-                  <td>年齡當量</td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                  <td><input type="text" class="cell-input"></td>
-                </tr>
-              </table>
-
-              <div style="margin-top:6px;">進展狀況︰</div>
-              <div class="editable-area" contenteditable="true" style="min-height:8mm;">個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定， 2026至2027學年仍然有職業治療服務介入需要。</div>
-            </td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">現在的主要問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6"><div class="editable-area" contenteditable="true" data-placeholder="請輸入現在的主要問題..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">新學年目標</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6"><div class="editable-area" contenteditable="true" data-placeholder="請輸入新學年治療目標..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">治療/訓練項目</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6"><div class="editable-area" contenteditable="true" data-placeholder="請輸入治療/訓練項目..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">建議/總結</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6"><div class="editable-area" contenteditable="true" data-placeholder="請輸入建議/總結..."></div></td>
-          </tr>
-
-          <tr class="sign-row">
-            <td colspan="3">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:42mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-          <tr class="sign-row">
-            <td colspan="3">機構負責人簽名：<input type="text" class="inline-input" style="width:48mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-        </table>
       </div>
 
-      <div class="doc-footer">
-        <span>表格更新日期︰2025/07/22</span>
-        <span>澳門特殊奧運會</span>
-      </div>
-    </div>
-  </div>
+      <!-- 主表格 -->
+      <table class="report-table">
+        <colgroup>
+          <col style="width: 24%;">
+          <col style="width: 14%;">
+          <col style="width: 12%;">
+          <col style="width: 26%;">
+          <col style="width: 24%;">
+        </colgroup>
 
-  <!-- =====================================================================
-       模組 3：結案報告
-       ===================================================================== -->
-  <div id="sec-closing" class="doc-section">
-    <div class="a4-page" id="page-closing">
-      <div class="page-inner">
-        <div class="mso-header-wrap">
-          <div class="mso-logo-box">
-            <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
-          </div>
-          <div class="doc-title">
-            <input type="text" class="inline-input" value="2025-2026" style="width:76px;text-align:center;font-size:13pt;">學年
-            <span class="opt-choice" onclick="cycleOption(this)">職業治療</span>
-            結案報告
-          </div>
-        </div>
+        <!-- 基本資料標題 -->
+        <tr>
+          <td colspan="5" class="section-header">基本資料</td>
+        </tr>
 
-        <table class="report-table">
-          <colgroup>
-            <col style="width: 25%;">
-            <col style="width: 8.3%;">
-            <col style="width: 16.7%;">
-            <col style="width: 16.7%;">
-            <col style="width: 8.3%;">
-            <col style="width: 25%;">
-          </colgroup>
-          <tr class="sec-header">
-            <td colspan="6">基本資料</td>
-          </tr>
-          <tr class="info-row">
-            <td>個案姓名：<input type="text" class="inline-input sync-name" style="width:23mm;"></td>
-            <td colspan="2">性別：&nbsp;&nbsp;<span class="opt-choice" onclick="cycleOption(this)">男</span> / <span class="opt-choice" onclick="cycleOption(this)">女</span></td>
-            <td colspan="2" style="line-height:1.25;">
-              評估日期︰<input type="text" class="inline-input sync-evaldate" style="width:22mm;"><br>
-              出生日期：<input type="text" class="inline-input sync-dob" style="width:22mm;">
-            </td>
-            <td>年齡：<input type="text" class="inline-input sync-age" style="width:26mm;"></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">就讀學校/年級：<input type="text" class="inline-input sync-school" style="width:52mm;"></td>
-            <td colspan="3">教育安置：<span class="opt-choice" onclick="cycleOption(this)">普通生</span>/<span class="opt-choice" onclick="cycleOption(this)">融合生</span>/<span class="opt-choice" onclick="cycleOption(this)">小班生</span>/<span class="opt-choice" onclick="cycleOption(this)">特教輕度</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">起始治療時間：<input type="text" class="inline-input sync-startdate" style="width:52mm;"></td>
-            <td colspan="3">曾接受治療：<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>、<span class="opt-choice" onclick="cycleOption(this)">職業治療</span>、<span class="opt-choice" onclick="cycleOption(this)">語言治療/訓練</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">治療形式/頻率：<span class="opt-choice" onclick="cycleOption(this)">個別</span> / <input type="text" class="inline-input sync-freq" value="一週一次，每次40分鐘" style="width:45mm;"></td>
-            <td colspan="3">治療地點：<span class="opt-choice" onclick="cycleOption(this)">建興龍</span>，<span class="opt-choice" onclick="cycleOption(this)">永添</span>，<span class="opt-choice" onclick="cycleOption(this)">奧康醫療中心</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="2">診斷：<input type="text" class="inline-input sync-diag" style="width:42mm;"></td>
-            <td colspan="2">疾病史：<input type="text" class="inline-input sync-medhist" style="width:39mm;"></td>
-            <td colspan="2">特別身體狀況：<input type="text" class="inline-input sync-cond" style="width:27mm;"></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年的跟進問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年的跟進問題..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年進展狀況 (臨床觀察 / 評估工具)</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:48mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年進展狀況（臨床觀察及評估工具結果）..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">現在的主要問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:28mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入目前尚存問題（或填寫已達預期目標）..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">建議/結案原因</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:34mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校後續建議及結案原因..."></div></td>
-          </tr>
-
-          <tr class="sign-row">
-            <td colspan="3">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:42mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-          <tr class="sign-row">
-            <td colspan="3">機構負責人簽名：<input type="text" class="inline-input" style="width:48mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-        </table>
-      </div>
-
-      <div class="doc-footer">
-        <span>表格更新日期︰2025/07/22</span>
-        <span>澳門特殊奧運會</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       模組 4：日報
-       ===================================================================== -->
-  <div id="sec-daily" class="doc-section">
-    <div class="daily-controls no-print">
-      <button class="btn btn-save" onclick="addDailyPage()">➕ 新增一頁日報 (3節紀錄)</button>
-      <button class="btn btn-danger" onclick="removeLastDailyPage()">➖ 移除最後一頁日報</button>
-    </div>
-
-    <div id="daily-pages-container" style="display:flex;flex-direction:column;gap:20px;">
-      <!-- 第 1 頁日報 -->
-      <div class="a4-page daily-page">
-        <div class="page-inner">
-          <div class="mso-header-wrap">
-            <div class="mso-logo-box">
-              <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
-          </div>
-          <div class="doc-title">
-            <input type="text" class="inline-input" value="2025-2026" style="width:76px;text-align:center;font-size:13pt;">學年
-            <span class="opt-choice" onclick="cycleOption(this)">職業治療</span>
-            結案報告
-          </div>
-        </div>
-
-        <table class="report-table">
-          <colgroup>
-            <col style="width: 25%;">
-            <col style="width: 8.3%;">
-            <col style="width: 16.7%;">
-            <col style="width: 16.7%;">
-            <col style="width: 8.3%;">
-            <col style="width: 25%;">
-          </colgroup>
-          <tr class="sec-header">
-            <td colspan="6">基本資料</td>
-          </tr>
-          <tr class="info-row">
-            <td>個案姓名：<input type="text" class="inline-input sync-name" style="width:23mm;"></td>
-            <td colspan="2">性別：&nbsp;&nbsp;<span class="opt-choice" onclick="cycleOption(this)">男</span> / <span class="opt-choice" onclick="cycleOption(this)">女</span></td>
-            <td colspan="2" style="line-height:1.25;">
-              評估日期︰<input type="text" class="inline-input sync-evaldate" style="width:22mm;"><br>
-              出生日期：<input type="text" class="inline-input sync-dob" style="width:22mm;">
-            </td>
-            <td>年齡：<input type="text" class="inline-input sync-age" style="width:26mm;"></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">就讀學校/年級：<input type="text" class="inline-input sync-school" style="width:52mm;"></td>
-            <td colspan="3">教育安置：<span class="opt-choice" onclick="cycleOption(this)">普通生</span>/<span class="opt-choice" onclick="cycleOption(this)">融合生</span>/<span class="opt-choice" onclick="cycleOption(this)">小班生</span>/<span class="opt-choice" onclick="cycleOption(this)">特教輕度</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">起始治療時間：<input type="text" class="inline-input sync-startdate" style="width:52mm;"></td>
-            <td colspan="3">曾接受治療：<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>、<span class="opt-choice" onclick="cycleOption(this)">職業治療</span>、<span class="opt-choice" onclick="cycleOption(this)">語言治療/訓練</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="3">治療形式/頻率：<span class="opt-choice" onclick="cycleOption(this)">個別</span> / <input type="text" class="inline-input sync-freq" value="一週一次，每次40分鐘" style="width:45mm;"></td>
-            <td colspan="3">治療地點：<span class="opt-choice" onclick="cycleOption(this)">建興龍</span>，<span class="opt-choice" onclick="cycleOption(this)">永添</span>，<span class="opt-choice" onclick="cycleOption(this)">奧康醫療中心</span></td>
-          </tr>
-          <tr class="info-row">
-            <td colspan="2">診斷：<input type="text" class="inline-input sync-diag" style="width:42mm;"></td>
-            <td colspan="2">疾病史：<input type="text" class="inline-input sync-medhist" style="width:39mm;"></td>
-            <td colspan="2">特別身體狀況：<input type="text" class="inline-input sync-cond" style="width:27mm;"></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年的跟進問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:26mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年的跟進問題..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">本學年進展狀況 (臨床觀察 / 評估工具)</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:48mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年進展狀況（臨床觀察及評估工具結果）..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">現在的主要問題</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:28mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入目前尚存問題（或填寫已達預期目標）..."></div></td>
-          </tr>
-
-          <tr class="sec-header">
-            <td colspan="6">建議/結案原因</td>
-          </tr>
-          <tr class="content-row">
-            <td colspan="6" style="height:34mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入居家/學校後續建議及結案原因..."></div></td>
-          </tr>
-
-          <tr class="sign-row">
-            <td colspan="3">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:42mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-          <tr class="sign-row">
-            <td colspan="3">機構負責人簽名：<input type="text" class="inline-input" style="width:48mm;"></td>
-            <td colspan="3">日期：<input type="text" class="inline-input" style="width:68mm;"></td>
-          </tr>
-        </table>
-      </div>
-
-      <div class="doc-footer">
-        <span>表格更新日期︰2025/07/22</span>
-        <span>澳門特殊奧運會</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       模組 4：日報 (每頁 3 筆治療紀錄，支援新增多頁)
-       ===================================================================== -->
-  <div id="sec-daily" class="doc-section">
-    <div class="daily-controls no-print">
-      <button class="btn btn-save" onclick="addDailyPage()">➕ 新增一頁日報 (3節紀錄)</button>
-      <button class="btn btn-danger" onclick="removeLastDailyPage()">➖ 移除最後一頁日報</button>
-    </div>
-
-    <div id="daily-pages-container" style="display:flex;flex-direction:column;gap:20px;">
-      <!-- 第 1 頁日報 -->
-      <div class="a4-page daily-page">
-        <div class="page-inner">
-          <div class="mso-header-wrap">
-            <div class="mso-logo-box">
-              <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
+        <!-- 第1列：個案姓名 | 性別 | 評估日期 / 出生日期 | 年齡 -->
+        <tr>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">個案姓名：</span>
+              <input type="text" class="inline-input" placeholder="請輸入姓名">
             </div>
-            <div class="daily-title">澳門特殊奧運會治療/訓練服務日報</div>
-            <div class="daily-sub-header">
-              <span>治療項目：<span class="opt-choice" onclick="cycleOption(this)">物理治療</span>/<span class="opt-choice" onclick="cycleOption(this)">職業治療</span>/<span class="opt-choice" onclick="cycleOption(this)">語言治療</span>/<span class="opt-choice" onclick="cycleOption(this)">語言訓練</span></span>
-              <span>評估編號：<input type="text" class="inline-input sync-evalno" style="width:32mm;"></span>
+          </td>
+          <td>
+            <div class="field-row">
+              <span class="field-label">性別：</span>
+              <select class="inline-select" id="genderSelect">
+                <option value="">請選擇</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+              </select>
             </div>
-          </div>
+          </td>
+          <td>
+            <div class="field-stack">
+              <div class="field-row">
+                <span class="field-label">評估日期：</span>
+                <input type="date" class="inline-input" id="evalDateInput">
+              </div>
+              <div class="field-row">
+                <span class="field-label">出生日期：</span>
+                <input type="date" class="inline-input" id="dobInput">
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="field-row">
+              <span class="field-label">年齡：</span>
+              <input type="text" class="inline-input" id="ageInput" placeholder="自動計算或手填">
+            </div>
+          </td>
+        </tr>
 
-          <!-- 日報表格 1 -->
-          <table class="daily-table" style="margin-bottom: 4mm;">
-            <colgroup>
-              <col style="width: 31%;">
-              <col style="width: 39%;">
-              <col style="width: 30%;">
-            </colgroup>
-            <tr class="daily-meta">
-              <td>姓名：<input type="text" class="inline-input sync-name" style="width:32mm;"></td>
-              <td>服務時間：<input type="text" class="inline-input" style="width:40mm;"></td>
-              <td>日期：<input type="text" class="inline-input" style="width:32mm;"></td>
-            </tr>
-            <tr class="daily-body">
-              <td colspan="3">
-                <div class="editable-area" contenteditable="true" style="min-height:48mm;">S：&#10;O：&#10;A：&#10;P：</div>
-              </td>
-            </tr>
-            <tr class="daily-sign">
-              <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
-              <td>家長簽名：<input type="text" class="inline-input" style="width:24mm;"></td>
-            </tr>
-          </table>
+        <!-- 第2列：就讀學校/年級 | 教育安置 -->
+        <tr>
+          <td colspan="3">
+            <div class="field-row">
+              <span class="field-label">就讀學校/年級：</span>
+              <input type="text" class="inline-input" placeholder="例如：XX學校 小二">
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">教育安置：</span>
+              <select class="inline-select">
+                <option value="">請選擇</option>
+                <option value="普通生">普通生</option>
+                <option value="融合生">融合生</option>
+                <option value="小班生">小班生</option>
+                <option value="特教班生">特教班生</option>
+              </select>
+            </div>
+          </td>
+        </tr>
 
-          <!-- 日報表格 2 -->
-          <table class="daily-table" style="margin-bottom: 4mm;">
-            <colgroup>
-              <col style="width: 31%;">
-              <col style="width: 39%;">
-              <col style="width: 30%;">
-            </colgroup>
-            <tr class="daily-meta">
-              <td>姓名：<input type="text" class="inline-input sync-name" style="width:32mm;"></td>
-              <td>服務時間：<input type="text" class="inline-input" style="width:40mm;"></td>
-              <td>日期：<input type="text" class="inline-input" style="width:32mm;"></td>
-            </tr>
-            <tr class="daily-body">
-              <td colspan="3">
-                <div class="editable-area" contenteditable="true" style="min-height:48mm;">S：&#10;O：&#10;A：&#10;P：</div>
-              </td>
-            </tr>
-            <tr class="daily-sign">
-              <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
-              <td>家長簽名：<input type="text" class="inline-input" style="width:24mm;"></td>
-            </tr>
-          </table>
+        <!-- 第3列：起始治療時間 | 曾接受治療 -->
+        <tr>
+          <td colspan="3">
+            <div class="field-row">
+              <span class="field-label">起始治療時間：</span>
+              <input type="date" class="inline-input">
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">曾接受治療：</span>
+              <select class="inline-select" id="pastTherapySelect">
+                <option value="無">無</option>
+                <option value="物理治療">物理治療</option>
+                <option value="職業治療">職業治療</option>
+                <option value="語言治療/訓練">語言治療/訓練</option>
+                <option value="物理治療、職業治療">物理治療、職業治療</option>
+                <option value="職業治療、語言治療/訓練">職業治療、語言治療/訓練</option>
+                <option value="物理治療、語言治療/訓練">物理治療、語言治療/訓練</option>
+                <option value="物理治療、職業治療、語言治療/訓練">物理治療、職業治療、語言治療/訓練</option>
+              </select>
+            </div>
+          </td>
+        </tr>
 
-          <!-- 日報表格 3 -->
-          <table class="daily-table">
-            <colgroup>
-              <col style="width: 31%;">
-              <col style="width: 39%;">
-              <col style="width: 30%;">
-            </colgroup>
-            <tr class="daily-meta">
-              <td>姓名：<input type="text" class="inline-input sync-name" style="width:32mm;"></td>
-              <td>服務時間：<input type="text" class="inline-input" style="width:40mm;"></td>
-              <td>日期：<input type="text" class="inline-input" style="width:32mm;"></td>
-            </tr>
-            <tr class="daily-body">
-              <td colspan="3">
-                <div class="editable-area" contenteditable="true" style="min-height:48mm;">S：&#10;O：&#10;A：&#10;P：</div>
-              </td>
-            </tr>
-            <tr class="daily-sign">
-              <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:52mm;"></td>
-              <td>家長簽名：<input type="text" class="inline-input" style="width:24mm;"></td>
-            </tr>
-          </table>
-        </div>
+        <!-- 第4列：治療形式/頻率 | 治療地點 -->
+        <tr>
+          <td colspan="3">
+            <div class="field-row">
+              <span class="field-label">治療形式/頻率：</span>
+              <select class="inline-select">
+                <option value="個別 / 一週一次，每次40分鐘">個別 / 一週一次，每次40分鐘</option>
+                <option value="個別 / 兩週一次，每次40分鐘">個別 / 兩週一次，每次40分鐘</option>
+                <option value="小組 / 一週一次，每次40分鐘">小組 / 一週一次，每次40分鐘</option>
+                <option value="小組 / 一週一次，每次60分鐘">小組 / 一週一次，每次60分鐘</option>
+              </select>
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">治療地點：</span>
+              <select class="inline-select">
+                <option value="">請選擇地點</option>
+                <option value="健興閣">健興閣</option>
+                <option value="永添">永添</option>
+                <option value="奧原醫療中心">奧原醫療中心</option>
+              </select>
+            </div>
+          </td>
+        </tr>
 
-        <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22</span>
-          <span>澳門特殊奧運會</span>
-        </div>
-      </div>
+        <!-- 第5列：診斷 | 疾病史 | 特別身體狀況 -->
+        <tr>
+          <td>
+            <div class="field-row">
+              <span class="field-label">診斷：</span>
+              <input type="text" class="inline-input">
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">疾病史：</span>
+              <input type="text" class="inline-input">
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="field-row">
+              <span class="field-label">特別身體狀況：</span>
+              <input type="text" class="inline-input">
+            </div>
+          </td>
+        </tr>
+
+        <!-- 第6列：家長主訴 -->
+        <tr>
+          <td colspan="5">
+            <div class="field-row">
+              <span class="field-label">家長主訴：</span>
+              <input type="text" class="inline-input">
+            </div>
+          </td>
+        </tr>
+
+        <!-- 臨床觀察 / 評估工具 -->
+        <tr>
+          <td colspan="5" class="section-header">臨床觀察 / 評估工具</td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <textarea class="section-textarea h-obs" placeholder="請輸入臨床觀察及標準化評估工具結果..."></textarea>
+          </td>
+        </tr>
+
+        <!-- 主要問題 -->
+        <tr>
+          <td colspan="5" class="section-header">主要問題</td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <textarea class="section-textarea h-prob" placeholder="請條列主要發展或功能性問題..."></textarea>
+          </td>
+        </tr>
+
+        <!-- 學年目標 -->
+        <tr>
+          <td colspan="5" class="section-header">學年目標</td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <textarea class="section-textarea h-goal" placeholder="請輸入本學年治療目標..."></textarea>
+          </td>
+        </tr>
+
+        <!-- 治療/訓練項目 -->
+        <tr>
+          <td colspan="5" class="section-header">治療/訓練項目</td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <textarea class="section-textarea h-plan" placeholder="請輸入擬定之治療與訓練項目..."></textarea>
+          </td>
+        </tr>
+
+        <!-- 建議/總結 -->
+        <tr>
+          <td colspan="5" class="section-header">建議/總結</td>
+        </tr>
+        <tr>
+          <td colspan="5">
+            <textarea class="section-textarea h-sugg" placeholder="請輸入居家訓練建議與總結..."></textarea>
+          </td>
+        </tr>
+
+        <!-- 簽名欄 -->
+        <tr>
+          <td colspan="3" class="sign-cell">
+            <div class="field-row">
+              <span class="field-label">治療師/訓練人員簽名：</span>
+              <input type="text" class="inline-input" id="therapistSignInput">
+            </div>
+          </td>
+          <td colspan="2" class="sign-cell">
+            <div class="field-row">
+              <span class="field-label">日期：</span>
+              <input type="date" class="inline-input" id="therapistSignDate">
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="3" class="sign-cell">
+            <div class="field-row">
+              <span class="field-label">機構負責人簽名：</span>
+              <input type="text" class="inline-input">
+            </div>
+          </td>
+          <td colspan="2" class="sign-cell">
+            <div class="field-row">
+              <span class="field-label">日期：</span>
+              <input type="date" class="inline-input">
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 頁尾 -->
+    <div class="report-footer">
+      <div>表格更新日期：<span id="formUpdatedDate">2026/09/01</span></div>
+      <div>澳門特殊奧運會</div>
     </div>
   </div>
 
-</div>
-
-<script>
-  const STORAGE_KEY = 'MSO_REHAB_RECORDS_V1';
-
-  // 切換列印模式
-  function changePrintMode(mode) {
-    document.body.classList.remove('print-fit-single', 'print-multi-page');
-    document.body.classList.add('print-' + mode);
-  }
-
-  // 自動計算並縮放超長頁面以塞入單張 A4
-  function prepareAutoFitPrint() {
-    const mode = document.getElementById('printModeSelect').value;
-    if (mode !== 'fit-single') return;
-
-    const activeSection = document.querySelector('.doc-section.active');
-    if (!activeSection) return;
-
-    const pages = activeSection.querySelectorAll('.a4-page');
-    pages.forEach(page => {
-      const inner = page.querySelector('.page-inner');
-      const footer = page.querySelector('.doc-footer');
-      if (!inner) return;
-
-      // 重設樣式以測量真實內容高度
-      inner.style.zoom = '1';
-      inner.style.transform = '';
-      inner.style.width = '100%';
-
-      // A4 高度 297mm ≈ 1122.5px (96dpi)，扣除上下 padding (12mm + 10mm ≈ 83px) 與頁尾高度
-      const pageTotalPx = 1120;
-      const verticalPaddingPx = 84;
-      const footerHeightPx = footer ? (footer.offsetHeight + 8) : 24;
-      const availableHeight = pageTotalPx - verticalPaddingPx - footerHeightPx;
-      const contentHeight = inner.scrollHeight;
-
-      if (contentHeight > availableHeight) {
-        // 計算縮放比例，並預留 1.5% 安全邊距防止四捨五入溢位
-        const scale = Math.max(0.55, (availableHeight / contentHeight) * 0.985);
-        inner.style.zoom = scale.toFixed(4);
+  <script>
+    /**
+     * 1. 根據目前日期自動計算學年（每年9月1日開始至明年8月31日）
+     * 例如：2026-09-01 ~ 2027-08-31 => "2026-2027"
+     */
+    function getAcademicYearByDate(dateObj = new Date()) {
+      const year = dateObj.getFullYear();
+      const month = dateObj.getMonth() + 1; // 1 ~ 12
+      if (month >= 9) {
+        return `${year}-${year + 1}`;
+      } else {
+        return `${year - 1}-${year}`;
       }
-    });
-  }
-
-  // 列印後還原畫面縮放比例
-  function restoreAfterPrint() {
-    document.querySelectorAll('.page-inner').forEach(inner => {
-      inner.style.zoom = '1';
-      inner.style.transform = '';
-      inner.style.width = '100%';
-    });
-  }
-
-  function triggerSmartPrint() {
-    prepareAutoFitPrint();
-    setTimeout(() => {
-      window.print();
-    }, 50);
-  }
-
-  // 同時支援使用者直接按 Ctrl+P / Cmd+P
-  window.addEventListener('beforeprint', prepareAutoFitPrint);
-  window.addEventListener('afterprint', restoreAfterPrint);
-
-  // 1. 頁籤切換
-  function switchTab(tabName, btn) {
-    document.querySelectorAll('.doc-section').forEach(sec => sec.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('sec-' + tabName).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  // 2. 可點擊文字選項循環切換：正常 -> 圈選(selected) -> 刪除線(struck) -> 正常
-  function cycleOption(el) {
-    if (!el.classList.contains('selected') && !el.classList.contains('struck')) {
-      el.classList.add('selected');
-    } else if (el.classList.contains('selected')) {
-      el.classList.remove('selected');
-      el.classList.add('struck');
-    } else {
-      el.classList.remove('struck');
     }
-  }
 
-  // 3. SICO 核取方塊切換
-  function toggleCheck(el) {
-    el.classList.toggle('checked');
-  }
+    /**
+     * 2. 根據治療師帳號角色自動更新標題與預設選項
+     * 支援從網址參數讀取（例如 ?role=職業治療 或 ?role=物理治療 或 ?role=語言治療）
+     * 亦可直接透過頂部下拉選單切換，方便日後串接登入系統的 userProfile.role
+     */
+    function applyTherapistRole(role) {
+      const validRoles = ["職業治療", "物理治療", "語言治療", "語言訓練"];
+      const targetRole = validRoles.includes(role) ? role : "職業治療";
 
-  // 4. 跨報表同步個案基本資料
-  function syncBasicInfoAcrossReports() {
-    const activeSec = document.querySelector('.doc-section.active');
-    const syncClasses = [
-      'sync-name', 'sync-evaldate', 'sync-dob', 'sync-age',
-      'sync-school', 'sync-startdate', 'sync-freq', 'sync-diag',
-      'sync-medhist', 'sync-cond', 'sync-therapist'
-    ];
+      document.getElementById("accountRoleSelect").value = targetRole;
+      document.getElementById("displayTherapyTitle").textContent = targetRole;
+    }
 
-    syncClasses.forEach(cls => {
-      const sourceInput = activeSec.querySelector('.' + cls);
-      if (sourceInput) {
-        const val = sourceInput.value;
-        document.querySelectorAll('.' + cls).forEach(target => {
-          target.value = val;
-        });
+    /**
+     * 3. 根據出生日期與評估日期自動計算歲數（幾歲幾個月）
+     */
+    function calculateAge() {
+      const dobVal = document.getElementById("dobInput").value;
+      const evalVal = document.getElementById("evalDateInput").value;
+      if (!dobVal || !evalVal) return;
+
+      const dob = new Date(dobVal);
+      const evalDate = new Date(evalVal);
+      if (evalDate < dob) return;
+
+      let years = evalDate.getFullYear() - dob.getFullYear();
+      let months = evalDate.getMonth() - dob.getMonth();
+      if (evalDate.getDate() < dob.getDate()) {
+        months--;
       }
-    });
-
-    alert('✅ 已將當前分頁的「個案姓名、出生日期、年齡、學校、治療頻率、診斷、治療師簽名」同步套用至所有報告與日報！');
-  }
-
-  // 5. 日報新增/移除整頁 (保持每頁 3 筆的 A4 結構)
-  function addDailyPage() {
-    const container = document.getElementById('daily-pages-container');
-    const firstPage = container.querySelector('.daily-page');
-    const clone = firstPage.cloneNode(true);
-
-    clone.querySelectorAll('input').forEach(inp => {
-      if (!inp.classList.contains('sync-name') && !inp.classList.contains('sync-therapist') && !inp.classList.contains('sync-evalno')) {
-        inp.value = '';
+      if (months < 0) {
+        years--;
+        months += 12;
       }
+      document.getElementById("ageInput").value = `${years}歲${months}個月`;
+    }
+
+    // 初始化執行
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      // 設定預設評估日期與簽名日期為今日
+      document.getElementById("evalDateInput").value = todayStr;
+      document.getElementById("therapistSignDate").value = todayStr;
+
+      // 自動計算並填入學年
+      const currentAcademicYear = getAcademicYearByDate(today);
+      const academicYearInput = document.getElementById("academicYearInput");
+      const displayAcademicYear = document.getElementById("displayAcademicYear");
+
+      academicYearInput.value = currentAcademicYear;
+      displayAcademicYear.textContent = currentAcademicYear;
+
+      // 手動修改學年輸入框時即時同步標題
+      academicYearInput.addEventListener("input", (e) => {
+        displayAcademicYear.textContent = e.target.value.trim();
+      });
+
+      // 檢查網址參數或系統帳號設定（可串接後續登入系統的 localStorage / session）
+      const urlParams = new URLSearchParams(window.location.search);
+      const savedRole = urlParams.get("role") || localStorage.getItem("therapist_role") || "職業治療";
+      applyTherapistRole(savedRole);
+
+      // 監聽帳號專業切換
+      document.getElementById("accountRoleSelect").addEventListener("change", (e) => {
+        const selectedRole = e.target.value;
+        localStorage.setItem("therapist_role", selectedRole);
+        applyTherapistRole(selectedRole);
+      });
+
+      // 監聽日期變動以自動計算年齡
+      document.getElementById("dobInput").addEventListener("change", calculateAge);
+      document.getElementById("evalDateInput").addEventListener("change", calculateAge);
     });
-    clone.querySelectorAll('.editable-area').forEach(area => {
-      area.innerText = 'S：\nO：\nA：\nP：';
-    });
-
-    container.appendChild(clone);
-  }
-
-  function removeLastDailyPage() {
-    const container = document.getElementById('daily-pages-container');
-    const pages = container.querySelectorAll('.daily-page');
-    if (pages.length <= 1) {
-      alert('至少需保留 1 頁治療日報。');
-      return;
-    }
-    if (confirm('確定要移除最後一頁日報嗎？')) {
-      container.removeChild(pages[pages.length - 1]);
-    }
-  }
-
-  // 6. 本地儲存病歷功能 (LocalStorage)
-  function getAllSavedCases() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function refreshCaseSelector(selectedKey = '') {
-    const selector = document.getElementById('caseSelector');
-    const cases = getAllSavedCases();
-    selector.innerHTML = '<option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>';
-    Object.keys(cases).sort().forEach(name => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = name + '（更新：' + cases[name].updatedAt + '）';
-      if (name === selectedKey) opt.selected = true;
-      selector.appendChild(opt);
-    });
-  }
-
-  function saveCurrentCase() {
-    const activeSec = document.querySelector('.doc-section.active');
-    let nameInput = activeSec.querySelector('.sync-name');
-    let caseName = nameInput ? nameInput.value.trim() : '';
-
-    if (!caseName) {
-      const anyName = Array.from(document.querySelectorAll('.sync-name')).find(i => i.value.trim() !== '');
-      if (anyName) caseName = anyName.value.trim();
-    }
-
-    if (!caseName) {
-      caseName = prompt('請輸入個案姓名（作為病歷存檔名稱）：');
-      if (!caseName || !caseName.trim()) return;
-      caseName = caseName.trim();
-      document.querySelectorAll('.sync-name').forEach(i => i.value = caseName);
-    }
-
-    const workspace = document.querySelector('.workspace');
-    workspace.querySelectorAll('input').forEach(inp => {
-      inp.setAttribute('value', inp.value);
-    });
-
-    const cases = getAllSavedCases();
-    const now = new Date();
-    const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-
-    cases[caseName] = {
-      updatedAt: timeStr,
-      html: workspace.innerHTML
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-    refreshCaseSelector(caseName);
-    alert(`💾 個案「${caseName}」病歷已成功儲存於本機瀏覽器！`);
-  }
-
-  function loadSelectedCase() {
-    const selector = document.getElementById('caseSelector');
-    const caseName = selector.value;
-    if (!caseName) return;
-
-    const cases = getAllSavedCases();
-    if (cases[caseName]) {
-      const activeBtn = document.querySelector('.tab-btn.active');
-      const activeTabId = document.querySelector('.doc-section.active').id;
-
-      document.querySelector('.workspace').innerHTML = cases[caseName].html;
-
-      document.querySelectorAll('.doc-section').forEach(s => s.classList.remove('active'));
-      const targetSec = document.getElementById(activeTabId);
-      if (targetSec) targetSec.classList.add('active');
-    }
-  }
-
-  function createNewCase() {
-    if (confirm('確定要清空目前畫面建立空白新病歷嗎？（未儲存的變更將會遺失）')) {
-      location.reload();
-    }
-  }
-
-  function deleteSelectedCase() {
-    const selector = document.getElementById('caseSelector');
-    const caseName = selector.value;
-    if (!caseName) {
-      alert('請先從下拉選單選擇要刪除的個案檔案。');
-      return;
-    }
-    if (confirm(`確定要永久刪除「${caseName}」的病歷檔案嗎？`)) {
-      const cases = getAllSavedCases();
-      delete cases[caseName];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-      refreshCaseSelector();
-      alert('🗑️ 已刪除該個案病歷。');
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    refreshCaseSelector();
-  });
-</script>
-
+  </script>
 </body>
 </html>
