@@ -1631,202 +1631,6 @@
             <div class="doc-title">
               <span class="academic-year-display">2026-2027</span>學年
               <span class="therapy-role-display">職業治療</span>
-              跟進報告
-            </div>
-          </div>
-
-          <div class="report-stack">
-            <!-- 區塊 1：基本資料 -->
-            <table class="report-table">
-              <colgroup>
-                <col style="width: 24%;">
-                <col style="width: 7.3%;">
-                <col style="width: 12.7%;">
-                <col style="width: 24.7%;">
-                <col style="width: 7.3%;">
-                <col style="width: 24%;">
-              </colgroup>
-              <tr class="sec-header">
-                <td colspan="6">基本資料</td>
-              </tr>
-              <tr class="info-row">
-                <td>個案姓名：<input type="text" class="inline-input sync-name" style="width:20mm;"></td>
-                <td colspan="2">
-                  性別：
-                  <select class="inline-select sync-gender" style="width:14mm;">
-                    <option value="">請選擇</option>
-                    <option value="男">男</option>
-                    <option value="女">女</option>
-                  </select>
-                </td>
-                <td colspan="2" style="padding: 2px 4px;">
-                  <div class="date-pair-row"><span>評估日期︰</span><input type="date" class="date-input sync-evaldate" onchange="handleDateChange(this)"></div>
-                  <div class="date-pair-row"><span>出生日期：</span><input type="date" class="date-input sync-dob" onchange="handleDateChange(this)"></div>
-                </td>
-                <td>年齡：<input type="text" class="inline-input sync-age" placeholder="自動計算歲月日" style="width:26mm;"></td>
-              </tr>
-              <tr class="info-row">
-                <td colspan="3">就讀學校/年級：<input type="text" class="inline-input sync-school" style="width:45mm;"></td>
-                <td colspan="3">
-                  教育安置：
-                  <select class="inline-select sync-placement" style="width:42mm;">
-                    <option value="">請選擇教育安置</option>
-                    <option value="普通生">普通生</option>
-                    <option value="融合生">融合生</option>
-                    <option value="小班生">小班生</option>
-                    <option value="特教輕度">特教輕度</option>
-                  </select>
-                </td>
-              </tr>
-              <tr class="info-row">
-                <td colspan="3">起始治療時間：<input type="date" class="date-input sync-startdate" style="width:36mm;"></td>
-                <td colspan="3">
-                  曾接受治療：
-                  <div class="multi-select-dropdown sync-past-therapy" data-values="">
-                    <div class="multi-select-trigger is-placeholder" onclick="toggleMultiSelect(this)">請選擇(可多選)</div>
-                    <div class="multi-select-menu">
-                      <label><input type="checkbox" value="無" onchange="updateMultiSelect(this)"> 無</label>
-                      <label><input type="checkbox" value="物理治療" onchange="updateMultiSelect(this)"> 物理治療</label>
-                      <label><input type="checkbox" value="職業治療" onchange="updateMultiSelect(this)"> 職業治療</label>
-                      <label><input type="checkbox" value="語言治療/訓練" onchange="updateMultiSelect(this)"> 語言治療/訓練</label>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-              <tr class="info-row">
-                <td colspan="3" style="padding: 2px 4px;">
-                  <div class="nowrap-field-row">
-                    <span class="lbl">治療形式/頻率：</span>
-                    <select class="inline-select sync-mode">
-                      <option value="個別">個別</option>
-                      <option value="小組">小組</option>
-                    </select>
-                    <span class="lbl">/</span>
-                    <span class="inline-editable-text sync-freq" contenteditable="true">一週一次，每次40分鐘</span>
-                  </div>
-                </td>
-                <td colspan="3">
-                  治療地點：
-                  <select class="inline-select sync-location" style="width:42mm;">
-                    <option value="">請選擇治療地點</option>
-                    <option value="健興龍">健興龍</option>
-                    <option value="永添">永添</option>
-                    <option value="奧康醫療中心">奧康醫療中心</option>
-                  </select>
-                </td>
-              </tr>
-              <tr class="info-row">
-                <td colspan="2">診斷：<input type="text" class="inline-input sync-diag" style="width:38mm;"></td>
-                <td colspan="2">疾病史：<input type="text" class="inline-input sync-medhist" style="width:44mm;"></td>
-                <td colspan="2">特別身體狀況：<input type="text" class="inline-input sync-cond" style="width:26mm;"></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 2：本學年的跟進問題 -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>本學年的跟進問題</td>
-              </tr>
-              <tr class="content-row">
-                <td style="height:14mm;"><div class="editable-area" contenteditable="true" data-placeholder="請輸入本學年跟進問題..."></div></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 3：本學年進展狀況 (臨床觀察 / 評估工具) -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>本學年進展狀況 (臨床觀察 / 評估工具)</td>
-              </tr>
-              <tr>
-                <td style="padding: 5px 6px; line-height: 1.42;">
-                  <div class="dynamic-obs-tool-host" data-report="followup" data-default-obs="gross,fine,ul,si,vmi,vp,social,att,play" data-default-tools="SICO,MABC-2,TVPS-4"></div>
-
-                  <div style="margin-top:6px;">進展狀況︰</div>
-                  <div class="editable-area default-followup-progress" contenteditable="true" style="min-height:8mm;">個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務介入需要。</div>
-                </td>
-              </tr>
-            </table>
-
-            <!-- 區塊 4：現在的主要問題 -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>現在的主要問題</td>
-              </tr>
-              <tr class="content-row">
-                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入現在的主要問題..."></div></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 5：新學年目標 -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>新學年目標</td>
-              </tr>
-              <tr class="content-row">
-                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入新學年治療目標..."></div></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 6：治療/訓練項目 -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>治療/訓練項目</td>
-              </tr>
-              <tr class="content-row">
-                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入治療/訓練項目..."></div></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 7：建議/總結 -->
-            <table class="report-table">
-              <tr class="sec-header">
-                <td>建議/總結</td>
-              </tr>
-              <tr class="content-row">
-                <td class="box-h-sm"><div class="editable-area" contenteditable="true" data-placeholder="請輸入建議/總結..."></div></td>
-              </tr>
-            </table>
-
-            <!-- 區塊 8：簽名欄 -->
-            <table class="report-table">
-              <colgroup>
-                <col style="width: 50%;">
-                <col style="width: 50%;">
-              </colgroup>
-              <tr class="sign-row">
-                <td>治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:38mm;"></td>
-                <td>日期：<input type="date" class="date-input default-today" style="width:42mm;"></td>
-              </tr>
-              <tr class="sign-row">
-                <td>機構負責人簽名：<input type="text" class="inline-input" style="width:45mm;"></td>
-                <td>日期：<input type="date" class="date-input" style="width:42mm;"></td>
-              </tr>
-            </table>
-          </div>
-        </div>
-
-        <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22</span>
-          <span>澳門特殊奧運會</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       模組 3：結案報告
-       ===================================================================== -->
-  <div id="sec-closing" class="doc-section">
-    <div class="a4-responsive-wrapper">
-      <div class="a4-page" id="page-closing">
-        <div class="page-inner">
-          <div class="mso-header-wrap">
-            <div class="mso-logo-box">
-              <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
-            </div>
-            <div class="doc-title">
-              <span class="academic-year-display">2026-2027</span>學年
-              <span class="therapy-role-display">職業治療</span>
               結案報告
             </div>
           </div>
@@ -2022,6 +1826,7 @@
   const DEFAULT_GAS_WEBAPP_URL = "";
   const STORAGE_KEY_GAS_URL = "mso_gas_webapp_url_v1";
   const STORAGE_KEY_SESSION = "mso_auth_session_v1";
+  const STORAGE_KEY_SHARED_SESSION = "ot_system_auth_session_v1";
   // 系統主加密鹽值 (用於衍生個資加密金鑰)
   const CRYPTO_MASTER_SECRET = "MSO-MACAU-E2EE-CASE-PROTECTION-KEY-2026-V1";
 
@@ -2181,6 +1986,18 @@
     document.getElementById('currentUserBadge').textContent = `👤 ${currentSession.email} (${roleLabel})`;
     document.getElementById('btnAdminPanel').style.display = currentSession.role === 'admin' ? 'inline-flex' : 'none';
 
+    // 同步寫入 localStorage 供 mabc3.html 等子系統跨分頁免重新登入驗證
+    const sharedAuth = {
+      user: currentSession.email,
+      email: currentSession.email,
+      role: currentSession.role,
+      therapistName: currentSession.therapistName || '',
+      specialty: currentSession.specialty || '職業治療',
+      loginAt: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sharedAuth));
+    localStorage.setItem(STORAGE_KEY_SHARED_SESSION, JSON.stringify(sharedAuth));
+
     if (currentSession.specialty) {
       document.getElementById('therapistAccountRole').value = currentSession.specialty;
       applyAccountRole(currentSession.specialty);
@@ -2198,6 +2015,8 @@
   function logoutUser() {
     if (!confirm('確定要登出系統嗎？')) return;
     sessionStorage.removeItem(STORAGE_KEY_SESSION);
+    localStorage.removeItem(STORAGE_KEY_SESSION);
+    localStorage.removeItem(STORAGE_KEY_SHARED_SESSION);
     currentSession = null;
     document.getElementById('loginPassword').value = '';
     document.getElementById('authOverlay').classList.remove('hidden');
@@ -2350,13 +2169,36 @@
   ];
 
   const NORM_STORAGE_KEYS = {
-    'MABC-3': ['mso_norm_mabc3', 'mabc3_latest_result', 'mabc3_result'],
+    'MABC-3': ['mso_norm_mabc3', 'mabc3_latest_export', 'ot_system_latest_report_v1', 'mabc3_latest_result', 'mabc3_result'],
     'MABC-2': ['mso_norm_mabc2', 'mabc2_latest_result', 'mabc2_result'],
     'BOT-3':  ['mso_norm_bot3',  'bot3_latest_result',  'bot3_result'],
     'BOT-2':  ['mso_norm_bot2',  'bot2_latest_result',  'bot2_result'],
     'TVPS-4': ['mso_norm_tvps4', 'tvps4_latest_result', 'tvps4_result'],
     'DEM':    ['mso_norm_dem',   'dem_latest_result',   'dem_result']
   };
+
+  // 開啟子系統計算頁並傳遞目前個案基本資料
+  function openToolCalculator(targetFile, btnEl) {
+    const sec = btnEl.closest('.doc-section') || document.querySelector('.doc-section.active');
+    const casePayload = {
+      name: sec?.querySelector('.sync-name')?.value || '',
+      gender: sec?.querySelector('.sync-gender')?.value || '',
+      dob: sec?.querySelector('.sync-dob')?.value || '',
+      evalDate: sec?.querySelector('.sync-evaldate')?.value || '',
+      age: sec?.querySelector('.sync-age')?.value || '',
+      therapist: sec?.querySelector('.sync-therapist')?.value || '',
+      updatedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem('mso_active_case_info', JSON.stringify(casePayload));
+    const params = new URLSearchParams({
+      name: casePayload.name,
+      gender: casePayload.gender,
+      dob: casePayload.dob,
+      evalDate: casePayload.evalDate
+    });
+    window.open(`${targetFile}?${params.toString()}`, '_blank');
+  }
 
   function getToolTableHTML(toolKey) {
     switch (toolKey) {
@@ -2391,7 +2233,10 @@
           <div class="tool-section-wrap" data-tool-key="MABC-3">
             <div class="tool-header-line">
               <div><strong>MABC-3：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('MABC-3', this)">📥 帶入 MABC-3 計算結果</button>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('mabc3.html', this)">🧮 開啟 MABC-3 計算頁</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('MABC-3', this)">📥 帶入 MABC-3 計算結果</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2622,24 +2467,47 @@
   }
 
   // =========================================================================
-  // 2. 跨分頁 / 跨頁面常模自動同步引擎
+  // 2. 跨分頁 / 跨頁面常模自動同步引擎 (相容 mabc3.html composites 格式)
   // =========================================================================
   function readNormFromLocalStorage(toolKey) {
     const keys = NORM_STORAGE_KEYS[toolKey] || [];
     for (const k of keys) {
-      try {
-        const raw = localStorage.getItem(k);
-        if (raw) {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        try {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') return parsed;
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
     }
-    try {
-      const unified = JSON.parse(localStorage.getItem('mso_norm_results') || '{}');
-      if (unified && unified[toolKey]) return unified[toolKey];
-    } catch (e) {}
     return null;
+  }
+
+  // 將 mabc3.html 的 composites 格式自動轉為 index.html 表格欄位格式
+  function normalizeToolFields(toolKey, rawData) {
+    if (!rawData || typeof rawData !== 'object') return {};
+    if (rawData.fields) return rawData.fields;
+
+    if (toolKey === 'MABC-3' && rawData.composites) {
+      const c = rawData.composites;
+      const mapRow = (src, prefix) => {
+        if (!src) return {};
+        return {
+          [`${prefix}_ss`]:   src.ss ?? src.standardScore ?? '',
+          [`${prefix}_pct`]:  src.pct ?? src.percentile ?? '',
+          [`${prefix}_zone`]: src.zone ?? src.trafficLight ?? src.level ?? '',
+          [`${prefix}_desc`]: src.desc ?? src.description ?? src.interpretation ?? ''
+        };
+      };
+      return Object.assign(
+        {},
+        mapRow(c.MD, 'md'),
+        mapRow(c.AC, 'ac'),
+        mapRow(c.BL, 'bal'),
+        mapRow(c.TMS, 'tot')
+      );
+    }
+    return rawData;
   }
 
   function applyNormDataToWrap(toolKey, wrap, silent = false) {
@@ -2651,7 +2519,7 @@
       return false;
     }
 
-    const fields = data.fields || data;
+    const fields = normalizeToolFields(toolKey, data);
     let filledCount = 0;
     wrap.querySelectorAll('.cell-input').forEach(inp => {
       const f = inp.getAttribute('data-field');
@@ -2664,7 +2532,7 @@
     if (filledCount > 0) {
       const slot = wrap.querySelector('.sync-badge-slot');
       if (slot) {
-        const timeText = data.updatedAt ? ` (${data.updatedAt})` : '';
+        const timeText = data.updatedAt || data.timestamp ? ` (${data.updatedAt || data.timestamp})` : '';
         slot.innerHTML = `<span class="sync-tag">✓ 已同步常模數據${timeText}</span>`;
       }
     }
@@ -2673,8 +2541,7 @@
 
   function pullSingleToolFromNorm(toolKey, btnEl) {
     const wrap = btnEl.closest('.tool-section-wrap');
-    const ok = applyNormDataToWrap(toolKey, wrap, false);
-    if (ok) {
+    if (wrap && applyNormDataToWrap(toolKey, wrap, false)) {
       scheduleAutoSave();
       alert(`✅ 已成功將「${toolKey}」最新常模計算數據帶入表格！`);
     }
@@ -2683,75 +2550,119 @@
   function syncNormResultsToActiveReport(silent = false) {
     const activeSec = document.querySelector('.doc-section.active');
     if (!activeSec) return;
-    const host = activeSec.querySelector('.dynamic-obs-tool-host');
-    if (!host) return;
 
     let syncedTools = [];
-    Object.keys(NORM_STORAGE_KEYS).forEach(tk => {
-      const data = readNormFromLocalStorage(tk);
-      if (data) {
-        const cb = host.querySelector(`.tool-picker input[value="${tk}"]`);
-        if (cb && !cb.checked) {
-          cb.checked = true;
-          renderToolTables(host);
-        }
-        const wrap = host.querySelector(`.tool-section-wrap[data-tool-key="${tk}"]`);
-        if (wrap && applyNormDataToWrap(tk, wrap, true)) {
-          syncedTools.push(tk);
-        }
+    Object.keys(NORM_STORAGE_KEYS).forEach(toolKey => {
+      const data = readNormFromLocalStorage(toolKey);
+      if (!data) return;
+
+      const host = activeSec.querySelector('.dynamic-obs-tool-host');
+      if (!host) return;
+
+      const cb = host.querySelector(`.tool-picker input[value="${toolKey}"]`);
+      if (cb && !cb.checked) {
+        cb.checked = true;
+        renderToolTables(host);
+      }
+
+      const wrap = host.querySelector(`.tool-section-wrap[data-tool-key="${toolKey}"]`);
+      if (wrap && applyNormDataToWrap(toolKey, wrap, true)) {
+        syncedTools.push(toolKey);
       }
     });
 
     if (!silent) {
       if (syncedTools.length > 0) {
         scheduleAutoSave();
-        alert(`✅ 已自動從常模計算頁同步以下評估工具數據：\n• ${syncedTools.join('\n• ')}`);
+        alert(`✅ 已從常模計算器同步以下評估工具數據：\n• ${syncedTools.join('\n• ')}`);
       } else {
-        alert('ℹ️ 目前瀏覽器暫存中尚未偵測到 MABC-3 / MABC-2 / BOT-3 / BOT-2 / TVPS-4 / DEM 的常模計算結果。\n\n只要在常模計算頁面完成計算，此處即可一鍵或自動帶入！');
+        alert('ℹ️ 目前瀏覽器暫存中尚未偵測到新的常模計算結果。\n\n當您在常模計算頁面（MABC-3 / BOT-2 / BOT-3 / TVPS-4 / DEM）完成計算後，點擊此按鈕或切換分頁時皆會自動帶入！');
       }
     }
   }
 
   window.addEventListener('storage', (e) => {
     if (!e.key) return;
-    const allKeys = Object.values(NORM_STORAGE_KEYS).flat().concat(['mso_norm_results']);
-    if (allKeys.includes(e.key)) {
+    const isNormKey = Object.values(NORM_STORAGE_KEYS).some(arr => arr.includes(e.key)) ||
+                      e.key === 'ot_system_latest_report_v1' ||
+                      e.key === 'mabc3_latest_export';
+    if (isNormKey) {
       syncNormResultsToActiveReport(true);
     }
   });
 
   // =========================================================================
-  // 3. 學年自動計算 (每年 9 月 1 日自動跨學年) & 今日日期預設
+  // 3. 跨裝置 A4 畫面自動縮放與列印高度自動適配引擎
   // =========================================================================
-  function getAutoAcademicYear(dateObj = new Date()) {
-    const year = dateObj.getFullYear();
-    const month = dateObj.getMonth() + 1;
-    const startYear = (month >= 9) ? year : (year - 1);
-    return `${startYear}-${startYear + 1}`;
-  }
+  function fitA4PagesToViewport() {
+    const wrappers = document.querySelectorAll('.doc-section.active .a4-responsive-wrapper');
+    const availableWidth = Math.max(280, window.innerWidth - 16);
+    const a4PxWidth = 793.7;
 
-  function updateAllAcademicYears(val) {
-    document.querySelectorAll('.academic-year-display').forEach(el => {
-      el.textContent = val;
-    });
-    scheduleAutoSave();
-  }
+    wrappers.forEach(wrap => {
+      const page = wrap.querySelector('.a4-page');
+      if (!page) return;
 
-  function initAcademicYearAndDates() {
-    const autoAY = getAutoAcademicYear();
-    const ayInput = document.getElementById('academicYearControl');
-    if (ayInput) {
-      ayInput.value = autoAY;
-      updateAllAcademicYears(autoAY);
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.querySelectorAll('.default-today').forEach(el => {
-      if (!el.value) el.value = todayStr;
+      if (availableWidth < a4PxWidth) {
+        const scale = availableWidth / a4PxWidth;
+        page.style.transform = `scale(${scale})`;
+        wrap.style.height = `${page.offsetHeight * scale}px`;
+      } else {
+        page.style.transform = 'none';
+        wrap.style.height = 'auto';
+      }
     });
   }
 
+  window.addEventListener('resize', fitA4PagesToViewport);
+
+  function changePrintMode(mode) {
+    document.body.classList.remove('print-fit-single', 'print-multi-page');
+    document.body.classList.add('print-' + mode);
+  }
+
+  function prepareSinglePagePrintFit() {
+    const mode = document.getElementById('printModeSelect').value;
+    const activePages = document.querySelectorAll('.doc-section.active .a4-page');
+
+    activePages.forEach(page => {
+      const inner = page.querySelector('.page-inner');
+      if (!inner) return;
+      inner.style.transform = 'none';
+      inner.style.width = '100%';
+
+      if (mode === 'fit-single') {
+        const maxContentHeightPx = 1045;
+        const actualHeightPx = inner.scrollHeight;
+        if (actualHeightPx > maxContentHeightPx) {
+          const ratio = maxContentHeightPx / actualHeightPx;
+          inner.style.transform = `scale(${ratio})`;
+          inner.style.width = `${(100 / ratio).toFixed(2)}%`;
+        }
+      }
+    });
+  }
+
+  function resetPrintFit() {
+    document.querySelectorAll('.a4-page .page-inner').forEach(inner => {
+      inner.style.transform = 'none';
+      inner.style.width = '100%';
+    });
+    fitA4PagesToViewport();
+  }
+
+  function triggerSmartPrint() {
+    prepareSinglePagePrintFit();
+    setTimeout(() => {
+      window.print();
+    }, 60);
+  }
+
+  window.addEventListener('beforeprint', prepareSinglePagePrintFit);
+  window.addEventListener('afterprint', resetPrintFit);
+
   // =========================================================================
-  // 4. 多選下拉選單互動邏輯
+  // 4. 曾接受治療 多選下拉選單互動邏輯
   // =========================================================================
   function toggleMultiSelect(triggerEl) {
     const dropdown = triggerEl.closest('.multi-select-dropdown');
@@ -2768,29 +2679,27 @@
 
   function updateMultiSelect(checkboxEl) {
     const dropdown = checkboxEl.closest('.multi-select-dropdown');
-    const checkboxes = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
+    const allCheckboxes = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
 
     if (checkboxEl.value === '無' && checkboxEl.checked) {
-      checkboxes.forEach(cb => { if (cb.value !== '無') cb.checked = false; });
+      allCheckboxes.forEach(cb => { if (cb.value !== '無') cb.checked = false; });
     } else if (checkboxEl.value !== '無' && checkboxEl.checked) {
-      const noneCb = checkboxes.find(cb => cb.value === '無');
-      if (noneCb) noneCb.checked = false;
+      allCheckboxes.forEach(cb => { if (cb.value === '無') cb.checked = false; });
     }
 
-    const selected = checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+    const selected = allCheckboxes.filter(cb => cb.checked).map(cb => cb.value);
     setMultiSelectValues(dropdown, selected);
     scheduleAutoSave();
   }
 
-  function setMultiSelectValues(dropdown, valuesArray) {
+  function setMultiSelectValues(dropdown, valuesArr) {
     const trigger = dropdown.querySelector('.multi-select-trigger');
-    if (!trigger) return;
-    const checkboxes = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
-    checkboxes.forEach(cb => { cb.checked = valuesArray.includes(cb.value); });
+    const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => { cb.checked = valuesArr.includes(cb.value); });
 
-    dropdown.setAttribute('data-values', valuesArray.join(','));
-    if (valuesArray.length > 0) {
-      trigger.textContent = valuesArray.join('、');
+    dropdown.setAttribute('data-values', valuesArr.join('、'));
+    if (valuesArr.length > 0) {
+      trigger.textContent = valuesArr.join('、');
       trigger.classList.remove('is-placeholder');
     } else {
       trigger.textContent = '請選擇(可多選)';
@@ -2799,16 +2708,58 @@
   }
 
   // =========================================================================
-  // 5. 評估日期與出生日期自動精準計算年齡（歲、月、日）
+  // 5. 學年自動計算 (每年 9 月 1 日自動跨越新學年)
   // =========================================================================
-  function calculateExactAge(dobStr, evalStr) {
-    if (!dobStr || !evalStr) return '';
-    const dobParts = dobStr.split('-').map(Number);
-    const evalParts = evalStr.split('-').map(Number);
-    if (dobParts.length !== 3 || evalParts.length !== 3) return '';
+  function getAutoAcademicYear(dateObj = new Date()) {
+    const year = dateObj.getFullYear();
+    const month = dateObj.getMonth() + 1;
+    return month >= 9 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+  }
 
-    const dob = new Date(dobParts[0], dobParts[1] - 1, dobParts[2]);
-    const evalDate = new Date(evalParts[0], evalParts[1] - 1, evalParts[2]);
+  function updateAllAcademicYears(val) {
+    document.querySelectorAll('.academic-year-display').forEach(el => {
+      el.textContent = val;
+    });
+    scheduleAutoSave();
+  }
+
+  // =========================================================================
+  // 6. 治療師帳號角色連動與預設文案
+  // =========================================================================
+  function applyAccountRole(role) {
+    document.querySelectorAll('.therapy-role-display').forEach(el => {
+      el.textContent = role;
+    });
+
+    const isTraining = (role === '語言訓練');
+    const defaultText = isTraining
+      ? '個案整體能力經學年大量訓練後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務訓練需要。'
+      : '個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務介入需要。';
+
+    document.querySelectorAll('.default-followup-progress').forEach(el => {
+      const current = el.textContent.trim();
+      if (current === '' || current.includes('個案整體能力經學年大量')) {
+        el.textContent = defaultText;
+      }
+    });
+    scheduleAutoSave();
+  }
+
+  // =========================================================================
+  // 7. 日期選擇器與年齡自動精確計算 (歲月日)
+  // =========================================================================
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function calculateExactAge(dobStr, evalStr) {
+    if (!dobStr) return '';
+    const dob = new Date(dobStr);
+    const evalDate = evalStr ? new Date(evalStr) : new Date();
     if (isNaN(dob.getTime()) || isNaN(evalDate.getTime()) || evalDate < dob) return '';
 
     let years = evalDate.getFullYear() - dob.getFullYear();
@@ -2816,131 +2767,40 @@
     let days = evalDate.getDate() - dob.getDate();
 
     if (days < 0) {
-      months -= 1;
+      months--;
       const prevMonthLastDay = new Date(evalDate.getFullYear(), evalDate.getMonth(), 0).getDate();
       days += prevMonthLastDay;
     }
     if (months < 0) {
-      years -= 1;
+      years--;
       months += 12;
     }
     return `${years}歲${months}個月${days}日`;
   }
 
   function handleDateChange(inputEl) {
-    const table = inputEl.closest('table.report-table');
-    if (!table) return;
-    const dobInput = table.querySelector('.sync-dob');
-    const evalInput = table.querySelector('.sync-evaldate');
-    const ageInput = table.querySelector('.sync-age');
-    if (dobInput && evalInput && ageInput) {
-      const computed = calculateExactAge(dobInput.value, evalInput.value);
-      if (computed) {
-        ageInput.value = computed;
-      }
+    const card = inputEl.closest('.a4-page');
+    if (!card) return;
+    const dobInput = card.querySelector('.sync-dob');
+    const evalInput = card.querySelector('.sync-evaldate');
+    const ageInput = card.querySelector('.sync-age');
+    if (dobInput && ageInput) {
+      const ageStr = calculateExactAge(dobInput.value, evalInput ? evalInput.value : '');
+      if (ageStr) ageInput.value = ageStr;
     }
     scheduleAutoSave();
   }
 
   // =========================================================================
-  // 6. 跨裝置自動縮放 (Auto-Fit Viewport)
+  // 8. 頁籤切換與 SICO 核取方塊
   // =========================================================================
-  function fitA4PagesToViewport() {
-    const vw = window.innerWidth;
-    const availableW = vw - 16;
-    const a4PxWidth = 794;
-
-    document.querySelectorAll('.doc-section.active .a4-responsive-wrapper').forEach(wrapper => {
-      const page = wrapper.querySelector('.a4-page');
-      if (!page) return;
-
-      if (availableW < a4PxWidth) {
-        const scale = Math.max(0.32, availableW / a4PxWidth);
-        page.style.transform = `scale(${scale})`;
-        const naturalHeight = page.offsetHeight || 1123;
-        wrapper.style.height = `${Math.ceil(naturalHeight * scale)}px`;
-      } else {
-        page.style.transform = 'none';
-        wrapper.style.height = 'auto';
-      }
-    });
-  }
-
-  window.addEventListener('resize', fitA4PagesToViewport);
-
-  // =========================================================================
-  // 7. 列印排版模式切換 & 自動塞入單頁演算法
-  // =========================================================================
-  function changePrintMode(mode) {
-    if (mode === 'multi-page') {
-      document.body.classList.remove('print-fit-single');
-      document.body.classList.add('print-multi-page');
-    } else {
-      document.body.classList.remove('print-multi-page');
-      document.body.classList.add('print-fit-single');
-    }
-  }
-
-  function prepareSinglePageFitForPrint() {
-    const isSingleFit = document.body.classList.contains('print-fit-single');
-    document.querySelectorAll('.page-inner').forEach(inner => {
-      inner.style.transform = 'none';
-      inner.style.width = '100%';
-    });
-    if (!isSingleFit) return;
-
-    const maxInnerHeightPx = 1015;
-    document.querySelectorAll('.doc-section.active .a4-page').forEach(page => {
-      const inner = page.querySelector('.page-inner');
-      if (!inner) return;
-      const contentH = inner.scrollHeight;
-      if (contentH > maxInnerHeightPx) {
-        const scale = Math.max(0.68, maxInnerHeightPx / contentH);
-        inner.style.transform = `scale(${scale})`;
-        inner.style.width = `${(100 / scale).toFixed(2)}%`;
-      }
-    });
-  }
-
-  function cleanupAfterPrint() {
-    document.querySelectorAll('.page-inner').forEach(inner => {
-      inner.style.transform = 'none';
-      inner.style.width = '100%';
-    });
-    fitA4PagesToViewport();
-  }
-
-  function triggerSmartPrint() {
-    document.querySelectorAll('.a4-page').forEach(p => { p.style.transform = 'none'; });
-    prepareSinglePageFitForPrint();
-    setTimeout(() => { window.print(); }, 80);
-  }
-
-  window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('.a4-page').forEach(p => { p.style.transform = 'none'; });
-    prepareSinglePageFitForPrint();
-  });
-  window.addEventListener('afterprint', cleanupAfterPrint);
-
-  // =========================================================================
-  // 8. 分頁切換、專業角色切換與 SICO 核取方塊
-  // =========================================================================
-  function switchTab(tabKey, btnEl) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
+  function switchTab(tabId, btn) {
     document.querySelectorAll('.doc-section').forEach(sec => sec.classList.remove('active'));
-    document.getElementById('sec-' + tabKey).classList.add('active');
-    fitA4PagesToViewport();
-  }
-
-  function applyAccountRole(roleName) {
-    document.querySelectorAll('.therapy-role-display').forEach(el => {
-      el.textContent = roleName;
-    });
-    document.querySelectorAll('.daily-type-select').forEach(sel => {
-      sel.value = roleName;
-    });
-    scheduleAutoSave();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + tabId).classList.add('active');
+    btn.classList.add('active');
+    syncNormResultsToActiveReport(true);
+    setTimeout(fitA4PagesToViewport, 20);
   }
 
   function toggleChk(el) {
@@ -2949,316 +2809,385 @@
   }
 
   // =========================================================================
-  // 9. 治療日報：固定每頁 3 節 + 指定日期範圍篩選與渲染引擎
+  // 9. 治療日報固定每頁 3 節引擎 & 指定日期範圍讀取
   // =========================================================================
-  function createEmptyDailySession(index) {
-    const roleVal = document.getElementById('therapistAccountRole')?.value || '職業治療';
-    const therapistVal = document.querySelector('#sec-initial .sync-therapist')?.value || (currentSession?.therapistName || '');
+  const SESSIONS_PER_DAILY_PAGE = 3;
+
+  function createEmptyDailySessionObj() {
     return {
-      id: 'ds_' + Date.now() + '_' + index + '_' + Math.random().toString(36).slice(2, 6),
       date: '',
-      type: roleVal,
+      time: '',
       content: '',
-      therapist: therapistVal,
-      supervisor: ''
+      response: '',
+      sign: currentSession?.therapistName || ''
     };
   }
 
-  function initDefaultDailySessions() {
-    allDailySessions = [
-      createEmptyDailySession(1),
-      createEmptyDailySession(2),
-      createEmptyDailySession(3)
-    ];
-    renderDailyPagesFromSessions();
-  }
+  function syncDailyDomToState() {
+    const container = document.getElementById('daily-pages-container');
+    if (!container) return;
+    const blocks = container.querySelectorAll('.daily-session-block');
+    if (blocks.length === 0) return;
 
-  // 將目前畫面上的日報輸入內容同步回 allDailySessions 陣列
-  function syncDomToDailySessions() {
-    document.querySelectorAll('#daily-pages-container table.daily-table').forEach(tbl => {
-      const sid = tbl.getAttribute('data-session-id');
-      const item = allDailySessions.find(s => s.id === sid);
-      if (item) {
-        item.date = tbl.querySelector('.daily-date')?.value || '';
-        item.type = tbl.querySelector('.daily-type-select')?.value || '職業治療';
-        item.content = tbl.querySelector('.editable-area')?.innerHTML || '';
-        item.therapist = tbl.querySelector('.daily-therapist')?.value || '';
-        item.supervisor = tbl.querySelector('.daily-supervisor')?.value || '';
+    blocks.forEach(blk => {
+      const idx = parseInt(blk.getAttribute('data-session-index'), 10);
+      if (!isNaN(idx) && allDailySessions[idx]) {
+        allDailySessions[idx] = {
+          date: blk.querySelector('.d-date')?.value || '',
+          time: blk.querySelector('.d-time')?.value || '',
+          content: blk.querySelector('.d-content')?.innerHTML || '',
+          response: blk.querySelector('.d-response')?.innerHTML || '',
+          sign: blk.querySelector('.d-sign')?.value || ''
+        };
       }
     });
   }
 
-  // 嚴格按照「每頁固定 3 節」將日報陣列渲染成 A4 頁面
-  function renderDailyPagesFromSessions(filterStart = '', filterEnd = '') {
+  function renderDailyPages(filteredIndices = null) {
     const container = document.getElementById('daily-pages-container');
-    if (!container) return;
-
-    let displayList = allDailySessions;
-    const isFiltering = Boolean(filterStart || filterEnd);
-
-    if (isFiltering) {
-      displayList = allDailySessions.filter(s => {
-        if (!s.date) return false;
-        if (filterStart && s.date < filterStart) return false;
-        if (filterEnd && s.date > filterEnd) return false;
-        return true;
-      });
-    }
-
-    // 確保至少有一頁 3 節顯示（不足 3 的倍數時補齊空節，維持每頁固定 3 節格式不變）
-    const paddedList = [...displayList];
-    if (paddedList.length === 0) {
-      paddedList.push(createEmptyDailySession(1), createEmptyDailySession(2), createEmptyDailySession(3));
-    } else {
-      while (paddedList.length % 3 !== 0) {
-        paddedList.push(createEmptyDailySession(paddedList.length + 1));
-      }
-    }
-
-    const ayVal = document.getElementById('academicYearControl')?.value || getAutoAcademicYear();
-    const caseName = document.querySelector('#sec-initial .sync-name')?.value || '';
-    const schoolName = document.querySelector('#sec-initial .sync-school')?.value || '';
-    const logoSrc = document.querySelector('#page-initial .mso-logo-box img')?.src || '';
-
     container.innerHTML = '';
-    const totalPages = Math.ceil(paddedList.length / 3);
+
+    if (allDailySessions.length === 0) {
+      allDailySessions = [
+        createEmptyDailySessionObj(),
+        createEmptyDailySessionObj(),
+        createEmptyDailySessionObj()
+      ];
+    }
+
+    const indicesToRender = filteredIndices !== null
+      ? filteredIndices
+      : allDailySessions.map((_, i) => i);
+
+    if (indicesToRender.length === 0) {
+      container.innerHTML = `<div style="background:#fff;padding:24px 32px;border-radius:8px;border:1px solid #cbd5e1;color:#475569;text-align:center;">
+        ℹ️ 所選日期範圍內沒有治療日報紀錄。<br><br>
+        <button class="btn btn-secondary" onclick="resetDailyDateFilter()">顯示全部日報紀錄</button>
+      </div>`;
+      return;
+    }
+
+    const totalPages = Math.ceil(indicesToRender.length / SESSIONS_PER_DAILY_PAGE);
+    const currentYear = document.getElementById('academicYearControl').value || getAutoAcademicYear();
+    const currentRole = document.getElementById('therapistAccountRole').value || '職業治療';
+    const currentName = document.querySelector('#page-initial .sync-name')?.value || '';
+    const currentFreq = document.querySelector('#page-initial .sync-freq')?.textContent || '一週一次，每次40分鐘';
 
     for (let p = 0; p < totalPages; p++) {
-      const pageSessions = paddedList.slice(p * 3, p * 3 + 3);
-      const wrapper = document.createElement('div');
-      wrapper.className = 'a4-responsive-wrapper';
+      const pageSessionIndices = indicesToRender.slice(p * SESSIONS_PER_DAILY_PAGE, (p + 1) * SESSIONS_PER_DAILY_PAGE);
+      const wrap = document.createElement('div');
+      wrap.className = 'a4-responsive-wrapper';
 
-      const tablesHtml = pageSessions.map((sess, idxOnPage) => {
-        const globalIdx = p * 3 + idxOnPage + 1;
-        const marginStyle = idxOnPage > 0 ? ' style="margin-top:-1px;"' : '';
-        return `
-          <table class="daily-table" data-session-id="${sess.id}"${marginStyle}>
-            <colgroup>
-              <col style="width: 50%;">
-              <col style="width: 50%;">
-            </colgroup>
-            <tr class="daily-meta">
-              <td>日期：<input type="date" class="date-input daily-date" value="${escapeHtml(sess.date)}" style="width:42mm;"></td>
-              <td>
-                治療/訓練類別：
-                <select class="inline-select daily-type-select" style="width:32mm;">
-                  <option value="職業治療" ${sess.type === '職業治療' ? 'selected' : ''}>職業治療</option>
-                  <option value="物理治療" ${sess.type === '物理治療' ? 'selected' : ''}>物理治療</option>
-                  <option value="語言治療" ${sess.type === '語言治療' ? 'selected' : ''}>語言治療</option>
-                  <option value="語言訓練" ${sess.type === '語言訓練' ? 'selected' : ''}>語言訓練</option>
-                </select>
-              </td>
-            </tr>
-            <tr class="daily-body">
-              <td colspan="2"><div class="editable-area" contenteditable="true" data-placeholder="請輸入第 ${globalIdx} 節治療目標、訓練活動及個案表現...">${sess.content || ''}</div></td>
-            </tr>
-            <tr class="daily-sign">
-              <td>治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist daily-therapist" value="${escapeHtml(sess.therapist)}" style="width:36mm;"></td>
-              <td>機構負責人簽名：<input type="text" class="inline-input daily-supervisor" value="${escapeHtml(sess.supervisor)}" style="width:42mm;"></td>
-            </tr>
-          </table>
-        `;
-      }).join('');
+      let tablesHtml = '';
+      for (let slot = 0; slot < SESSIONS_PER_DAILY_PAGE; slot++) {
+        const sIdx = pageSessionIndices[slot];
+        if (sIdx !== undefined) {
+          const item = allDailySessions[sIdx];
+          tablesHtml += `
+            <table class="daily-table daily-session-block" data-session-index="${sIdx}" ${slot > 0 ? 'style="margin-top:-1px;"' : ''}>
+              <colgroup>
+                <col style="width: 17.5%;"><col style="width: 31%;"><col style="width: 17.5%;"><col style="width: 34%;">
+              </colgroup>
+              <tr class="daily-meta">
+                <td>治療日期：</td>
+                <td><input type="date" class="date-input d-date" value="${escapeHtml(item.date || '')}" style="width:36mm;" onchange="scheduleAutoSave()"></td>
+                <td>治療時間：</td>
+                <td><input type="text" class="inline-input d-time" value="${escapeHtml(item.time || '')}" placeholder="例: 10:00-10:40" style="width:42mm;"></td>
+              </tr>
+              <tr class="daily-body">
+                <td>訓練內容及<br>反應表現：</td>
+                <td colspan="3">
+                  <div style="font-size:9pt; color:#475569; margin-bottom:2px;">【訓練內容】</div>
+                  <div class="editable-area d-content" contenteditable="true" style="min-height:22mm;" data-placeholder="請輸入本節治療/訓練活動內容...">${item.content || ''}</div>
+                  <div style="font-size:9pt; color:#475569; margin:4px 0 2px 0; border-top:1px dashed #cbd5e1; padding-top:2px;">【反應表現】</div>
+                  <div class="editable-area d-response" contenteditable="true" style="min-height:20mm;" data-placeholder="請輸入個案課堂反應、配合度及表現...">${item.response || ''}</div>
+                </td>
+              </tr>
+              <tr class="daily-sign">
+                <td colspan="4" style="text-align:right; padding-right:10mm;">
+                  治療師/訓練人員簽名：<input type="text" class="inline-input d-sign sync-therapist" value="${escapeHtml(item.sign || '')}" style="width:38mm;">
+                </td>
+              </tr>
+            </table>
+          `;
+        } else {
+          // 該頁不足 3 節時補齊空白標準格線，保持每頁固定 3 節版面
+          tablesHtml += `
+            <table class="daily-table" style="margin-top:-1px;opacity:0.45;">
+              <colgroup>
+                <col style="width: 17.5%;"><col style="width: 31%;"><col style="width: 17.5%;"><col style="width: 34%;">
+              </colgroup>
+              <tr class="daily-meta">
+                <td>治療日期：</td><td></td><td>治療時間：</td><td></td>
+              </tr>
+              <tr class="daily-body">
+                <td>訓練內容及<br>反應表現：</td><td colspan="3"></td>
+              </tr>
+              <tr class="daily-sign">
+                <td colspan="4" style="text-align:right; padding-right:10mm;">治療師/訓練人員簽名：________________</td>
+              </tr>
+            </table>
+          `;
+        }
+      }
 
-      wrapper.innerHTML = `
+      wrap.innerHTML = `
         <div class="a4-page daily-page">
           <div class="page-inner">
             <div class="mso-header-wrap">
               <div class="mso-logo-box">
-                <img src="${logoSrc}" alt="澳門特殊奧運會會徽">
+                <img src="data:image/png;base64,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P7ErrrjCfHEglSR363p7xqHhnXfe2WWXXUyi5OdHP4EXyvr9/i+//BJZottvv/326quvmlf4/OabbzocDiFNWVnZF1988cwzz1j66D8fe+yxzz//XCySysrKH3/88fnnn4/V+eeff+Zo6c8++8zsMGPGjNKqX7zEDoh1I9enT5/+xhtv0EfzrEuXLvrFkXy8Wl3ZmWT/zEIDDB49evRmm21mouGss866zGhXXXUV/C4qUr8Vg4Vx3XXXbWe0I488EjCZV/jctGnTG2+8Eei43e4xY8agc9BElj76z+233x57BRDAZkCz9957x+n8+OOP080yh0MPPVSsv/vvvz/WU+T6brvt1r9/f7E3kXYgQL/4XnvthURMkrt1vT2z0ABdTjzxRBMKUT9vscUWV199NascI2vIkCFmn44dOw4dOhQtvv/++5vXWXZwCMGz00476es77rhj3759pf/OO+9s9kecYKJir+iLW221FYYtnaUNHDiwT58+b731lsfjQUWY915+eVWdbSjEu5x66qn6FvlwxBFHbLPNNmZ/sYWRSebFk046qXD9GdV1ZWrC/TMLDRUVFd26dasRDXRo164dS2fNmjUW6frNN+rgH2QMjDfHOeSQQxh8wIAB5sXx48eLRqB/p06d9FcIg+++++7mm282O59//vkwXhMakQAWaatXrz7ssMPMnkCEbnRYtGgRmgun8XujPfroo82aNTP7iwzo16+fvoh0vOWWWxLwURPGgdyYcWhAzNYGDRD077//hmfmOttzzz01BZHh5jgXX3wxasJ0VRDUqO1fqhqGAvJG9+/evfvvv/+OQjHxMXt29JI4+N2yZUvdk/nImv7kk0+OPvrozp07A1yz4Q3hdOj+uJGoMGwjrptCC+MjSdYmcHtmoQHpipcFcbfeemsks244mRaIwDCcjClTppjXzz33XE2C0047zVxqgIMlWxuc0Yd70RRm53322WfhwujnCb300ktmz8MPP5w5EH0CB+YE0FCYLzReyux/4YUX0v/TTz81kdqmTRskSgLsTPKWzEIDL8PiXrx4McwAFrrhZGLcmUTEXEBKH3/88foiC+7JJ58UcmDSN2nSRH+F+ofciAdzhD322ON/0VqvXr0eeuihiRMnmp2PO+440/g3iX7llVdatA86AvvR5Dp6CjBhJy5btuyggw4y+7///vuMdt9995mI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" alt="澳門特殊奧運會會徽">
               </div>
-              <div class="daily-title"><span class="academic-year-display">${escapeHtml(ayVal)}</span>學年治療/訓練日報</div>
+              <div class="daily-title">
+                <span class="academic-year-display">${escapeHtml(currentYear)}</span>學年
+                <span class="therapy-role-display">${escapeHtml(currentRole)}</span>
+                日報
+              </div>
               <div class="daily-sub-header">
-                <div>個案姓名：<input type="text" class="inline-input sync-name" value="${escapeHtml(caseName)}" style="width:36mm;"></div>
-                <div>就讀學校/年級：<input type="text" class="inline-input sync-school" value="${escapeHtml(schoolName)}" style="width:48mm;"></div>
+                <span>個案姓名：<input type="text" class="inline-input sync-name" value="${escapeHtml(currentName)}" style="width:28mm; font-weight:normal;" oninput="syncInputAcrossReports(this, '.sync-name')"></span>
+                <span>治療頻率：<span class="inline-editable-text sync-freq" contenteditable="true" style="font-weight:normal;" oninput="syncEditableAcrossReports(this, '.sync-freq')">${escapeHtml(currentFreq)}</span></span>
               </div>
             </div>
             ${tablesHtml}
           </div>
           <div class="doc-footer">
-            <span>表格更新日期︰2025/07/22</span>
+            <span>表格更新日期︰2025/07/22 (第 ${p + 1}/${totalPages} 頁)</span>
             <span>澳門特殊奧運會</span>
           </div>
         </div>
       `;
-      container.appendChild(wrapper);
+      container.appendChild(wrap);
     }
 
-    fitA4PagesToViewport();
+    setTimeout(fitA4PagesToViewport, 30);
   }
 
   function addDailySession() {
-    syncDomToDailySessions();
-    allDailySessions.push(createEmptyDailySession(allDailySessions.length + 1));
-    const fStart = document.getElementById('dailyFilterStart').value;
-    const fEnd = document.getElementById('dailyFilterEnd').value;
-    renderDailyPagesFromSessions(fStart, fEnd);
+    syncDailyDomToState();
+    allDailySessions.push(createEmptyDailySessionObj());
+    renderDailyPages();
     scheduleAutoSave();
+    const container = document.getElementById('daily-pages-container');
+    if (container.lastElementChild) {
+      container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }
 
   function addDailyPage() {
-    syncDomToDailySessions();
+    syncDailyDomToState();
     allDailySessions.push(
-      createEmptyDailySession(allDailySessions.length + 1),
-      createEmptyDailySession(allDailySessions.length + 2),
-      createEmptyDailySession(allDailySessions.length + 3)
+      createEmptyDailySessionObj(),
+      createEmptyDailySessionObj(),
+      createEmptyDailySessionObj()
     );
-    const fStart = document.getElementById('dailyFilterStart').value;
-    const fEnd = document.getElementById('dailyFilterEnd').value;
-    renderDailyPagesFromSessions(fStart, fEnd);
+    renderDailyPages();
     scheduleAutoSave();
+    const container = document.getElementById('daily-pages-container');
+    if (container.lastElementChild) {
+      container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }
 
   async function filterDailyByDateRange() {
+    syncDailyDomToState();
     const startVal = document.getElementById('dailyFilterStart').value;
     const endVal = document.getElementById('dailyFilterEnd').value;
     if (!startVal && !endVal) {
-      alert('請先選擇開始日期或結束日期！');
+      alert('⚠️ 請先選擇「開始日期」或「結束日期」再進行讀取篩選！');
       return;
     }
 
-    // 先從後端讀取最新加密資料以確保取得最新日報紀錄
-    const caseKey = document.getElementById('caseSelector').value;
-    if (caseKey && currentSession) {
+    const selCaseId = document.getElementById('caseSelector').value;
+    if (selCaseId && getGasUrl() && currentSession) {
       try {
-        setSyncIndicator('saving', '🔄 正在從後端讀取指定日期日報...');
-        const res = await callBackendApi({ action: 'getCase', caseKey });
-        const data = await decryptSensitiveObject(res.encryptedPayload);
-        if (data && Array.isArray(data.dailySessions)) {
-          allDailySessions = data.dailySessions;
+        setSyncIndicator('saving', '⏳ 正在向後端讀取最新日報...');
+        const res = await callBackendApi({ action: 'getCase', caseId: selCaseId });
+        if (res.record && res.record.encryptedPayload) {
+          const fullData = await decryptSensitiveObject(res.record.encryptedPayload);
+          if (fullData && Array.isArray(fullData.dailySessions)) {
+            allDailySessions = fullData.dailySessions;
+          }
         }
-        setSyncIndicator('ok', '🔒 已載入最新加密日報');
+        setSyncIndicator('ok', '🔒 雲端同步完成');
       } catch (err) {
-        setSyncIndicator('error', '⚠️ 讀取失敗');
-        alert('讀取後端日報失敗：' + err.message);
-        return;
+        setSyncIndicator('error', '⚠️ 雲端讀取失敗');
       }
-    } else {
-      syncDomToDailySessions();
     }
 
-    const matched = allDailySessions.filter(s => {
-      if (!s.date) return false;
-      if (startVal && s.date < startVal) return false;
-      if (endVal && s.date > endVal) return false;
-      return true;
+    const matchedIndices = [];
+    allDailySessions.forEach((sess, idx) => {
+      if (!sess.date) return;
+      if (startVal && sess.date < startVal) return;
+      if (endVal && sess.date > endVal) return;
+      matchedIndices.push(idx);
     });
 
-    if (matched.length === 0) {
-      alert(`查無日期介於 ${startVal || '不限'} 至 ${endVal || '不限'} 的治療日報紀錄。`);
-      return;
-    }
-
-    renderDailyPagesFromSessions(startVal, endVal);
+    renderDailyPages(matchedIndices);
+    alert(`✅ 已讀取 ${startVal || '最早期'} 至 ${endVal || '最新'} 的日報紀錄，共篩選出 ${matchedIndices.length} 節（每頁固定 3 節自動分頁）。`);
   }
 
   function resetDailyDateFilter() {
-    syncDomToDailySessions();
+    syncDailyDomToState();
     document.getElementById('dailyFilterStart').value = '';
     document.getElementById('dailyFilterEnd').value = '';
-    renderDailyPagesFromSessions('', '');
+    renderDailyPages(null);
+  }
+
+  function syncInputAcrossReports(sourceEl, selector) {
+    document.querySelectorAll(selector).forEach(el => {
+      if (el !== sourceEl) el.value = sourceEl.value;
+    });
+    scheduleAutoSave();
+  }
+
+  function syncEditableAcrossReports(sourceEl, selector) {
+    document.querySelectorAll(selector).forEach(el => {
+      if (el !== sourceEl) el.textContent = sourceEl.textContent;
+    });
+    scheduleAutoSave();
   }
 
   // =========================================================================
-  // 10. 跨模組個案基本資料一鍵同步
+  // 10. 跨表單基本資料同步
   // =========================================================================
   function syncBasicInfoAcrossReports() {
     const activeSec = document.querySelector('.doc-section.active');
     if (!activeSec) return;
 
-    const textClasses = [
-      'sync-name', 'sync-gender', 'sync-evaldate', 'sync-dob', 'sync-age',
-      'sync-school', 'sync-placement', 'sync-startdate', 'sync-mode',
-      'sync-location', 'sync-diag', 'sync-medhist', 'sync-cond', 'sync-therapist'
+    const classesToSync = [
+      'sync-name', 'sync-gender', 'sync-evaldate', 'sync-dob',
+      'sync-age', 'sync-school', 'sync-placement', 'sync-startdate',
+      'sync-mode', 'sync-location', 'sync-diag',
+      'sync-medhist', 'sync-cond', 'sync-therapist'
     ];
 
-    textClasses.forEach(cls => {
+    classesToSync.forEach(cls => {
       const source = activeSec.querySelector('.' + cls);
       if (source) {
+        const val = source.value;
         document.querySelectorAll('.' + cls).forEach(target => {
-          if (target !== source) target.value = source.value;
+          target.value = val;
         });
       }
     });
 
     const sourceFreq = activeSec.querySelector('.sync-freq');
     if (sourceFreq) {
+      const freqText = sourceFreq.textContent;
       document.querySelectorAll('.sync-freq').forEach(target => {
-        if (target !== sourceFreq) target.textContent = sourceFreq.textContent;
+        target.textContent = freqText;
       });
     }
 
-    const sourceDropdown = activeSec.querySelector('.sync-past-therapy');
-    if (sourceDropdown) {
-      const vals = (sourceDropdown.getAttribute('data-values') || '').split(',').filter(Boolean);
-      document.querySelectorAll('.sync-past-therapy').forEach(targetDrop => {
-        if (targetDrop !== sourceDropdown) setMultiSelectValues(targetDrop, vals);
+    const sourceMulti = activeSec.querySelector('.sync-past-therapy');
+    if (sourceMulti) {
+      const vals = (sourceMulti.getAttribute('data-values') || '').split('、').filter(Boolean);
+      document.querySelectorAll('.sync-past-therapy').forEach(target => {
+        setMultiSelectValues(target, vals);
       });
     }
 
     scheduleAutoSave();
-    alert('✅ 已成功將目前頁面的個案基本資料同步套用至初評、跟進、結案及治療日報！');
+    alert('✅ 已將本頁個案基本資料（含日期、治療頻率及治療史）同步套用至初評、跟進、結案及治療日報！');
   }
 
   // =========================================================================
-  // 11. 病歷資料即時自動加密儲存至 Google Sheets 後端
+  // 11. 個案病歷序列化 + AES-256 加密 + Google Sheets 即時儲存與讀取
   // =========================================================================
-  function collectFormData() {
-    syncDomToDailySessions();
+  function serializeDynamicHost(host) {
+    const selectedObs = Array.from(host.querySelectorAll('.obs-picker input:checked')).map(cb => cb.value);
+    const selectedTools = Array.from(host.querySelectorAll('.tool-picker input:checked')).map(cb => cb.value);
+    const obsTexts = {};
+    host.querySelectorAll('.obs-line').forEach(line => {
+      obsTexts[line.getAttribute('data-obs-key')] = line.querySelector('.obs-val').innerHTML;
+    });
+    const toolData = {};
+    host.querySelectorAll('.tool-section-wrap').forEach(wrap => {
+      const tk = wrap.getAttribute('data-tool-key');
+      toolData[tk] = { inputs: {} };
+      wrap.querySelectorAll('.cell-input').forEach(inp => {
+        toolData[tk].inputs[inp.getAttribute('data-field')] = inp.value;
+      });
+      if (tk === 'SICO') {
+        toolData[tk].chks = Array.from(wrap.querySelectorAll('.chk-item')).map(c => c.classList.contains('checked'));
+        const otherEl = wrap.querySelector('.sico-other');
+        toolData[tk].other = otherEl ? otherEl.innerHTML : '';
+      }
+    });
+    return { selectedObs, selectedTools, obsTexts, toolData };
+  }
+
+  function restoreDynamicHost(host, savedHost) {
+    if (!host || !savedHost) return;
+    host.querySelectorAll('.obs-picker input').forEach(cb => {
+      cb.checked = (savedHost.selectedObs || []).includes(cb.value);
+    });
+    renderObsLines(host);
+    host.querySelectorAll('.obs-line').forEach(line => {
+      const k = line.getAttribute('data-obs-key');
+      if (savedHost.obsTexts && savedHost.obsTexts[k] !== undefined) {
+        line.querySelector('.obs-val').innerHTML = savedHost.obsTexts[k];
+      }
+    });
+
+    host.querySelectorAll('.tool-picker input').forEach(cb => {
+      cb.checked = (savedHost.selectedTools || []).includes(cb.value);
+    });
+    renderToolTables(host);
+    host.querySelectorAll('.tool-section-wrap').forEach(wrap => {
+      const tk = wrap.getAttribute('data-tool-key');
+      const td = savedHost.toolData && savedHost.toolData[tk];
+      if (!td) return;
+      wrap.querySelectorAll('.cell-input').forEach(inp => {
+        const f = inp.getAttribute('data-field');
+        if (td.inputs && td.inputs[f] !== undefined) inp.value = td.inputs[f];
+      });
+      if (tk === 'SICO') {
+        wrap.querySelectorAll('.chk-item').forEach((c, idx) => {
+          c.classList.toggle('checked', !!(td.chks && td.chks[idx]));
+        });
+        const otherEl = wrap.querySelector('.sico-other');
+        if (otherEl && td.other !== undefined) otherEl.innerHTML = td.other;
+      }
+    });
+  }
+
+  function collectFullCaseState() {
+    syncDailyDomToState();
+
     const data = {
       role: document.getElementById('therapistAccountRole').value,
       academicYear: document.getElementById('academicYearControl').value,
       inputs: [],
       selects: [],
-      editables: [],
-      chks: [],
       multiSelects: [],
-      dynamicHosts: [],
+      editables: [],
+      dynamicHosts: {},
       dailySessions: allDailySessions
     };
 
-    // 僅收集非日報區的標準欄位（日報由 dailySessions 結構化陣列獨立保存）
-    const reportScope = document.querySelectorAll('#sec-initial, #sec-followup, #sec-closing');
-    reportScope.forEach(sec => {
-      sec.querySelectorAll('input').forEach(el => data.inputs.push(el.value));
-      sec.querySelectorAll('select').forEach(el => data.selects.push(el.value));
-      sec.querySelectorAll('.editable-area').forEach(el => data.editables.push(el.innerHTML));
-      sec.querySelectorAll('.inline-editable-text').forEach(el => data.editables.push(el.innerHTML));
-      sec.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(el => {
-        data.multiSelects.push(el.getAttribute('data-values') || '');
+    ['initial', 'followup', 'closing'].forEach(rep => {
+      const sec = document.getElementById('sec-' + rep);
+      sec.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+        if (!inp.closest('.dynamic-obs-tool-host')) data.inputs.push(inp.value);
       });
-    });
-
-    document.querySelectorAll('.dynamic-obs-tool-host').forEach(host => {
-      const obsKeys = Array.from(host.querySelectorAll('.obs-picker input:checked')).map(c => c.value);
-      const toolKeys = Array.from(host.querySelectorAll('.tool-picker input:checked')).map(c => c.value);
-      const obsTexts = {};
-      host.querySelectorAll('.obs-line').forEach(l => {
-        obsTexts[l.getAttribute('data-obs-key')] = l.querySelector('.obs-val').innerHTML;
+      sec.querySelectorAll('select').forEach(sel => {
+        if (!sel.closest('.dynamic-obs-tool-host')) data.selects.push(sel.value);
       });
-      const toolValues = {};
-      const sicoChks = [];
-      let sicoOther = '';
-      host.querySelectorAll('.tool-section-wrap').forEach(w => {
-        const tk = w.getAttribute('data-tool-key');
-        toolValues[tk] = {};
-        w.querySelectorAll('.cell-input').forEach(inp => {
-          toolValues[tk][inp.getAttribute('data-field')] = inp.value;
-        });
-        if (tk === 'SICO') {
-          w.querySelectorAll('.chk-item').forEach(c => sicoChks.push(c.classList.contains('checked')));
-          const otherEl = w.querySelector('.sico-other');
-          if (otherEl) sicoOther = otherEl.innerHTML;
-        }
+      sec.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(ms => {
+        data.multiSelects.push(ms.getAttribute('data-values') || '');
       });
-      data.dynamicHosts.push({ obsKeys, toolKeys, obsTexts, toolValues, sicoChks, sicoOther });
+      sec.querySelectorAll('.editable-area, .inline-editable-text').forEach(ed => {
+        if (!ed.closest('.dynamic-obs-tool-host')) data.editables.push(ed.innerHTML);
+      });
+      const host = sec.querySelector('.dynamic-obs-tool-host');
+      if (host) data.dynamicHosts[rep] = serializeDynamicHost(host);
     });
 
     return data;
   }
 
-  function applyFormData(data) {
-    if (!data) return;
+  function applyFullCaseState(data) {
     isApplyingRemoteData = true;
     try {
       if (data.role) {
@@ -3270,286 +3199,290 @@
         updateAllAcademicYears(data.academicYear);
       }
 
-      if (data.dynamicHosts && data.dynamicHosts.length) {
-        const hosts = document.querySelectorAll('.dynamic-obs-tool-host');
-        data.dynamicHosts.forEach((hData, idx) => {
-          const host = hosts[idx];
-          if (!host) return;
-          host.querySelectorAll('.obs-picker input').forEach(cb => {
-            cb.checked = (hData.obsKeys || []).includes(cb.value);
-          });
-          renderObsLines(host);
-          host.querySelectorAll('.obs-line').forEach(l => {
-            const k = l.getAttribute('data-obs-key');
-            if (hData.obsTexts && hData.obsTexts[k] !== undefined) {
-              l.querySelector('.obs-val').innerHTML = hData.obsTexts[k];
-            }
-          });
-
-          host.querySelectorAll('.tool-picker input').forEach(cb => {
-            cb.checked = (hData.toolKeys || []).includes(cb.value);
-          });
-          renderToolTables(host);
-          host.querySelectorAll('.tool-section-wrap').forEach(w => {
-            const tk = w.getAttribute('data-tool-key');
-            if (hData.toolValues && hData.toolValues[tk]) {
-              w.querySelectorAll('.cell-input').forEach(inp => {
-                const f = inp.getAttribute('data-field');
-                if (hData.toolValues[tk][f] !== undefined) inp.value = hData.toolValues[tk][f];
-              });
-            }
-            if (tk === 'SICO') {
-              w.querySelectorAll('.chk-item').forEach((c, cIdx) => {
-                if (hData.sicoChks && hData.sicoChks[cIdx]) c.classList.add('checked');
-                else c.classList.remove('checked');
-              });
-              const otherEl = w.querySelector('.sico-other');
-              if (otherEl && hData.sicoOther !== undefined) otherEl.innerHTML = hData.sicoOther;
-            }
-          });
+      let iIdx = 0, sIdx = 0, mIdx = 0, eIdx = 0;
+      ['initial', 'followup', 'closing'].forEach(rep => {
+        const sec = document.getElementById('sec-' + rep);
+        sec.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+          if (!inp.closest('.dynamic-obs-tool-host')) {
+            if (data.inputs && data.inputs[iIdx] !== undefined) inp.value = data.inputs[iIdx];
+            iIdx++;
+          }
         });
-      }
-
-      const reportScope = document.querySelectorAll('#sec-initial, #sec-followup, #sec-closing');
-      let iIdx = 0, sIdx = 0, eIdx = 0, mIdx = 0;
-      reportScope.forEach(sec => {
-        sec.querySelectorAll('input').forEach(el => {
-          if (data.inputs && data.inputs[iIdx] !== undefined) el.value = data.inputs[iIdx];
-          iIdx++;
+        sec.querySelectorAll('select').forEach(sel => {
+          if (!sel.closest('.dynamic-obs-tool-host')) {
+            if (data.selects && data.selects[sIdx] !== undefined) sel.value = data.selects[sIdx];
+            sIdx++;
+          }
         });
-        sec.querySelectorAll('select').forEach(el => {
-          if (data.selects && data.selects[sIdx] !== undefined) el.value = data.selects[sIdx];
-          sIdx++;
-        });
-        sec.querySelectorAll('.editable-area').forEach(el => {
-          if (data.editables && data.editables[eIdx] !== undefined) el.innerHTML = data.editables[eIdx];
-          eIdx++;
-        });
-        sec.querySelectorAll('.inline-editable-text').forEach(el => {
-          if (data.editables && data.editables[eIdx] !== undefined) el.innerHTML = data.editables[eIdx];
-          eIdx++;
-        });
-        sec.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(el => {
+        sec.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(ms => {
           if (data.multiSelects && data.multiSelects[mIdx] !== undefined) {
-            const vals = data.multiSelects[mIdx].split(',').filter(Boolean);
-            setMultiSelectValues(el, vals);
+            const vals = data.multiSelects[mIdx].split('、').filter(Boolean);
+            setMultiSelectValues(ms, vals);
           }
           mIdx++;
         });
+        sec.querySelectorAll('.editable-area, .inline-editable-text').forEach(ed => {
+          if (!ed.closest('.dynamic-obs-tool-host')) {
+            if (data.editables && data.editables[eIdx] !== undefined) ed.innerHTML = data.editables[eIdx];
+            eIdx++;
+          }
+        });
+        const host = sec.querySelector('.dynamic-obs-tool-host');
+        if (host && data.dynamicHosts && data.dynamicHosts[rep]) {
+          restoreDynamicHost(host, data.dynamicHosts[rep]);
+        }
       });
 
-      if (Array.isArray(data.dailySessions) && data.dailySessions.length > 0) {
-        allDailySessions = data.dailySessions;
-      } else {
-        allDailySessions = [createEmptyDailySession(1), createEmptyDailySession(2), createEmptyDailySession(3)];
-      }
-      renderDailyPagesFromSessions();
-      fitA4PagesToViewport();
+      allDailySessions = Array.isArray(data.dailySessions) && data.dailySessions.length > 0
+        ? data.dailySessions
+        : [createEmptyDailySessionObj(), createEmptyDailySessionObj(), createEmptyDailySessionObj()];
+
+      renderDailyPages(null);
+      setTimeout(fitA4PagesToViewport, 30);
     } finally {
       isApplyingRemoteData = false;
     }
   }
 
-  // 節流自動儲存：使用者停止輸入 1.5 秒後自動加密並同步至 Google Sheets
   function scheduleAutoSave() {
-    if (isApplyingRemoteData || !currentSession) return;
-    const caseName = (document.querySelector('#sec-initial .sync-name')?.value || '').trim();
-    if (!caseName) return; // 尚未輸入個案姓名時先不建立空雲端紀錄
+    if (isApplyingRemoteData) return;
+    if (!currentSession || !getGasUrl()) return;
+
+    const nameInput = document.querySelector('#page-initial .sync-name') || document.querySelector('.sync-name');
+    const caseName = nameInput ? nameInput.value.trim() : '';
+    if (!caseName) return;
 
     setSyncIndicator('saving', '⏳ 偵測到變更，即將自動加密同步...');
     clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(() => {
       saveCurrentCase(true);
-    }, 1500);
+    }, 1800);
   }
 
-  // 全域監聽輸入與內容編輯，觸發即時自動儲存
-  document.addEventListener('input', (e) => {
-    if (e.target.closest('.workspace')) {
-      scheduleAutoSave();
-    }
-  });
-  document.addEventListener('change', (e) => {
-    if (e.target.closest('.workspace')) {
-      scheduleAutoSave();
-    }
-  });
-
-  async function saveCurrentCase(isAuto = false) {
-    if (!currentSession) return;
-    const nameInput = document.querySelector('#sec-initial .sync-name');
-    const caseName = (nameInput ? nameInput.value.trim() : '');
+  async function saveCurrentCase(isSilent = false) {
+    const nameInput = document.querySelector('#page-initial .sync-name') || document.querySelector('.sync-name');
+    const caseName = nameInput ? nameInput.value.trim() : '';
     if (!caseName) {
-      if (!isAuto) alert('請先輸入「個案姓名」再進行儲存！');
+      if (!isSilent) alert('⚠️ 請先填寫「個案姓名」，再進行儲存！');
+      return;
+    }
+    if (!currentSession || !getGasUrl()) {
+      if (!isSilent) alert('⚠️ 尚未連線 Google Sheets 後端，請確認登入狀態。');
       return;
     }
 
-    const ayVal = document.getElementById('academicYearControl').value || getAutoAcademicYear();
-    const roleVal = document.getElementById('therapistAccountRole').value;
+    const acadYear = document.getElementById('academicYearControl').value.trim() || getAutoAcademicYear();
+    const role = document.getElementById('therapistAccountRole').value;
     const selector = document.getElementById('caseSelector');
-    let caseKey = selector.value;
-    if (!caseKey) {
-      caseKey = `mso_case_${currentSession.email}_${Date.now()}`;
-    }
+    const existingId = selector.value || `case_${Date.now()}`;
 
     try {
-      setSyncIndicator('saving', '🔐 正在加密個資並上傳至 Google Sheets...');
-      const rawPayload = collectFormData();
-      const metaObj = { caseName, role: roleVal, academicYear: ayVal };
+      setSyncIndicator('saving', '🔒 正在加密並上傳至 Google Sheets...');
+      const fullState = collectFullCaseState();
+      const encryptedPayload = await encryptSensitiveObject(fullState);
+      const encryptedCaseName = await encryptSensitiveObject({ caseName });
+      const labelPlain = `${caseName} (${acadYear} · ${role})`;
 
-      const encryptedMeta = await encryptSensitiveObject(metaObj);
-      const encryptedPayload = await encryptSensitiveObject(rawPayload);
-
-      await callBackendApi({
+      const res = await callBackendApi({
         action: 'saveCase',
-        caseKey,
-        academicYear: ayVal,
-        encryptedMeta,
+        caseId: existingId,
+        academicYear: acadYear,
+        specialty: role,
+        encryptedCaseName,
         encryptedPayload
       });
 
-      await refreshCaseSelector(caseKey);
-      const nowTime = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      setSyncIndicator('ok', `🔒 已加密同步 (${nowTime})`);
-      if (!isAuto) {
-        alert(`✅ 個案「${caseName}」（${ayVal}學年）已透過 AES-256 加密並成功儲存至 Google Sheets！`);
+      await refreshCaseSelector(res.caseId || existingId);
+      const timeStr = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setSyncIndicator('ok', `🔒 已加密同步 (${timeStr})`);
+      if (!isSilent) {
+        alert(`✅ 個案「${labelPlain}」已透過 AES-256 端到端加密並同步儲存至 Google Sheets！`);
       }
     } catch (err) {
       setSyncIndicator('error', '⚠️ 雲端同步失敗');
-      if (!isAuto) {
+      if (!isSilent) {
         alert('❌ 儲存至 Google Sheets 失敗：' + err.message);
       }
     }
   }
 
-  async function refreshCaseSelector(selectedKey = null) {
-    if (!currentSession) return;
+  async function refreshCaseSelector(selectedId = '') {
     const selector = document.getElementById('caseSelector');
-    const currentVal = selectedKey || selector.value;
+    if (!currentSession || !getGasUrl()) return;
+
     try {
+      setSyncIndicator('saving', '⏳ 載入雲端加密個案清單...');
       const res = await callBackendApi({ action: 'listCases' });
+      const prevVal = selectedId || selector.value;
       selector.innerHTML = '<option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>';
 
-      for (const item of res.cases) {
-        const meta = await decryptSensitiveObject(item.encryptedMeta);
-        const displayName = meta?.caseName || '(加密個案)';
-        const displayAy = meta?.academicYear || item.academicYear || '';
-        const displayRole = meta?.role || '';
-        const ownerSuffix = (currentSession.role === 'admin' && item.ownerEmail !== currentSession.email)
-          ? ` [建立者: ${item.ownerEmail}]`
-          : '';
+      for (const item of (res.cases || [])) {
+        let displayName = '已加密個案';
+        if (item.encryptedCaseName) {
+          const decObj = await decryptSensitiveObject(item.encryptedCaseName);
+          if (decObj && decObj.caseName) displayName = decObj.caseName;
+        }
         const opt = document.createElement('option');
-        opt.value = item.caseKey;
-        opt.textContent = `${displayName} (${displayAy} ${displayRole})${ownerSuffix}`;
+        opt.value = item.caseId;
+        opt.textContent = `${displayName} (${item.academicYear || ''} · ${item.specialty || ''})`;
         selector.appendChild(opt);
       }
-      if (currentVal) selector.value = currentVal;
+
+      if (prevVal) selector.value = prevVal;
+      setSyncIndicator('ok', `🔒 雲端已連線 (${(res.cases || []).length} 筆加密個案)`);
     } catch (err) {
-      console.error("載入個案清單失敗:", err);
+      setSyncIndicator('error', '⚠️ 無法載入雲端清單');
     }
   }
 
   async function loadSelectedCase() {
-    const key = document.getElementById('caseSelector').value;
-    if (!key) {
-      createNewCase();
-      return;
-    }
+    const selector = document.getElementById('caseSelector');
+    const caseId = selector.value;
+    if (!caseId) return;
+
     try {
-      setSyncIndicator('saving', '🔓 正在從後端下載並解密病歷...');
-      const res = await callBackendApi({ action: 'getCase', caseKey: key });
-      const data = await decryptSensitiveObject(res.encryptedPayload);
-      if (data) {
-        applyFormData(data);
-        setSyncIndicator('ok', '🔒 已解密載入完成');
-      } else {
-        setSyncIndicator('error', '⚠️ 解密失敗');
-        alert('⚠️ 無法解密此個案資料。');
+      setSyncIndicator('saving', '🔓 正在下載並解密病歷資料...');
+      const res = await callBackendApi({ action: 'getCase', caseId });
+      if (!res.record || !res.record.encryptedPayload) {
+        throw new Error('雲端病歷內容為空');
       }
+      const decryptedData = await decryptSensitiveObject(res.record.encryptedPayload);
+      if (!decryptedData) {
+        throw new Error('金鑰解密失敗，資料可能已損毀');
+      }
+      applyFullCaseState(decryptedData);
+      setSyncIndicator('ok', '🔒 已解密載入完成');
     } catch (err) {
-      setSyncIndicator('error', '⚠️ 載入失敗');
-      alert('❌ 載入個案失敗：' + err.message);
+      setSyncIndicator('error', '⚠️ 載入解密失敗');
+      alert('❌ 讀取個案失敗：' + err.message);
     }
   }
 
   function createNewCase() {
+    if (!confirm('確定要清空目前畫面並建立一份全新的空白病歷嗎？')) return;
     isApplyingRemoteData = true;
     try {
       document.getElementById('caseSelector').value = '';
-      document.querySelectorAll('.workspace input[type="text"], .workspace input[type="date"]').forEach(el => {
-        el.value = '';
-      });
-      document.querySelectorAll('.workspace select').forEach(el => {
-        if (el.classList.contains('sync-mode')) el.value = '個別';
-        else el.value = '';
-      });
-      document.querySelectorAll('.workspace .editable-area').forEach(el => {
-        if (el.classList.contains('default-followup-progress')) {
-          el.textContent = '個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務介入需要。';
-        } else {
-          el.innerHTML = '';
+      document.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+        if (inp.id !== 'academicYearControl' && inp.id !== 'loginEmail' && inp.id !== 'gasUrlInput') {
+          inp.value = '';
         }
       });
-      document.querySelectorAll('.sync-freq').forEach(el => {
-        el.textContent = '一週一次，每次40分鐘';
+      document.querySelectorAll('select').forEach(sel => {
+        if (sel.id !== 'therapistAccountRole' && sel.id !== 'caseSelector' && sel.id !== 'printModeSelect') {
+          if (sel.classList.contains('sync-mode')) sel.value = '個別';
+          else sel.selectedIndex = 0;
+        }
       });
-      document.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(drop => {
-        setMultiSelectValues(drop, []);
+      document.querySelectorAll('.sync-freq').forEach(el => { el.textContent = '一週一次，每次40分鐘'; });
+      document.querySelectorAll('.multi-select-dropdown.sync-past-therapy').forEach(ms => setMultiSelectValues(ms, []));
+      document.querySelectorAll('.editable-area').forEach(ed => {
+        if (!ed.classList.contains('default-followup-progress')) ed.innerHTML = '';
       });
-      if (currentSession?.therapistName) {
-        document.querySelectorAll('.sync-therapist').forEach(el => { el.value = currentSession.therapistName; });
+      document.querySelectorAll('.chk-item').forEach(c => c.classList.remove('checked'));
+
+      const autoYear = getAutoAcademicYear();
+      document.getElementById('academicYearControl').value = autoYear;
+      updateAllAcademicYears(autoYear);
+      applyAccountRole(document.getElementById('therapistAccountRole').value);
+
+      if (currentSession && currentSession.therapistName) {
+        document.querySelectorAll('.sync-therapist').forEach(el => {
+          el.value = currentSession.therapistName;
+        });
       }
+
+      const today = getTodayISO();
+      document.querySelectorAll('.default-today').forEach(inp => inp.value = today);
       initDynamicObsAndTools();
-      initAcademicYearAndDates();
-      initDefaultDailySessions();
+
+      allDailySessions = [
+        createEmptyDailySessionObj(),
+        createEmptyDailySessionObj(),
+        createEmptyDailySessionObj()
+      ];
+      renderDailyPages(null);
       fitA4PagesToViewport();
-      setSyncIndicator('ok', '🔒 新空白病歷 (輸入姓名後自動加密儲存)');
     } finally {
       isApplyingRemoteData = false;
     }
   }
 
   async function deleteSelectedCase() {
-    const key = document.getElementById('caseSelector').value;
-    if (!key) {
-      alert('請先從下拉選單選擇要刪除的個案！');
+    const selector = document.getElementById('caseSelector');
+    const caseId = selector.value;
+    if (!caseId) {
+      alert('請先從下拉選單選擇要刪除的已儲存個案！');
       return;
     }
-    if (!confirm('確定要從 Google Sheets 後端永久刪除此個案的所有報告紀錄嗎？')) return;
+    const label = selector.options[selector.selectedIndex].textContent;
+    if (!confirm(`確定要從 Google Sheets 永久刪除個案「${label}」嗎？此動作無法復原。`)) return;
+
     try {
-      await callBackendApi({ action: 'deleteCase', caseKey: key });
-      await refreshCaseSelector('');
-      createNewCase();
-      alert('🗑️ 已成功從雲端刪除該個案病歷。');
+      setSyncIndicator('saving', '⏳ 正在從雲端刪除個案...');
+      await callBackendApi({ action: 'deleteCase', caseId });
+      selector.value = '';
+      await refreshCaseSelector();
+      alert('🗑️ 已從 Google Sheets 永久刪除該筆加密病歷。');
     } catch (err) {
+      setSyncIndicator('error', '⚠️ 刪除失敗');
       alert('❌ 刪除失敗：' + err.message);
     }
   }
 
   function escapeHtml(str) {
-    return String(str || '')
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
 
-  // 初始化
+  // =========================================================================
+  // 12. 系統啟動初始化與全域即時儲存監聽
+  // =========================================================================
   window.addEventListener('DOMContentLoaded', async () => {
+    const today = getTodayISO();
+    document.querySelectorAll('.default-today').forEach(inp => {
+      if (!inp.value) inp.value = today;
+    });
+
+    const autoYear = getAutoAcademicYear();
+    document.getElementById('academicYearControl').value = autoYear;
+    updateAllAcademicYears(autoYear);
+
     initDynamicObsAndTools();
-    initAcademicYearAndDates();
-    initDefaultDailySessions();
+    applyAccountRole(document.getElementById('therapistAccountRole').value);
+
+    allDailySessions = [
+      createEmptyDailySessionObj(),
+      createEmptyDailySessionObj(),
+      createEmptyDailySessionObj()
+    ];
+    renderDailyPages(null);
     fitA4PagesToViewport();
 
-    // 恢復登入階段狀態
-    try {
-      const savedSess = sessionStorage.getItem(STORAGE_KEY_SESSION);
-      if (savedSess) {
-        currentSession = JSON.parse(savedSess);
-        await applyLoggedInSession();
+    // 監聽報告內容任何修改，自動觸發加密同步儲存
+    document.querySelector('.workspace').addEventListener('input', (e) => {
+      if (e.target.matches('input, select, .editable-area, .obs-val, .inline-editable-text')) {
+        scheduleAutoSave();
       }
-    } catch (e) {
-      sessionStorage.removeItem(STORAGE_KEY_SESSION);
+    });
+    document.querySelector('.workspace').addEventListener('change', (e) => {
+      if (e.target.matches('input, select')) {
+        scheduleAutoSave();
+      }
+    });
+
+    // 檢查是否已有登入階段
+    const savedSessionRaw = sessionStorage.getItem(STORAGE_KEY_SESSION);
+    if (savedSessionRaw) {
+      try {
+        currentSession = JSON.parse(savedSessionRaw);
+        await applyLoggedInSession();
+      } catch (e) {
+        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+      }
     }
   });
 </script>
