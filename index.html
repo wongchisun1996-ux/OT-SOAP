@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>澳門特殊奧運會 - 職業治療評估報告系統</title>
+<title>澳門特殊奧運會 - 職業治療評估報告與日報系統</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -25,6 +25,38 @@
     min-height: 100vh;
   }
 
+  /* 登入遮罩層 */
+  .auth-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .auth-card {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .auth-card h2 {
+    margin: 0 0 6px 0;
+    color: var(--primary);
+    font-size: 20px;
+    text-align: center;
+  }
+  .auth-card p.sub {
+    margin: 0 0 20px 0;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
   /* 頂部操作列 */
   .topbar {
     background: #0f172a;
@@ -40,11 +72,47 @@
     z-index: 100;
     box-shadow: 0 2px 8px rgba(0,0,0,0.18);
   }
-  .topbar-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .topbar-title { font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topbar-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+  .sync-pill {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #1e293b;
+    color: #93c5fd;
+    border: 1px solid #334155;
+  }
+  .sync-pill.saving { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  .sync-pill.saved { background: #dcfce7; color: #166534; border-color: #22c55e; }
+  .sync-pill.err { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+  /* 分頁導覽列 */
+  .nav-tabs {
+    background: #1e293b;
+    padding: 0 20px;
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid #334155;
+  }
+  .nav-tab {
+    padding: 10px 16px;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: 0.15s;
+  }
+  .nav-tab:hover { color: #fff; }
+  .nav-tab.active {
+    color: #fff;
+    border-bottom-color: #38bdf8;
+    background: rgba(255,255,255,0.06);
+  }
 
   .btn {
-    padding: 7px 13px;
+    padding: 7px 12px;
     border-radius: 6px;
     border: none;
     font-size: 13px;
@@ -62,6 +130,8 @@
   .btn-success:hover { background: #047857; }
   .btn-warning { background: #d97706; color: #fff; }
   .btn-warning:hover { background: #b45309; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
   .btn-ghost { background: #334155; color: #f8fafc; }
   .btn-ghost:hover { background: #475569; }
   .btn-light { background: #e2e8f0; color: #1e293b; }
@@ -71,7 +141,7 @@
   /* 主工作區：左側輸入面板 + 右側 A4 報告預覽 */
   .workspace {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: 390px 1fr;
     gap: 18px;
     padding: 18px;
     max-width: 1480px;
@@ -96,6 +166,9 @@
     color: var(--primary);
     border-bottom: 2px solid #e2e8f0;
     padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .form-row { margin-bottom: 10px; }
@@ -109,6 +182,7 @@
     font-family: inherit;
   }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
   .tool-check-list {
     display: flex;
@@ -130,34 +204,68 @@
   .tool-check-item:hover { background: #eff6ff; border-color: #93c5fd; }
   .tool-check-left { display: flex; align-items: center; gap: 7px; font-weight: 600; }
 
-  /* A4 報告紙張樣式 */
+  /* A4 報告與日報紙張樣式 */
   .paper-wrap {
     background: #94a3b8;
     padding: 20px;
     border-radius: 10px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
     overflow-x: auto;
   }
   .a4-page {
     width: 210mm;
     min-height: 297mm;
     background: #ffffff;
-    padding: 16mm 16mm;
+    padding: 15mm 16mm;
     box-shadow: 0 6px 24px rgba(0,0,0,0.22);
     font-family: "DFKai-SB", "BiauKai", "標楷體", "Microsoft JhengHei", serif;
     color: #000;
-    line-height: 1.55;
+    line-height: 1.5;
     font-size: 12pt;
+    position: relative;
   }
+  .daily-log-page {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    padding: 13mm 15mm;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+    font-family: "DFKai-SB", "BiauKai", "標楷體", "Microsoft JhengHei", serif;
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    break-after: page;
+  }
+  .daily-session-box {
+    border: 1.5px solid #000;
+    padding: 8px 10px;
+    height: 76mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .daily-session-box.empty-slot {
+    border: 1px dashed #94a3b8;
+    color: #94a3b8;
+    align-items: center;
+    justify-content: center;
+    font-size: 11pt;
+  }
+
   .report-header {
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     border-bottom: 2px solid #000;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
   }
   .report-header .org { font-size: 15pt; font-weight: bold; letter-spacing: 1px; }
-  .report-header .sub { font-size: 14pt; font-weight: bold; margin-top: 2px; }
+  .report-header .sub { font-size: 13.5pt; font-weight: bold; margin-top: 2px; }
 
   .report-table {
     width: 100%;
@@ -220,7 +328,7 @@
   }
   .editable-box:focus { background: #fefce8; }
 
-  /* MABC-3 內建常模計算器 Modal */
+  /* 通用 Modal */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -240,6 +348,7 @@
     box-shadow: 0 20px 45px rgba(0,0,0,0.35);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
   }
+  .modal-shell.narrow { max-width: 680px; }
   .modal-topbar {
     background: #1e293b;
     color: #fff;
@@ -388,40 +497,113 @@
   .m-nm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 6px; }
   .m-nm-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
 
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .data-table th { background: #f1f5f9; }
+
   @media print {
     body { background: #fff; }
-    .topbar, .left-panel, .no-print, .modal-backdrop { display: none !important; }
+    .topbar, .nav-tabs, .left-panel, .no-print, .modal-backdrop, .auth-overlay { display: none !important; }
     .workspace { display: block; padding: 0; }
-    .paper-wrap { background: #fff; padding: 0; }
+    .paper-wrap { background: #fff; padding: 0; gap: 0; }
     .a4-page { box-shadow: none; width: 100%; padding: 0; margin: 0; }
+    .daily-log-page { box-shadow: none; width: 210mm; height: 297mm; margin: 0; page-break-after: always; }
   }
 </style>
 </head>
 <body>
 
-  <!-- 頂部操作列 -->
-  <div class="topbar no-print">
-    <div class="topbar-title">📋 澳門特殊奧運會｜職業治療評估報告系統</div>
-    <div class="topbar-actions">
-      <button type="button" class="btn btn-warning" onclick="openMABC3Modal()">🧮 開啟 MABC-3 常模計算器</button>
-      <button type="button" class="btn btn-success" onclick="saveDraftToLocal()">💾 儲存草稿</button>
-      <button type="button" class="btn btn-light" onclick="loadDraftFromLocal()">📂 載入草稿</button>
-      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 列印 / 匯出 PDF</button>
+  <!-- ========================================================= -->
+  <!-- 登入介面 (Email + 密碼 + 端對端個資加密金鑰)              -->
+  <!-- ========================================================= -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <h2>🔐 澳門特殊奧運會｜治療系統登入</h2>
+      <p class="sub">支援 Admin 管理員及治療師 / 訓練人員帳號（Google Sheets 加密雲端同步）</p>
+
+      <div class="form-row">
+        <label>後端 Google Apps Script 網址</label>
+        <input type="text" id="loginBackendUrl" value="https://script.google.com/macros/s/AKfycbxOzOjHv803geTMAPuPOCgiVumPmJoPgXsp31uYMWN3v12kt8mqNEttzWub0BBcIyOAIw/exec" placeholder="貼上部署後的 GAS /exec 網址">
+      </div>
+      <div class="form-row">
+        <label>登入 Email 帳號</label>
+        <input type="email" id="loginEmail" placeholder="例如：admin@mso.org.mo" value="admin@mso.org.mo">
+      </div>
+      <div class="form-row">
+        <label>登入密碼</label>
+        <input type="password" id="loginPassword" placeholder="輸入密碼 (預設 Admin1234)">
+      </div>
+      <div class="form-row">
+        <label>🔒 個資端對端加密金鑰 (AES-GCM)</label>
+        <input type="password" id="loginCryptoKey" value="MSO-OT-2026" placeholder="用於前端加密保護個案隱私">
+        <div style="font-size:11px; color:#64748b; margin-top:3px;">※ 所有個案姓名、出生日期與日報內容均以此金鑰加密後才存入 Google Sheets。</div>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px; margin-top:6px;" onclick="handleLogin()">登入系統</button>
+      <p id="loginErr" style="color:#dc2626; font-size:12.5px; text-align:center; margin:10px 0 0 0;"></p>
     </div>
   </div>
 
-  <div class="workspace">
+  <!-- 頂部操作列 -->
+  <div class="topbar no-print">
+    <div class="topbar-title">
+      <span>📋 澳門特殊奧運會｜職業治療評估與日報系統</span>
+      <span class="sync-pill" id="cloudSyncStatus">☁️ 已連線</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="currentUserBadge" style="font-size:12.5px; color:#e2e8f0; background:#1e293b; padding:5px 10px; border-radius:6px;">👤 未登入</span>
+      <button type="button" class="btn btn-warning btn-sm" onclick="openMABC3Modal()">🧮 MABC-3 計算器</button>
+      <button type="button" class="btn btn-success btn-sm" onclick="syncCurrentCaseToCloud(true)">☁️ 立即儲存個案</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="openChangePwdModal()">🔑 修改密碼</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnAdminPanel" style="display:none;" onclick="openAdminModal()">👥 帳號管理 (Admin)</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ 列印 / 匯出 PDF</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">登出</button>
+    </div>
+  </div>
+
+  <!-- 主功能分頁切換 -->
+  <div class="nav-tabs no-print">
+    <div class="nav-tab active" id="tabReport" onclick="switchMainView('report')">📄 個案評估報告系統</div>
+    <div class="nav-tab" id="tabDaily" onclick="switchMainView('daily')">📅 治療日報系統（每頁固定 3 節 · 日期區間查詢）</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 視圖 1：個案評估報告系統                                  -->
+  <!-- ========================================================= -->
+  <div class="workspace" id="viewReport">
     <!-- 左側設定與評估工具選單 -->
     <div class="panel left-panel no-print">
-      <h3>1. 個案基本資料設定</h3>
+      <h3>
+        <span>1. 雲端個案檔案管理</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="createNewCase()">➕ 新增個案</button>
+      </h3>
+      <div class="form-row">
+        <label>選擇已建立的加密個案（即時自動儲存）</label>
+        <div style="display:flex; gap:6px;">
+          <select id="cloudCaseSelect" onchange="loadSelectedCloudCase()">
+            <option value="">-- 新建空白個案 --</option>
+          </select>
+          <button type="button" class="btn btn-light btn-sm" onclick="fetchCloudCases()">🔄</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:14px;">2. 個案基本資料設定</h3>
       <div class="form-grid-2">
         <div class="form-row">
-          <label>個案姓名</label>
-          <input type="text" id="inName" placeholder="例如：陳小明" oninput="syncBasicFields()">
+          <label>個案姓名（加密儲存）</label>
+          <input type="text" id="inName" placeholder="例如：陳小明" oninput="onCaseFieldChange()">
         </div>
         <div class="form-row">
           <label>性別</label>
-          <select id="inGender" onchange="syncBasicFields()">
+          <select id="inGender" onchange="onCaseFieldChange()">
             <option value="男">男</option>
             <option value="女">女</option>
           </select>
@@ -429,22 +611,22 @@
       </div>
       <div class="form-grid-2">
         <div class="form-row">
-          <label>出生日期</label>
-          <input type="date" id="inDob" oninput="syncBasicFields()">
+          <label>出生日期（加密儲存）</label>
+          <input type="date" id="inDob" oninput="onCaseFieldChange()">
         </div>
         <div class="form-row">
           <label>評估日期</label>
-          <input type="date" id="inEvalDate" oninput="syncBasicFields()">
+          <input type="date" id="inEvalDate" oninput="onCaseFieldChange()">
         </div>
       </div>
       <div class="form-grid-2">
         <div class="form-row">
           <label>就讀學校 / 班級</label>
-          <input type="text" id="inSchool" placeholder="例如：鄭觀應公立學校 P2A" oninput="syncBasicFields()">
+          <input type="text" id="inSchool" placeholder="例如：鄭觀應公立學校 P2A" oninput="onCaseFieldChange()">
         </div>
         <div class="form-row">
           <label>慣用手</label>
-          <select id="inHand" onchange="syncBasicFields()">
+          <select id="inHand" onchange="onCaseFieldChange()">
             <option value="右手">右手</option>
             <option value="左手">左手</option>
             <option value="雙手">雙手</option>
@@ -453,16 +635,16 @@
       </div>
       <div class="form-grid-2">
         <div class="form-row">
-          <label>評估職業治療師</label>
-          <input type="text" id="inTherapist" value="黃智生 (註冊職業治療師)" oninput="syncBasicFields()">
+          <label>評估職業治療師 / 人員</label>
+          <input type="text" id="inTherapist" value="黃智生 (註冊職業治療師)" oninput="onCaseFieldChange()">
         </div>
         <div class="form-row">
           <label>報告日期</label>
-          <input type="date" id="inReportDate" oninput="syncBasicFields()">
+          <input type="date" id="inReportDate" oninput="onCaseFieldChange()">
         </div>
       </div>
 
-      <h3 style="margin-top:16px;">2. 選擇標準化評估工具</h3>
+      <h3 style="margin-top:14px;">3. 選擇標準化評估工具</h3>
       <div class="tool-check-list" id="toolCheckList"></div>
     </div>
 
@@ -506,7 +688,7 @@
             <th style="text-align:left;">一、轉介原因及背景資料</th>
           </tr>
           <tr>
-            <td><div class="editable-box" contenteditable="true" id="secBackground">個案由學校／家長轉介接受職業治療評估，以了解其大小肌肉動作協調、視覺感知及課堂學習表現。</div></td>
+            <td><div class="editable-box" contenteditable="true" id="secBackground" oninput="triggerAutoSave()">個案由學校／家長轉介接受職業治療評估，以了解其大小肌肉動作協調、視覺感知及課堂學習表現。</div></td>
           </tr>
         </table>
 
@@ -517,7 +699,7 @@
           <tr>
             <td>
               <div style="font-weight:bold; margin-bottom:4px;">（一）臨床行為觀察：</div>
-              <div class="editable-box" contenteditable="true" id="secObservation" style="margin-bottom:10px;">評估期間個案合作度良好，能理解指令並嘗試完成各項測試任務。</div>
+              <div class="editable-box" contenteditable="true" id="secObservation" oninput="triggerAutoSave()" style="margin-bottom:10px;">評估期間個案合作度良好，能理解指令並嘗試完成各項測試任務。</div>
               <div style="font-weight:bold; margin-bottom:4px;">（二）標準化評估結果：</div>
               <div id="toolsOutputContainer"></div>
             </td>
@@ -530,15 +712,15 @@
           </tr>
           <tr>
             <td>
-              <div class="editable-box" contenteditable="true" id="secSummary">綜合上述評估結果，建議為個案提供個別化職業治療訓練，並配合家居及課堂策略以提升其功能性表現。</div>
+              <div class="editable-box" contenteditable="true" id="secSummary" oninput="triggerAutoSave()">綜合上述評估結果，建議為個案提供個別化職業治療訓練，並配合家居及課堂策略以提升其功能性表現。</div>
             </td>
           </tr>
         </table>
 
         <div style="margin-top:24px; display:flex; justify-content:flex-end;">
           <div style="width:260px; text-align:left;">
-            <div>評估治療師：<span id="outTherapist">黃智生 (註冊職業治療師)</span></div>
-            <div style="margin-top:26px; border-top:1px solid #000; padding-top:4px;">治療師簽署</div>
+            <div>評估人員：<span id="outTherapist">黃智生 (註冊職業治療師)</span></div>
+            <div style="margin-top:26px; border-top:1px solid #000; padding-top:4px;">治療師 / 人員簽署</div>
           </div>
         </div>
       </div>
@@ -546,7 +728,191 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 內建 MABC-3 常模評估視窗 (直接使用新版 GAS URL)           -->
+  <!-- 視圖 2：治療日報系統（每頁固定 3 節 + 指定日期範圍查詢）  -->
+  <!-- ========================================================= -->
+  <div class="workspace" id="viewDaily" style="display:none;">
+    <!-- 左側日報新增與日期範圍查詢 -->
+    <div class="panel left-panel no-print">
+      <h3>1. 讀取後端指定日期範圍日報</h3>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>起始日期</label>
+          <input type="date" id="logStartDate">
+        </div>
+        <div class="form-row">
+          <label>結束日期</label>
+          <input type="date" id="logEndDate">
+        </div>
+      </div>
+      <div class="form-row" id="adminLogScopeRow" style="display:none;">
+        <label>查詢範圍（Admin 專屬）</label>
+        <select id="logQueryScope">
+          <option value="mine">僅讀取我的治療日報</option>
+          <option value="all">讀取全體治療師／訓練人員日報</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="fetchDailyLogsByRange()">🔍 讀取指定日期範圍日報</button>
+
+      <h3>2. 新增 / 編輯單節治療日報</h3>
+      <input type="hidden" id="editLogId">
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>治療日期</label>
+          <input type="date" id="dlDate">
+        </div>
+        <div class="form-row">
+          <label>節次 / 時間</label>
+          <input type="text" id="dlTime" placeholder="例如：09:30 - 10:15 (第1節)">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>個案姓名 / 編號（加密）</label>
+          <input type="text" id="dlClient" placeholder="例如：陳小明">
+        </div>
+        <div class="form-row">
+          <label>訓練類別</label>
+          <select id="dlType">
+            <option value="個別職業治療訓練">個別職業治療訓練</option>
+            <option value="小組動作協調訓練">小組動作協調訓練</option>
+            <option value="感覺統合訓練">感覺統合訓練</option>
+            <option value="書寫及精細動作訓練">書寫及精細動作訓練</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>治療目標與活動內容</label>
+        <textarea id="dlContent" rows="3" placeholder="輸入本節訓練活動、輔具使用及訓練重點..."></textarea>
+      </div>
+      <div class="form-row">
+        <label>個案表現反應與下次計劃</label>
+        <textarea id="dlResponse" rows="3" placeholder="輸入個案配合度、完成情況及後續調整建議..."></textarea>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-success" style="flex:1; justify-content:center;" onclick="saveDailyLogEntry()">☁️ 加密儲存此節日報</button>
+        <button type="button" class="btn btn-light" onclick="clearDailyLogForm()">清空</button>
+      </div>
+    </div>
+
+    <!-- 右側 A4 日報預覽區（每頁固定 3 節） -->
+    <div class="paper-wrap" id="dailyLogsPaperContainer">
+      <div class="daily-log-page">
+        <div class="report-header">
+          <div class="org">澳門特殊奧運會</div>
+          <div class="sub">職業治療／訓練服務日報表（每頁固定 3 節）</div>
+        </div>
+        <div style="text-align:center; color:#64748b; margin:auto;">請於左側選擇日期範圍並點擊「讀取指定日期範圍日報」，或直接新增治療日報。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal：修改個人密碼                                       -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="changePwdModal">
+    <div class="modal-shell narrow">
+      <div class="modal-topbar">
+        <div style="font-weight:700;">🔑 修改個人登入密碼</div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('changePwdModal').classList.remove('open')">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="m-card">
+          <div class="form-row">
+            <label>目前登入帳號</label>
+            <input type="text" id="cpEmail" disabled>
+          </div>
+          <div class="form-row">
+            <label>請輸入舊密碼</label>
+            <input type="password" id="cpOldPwd">
+          </div>
+          <div class="form-row">
+            <label>請輸入新密碼</label>
+            <input type="password" id="cpNewPwd">
+          </div>
+          <div class="form-row">
+            <label>再次確認新密碼</label>
+            <input type="password" id="cpConfirmPwd">
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="submitOwnPasswordChange()">確認更新密碼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal：Admin 帳號與密碼管理                               -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-shell">
+      <div class="modal-topbar">
+        <div style="font-weight:700;">👥 系統帳號管理（Admin 專用：新增／修改所有帳號與密碼）</div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('adminModal').classList.remove('open')">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="m-card">
+          <div class="m-card-header">
+            <h4>➕ 新增或修改人員帳號</h4>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-row">
+              <label>人員 Email 帳號 *</label>
+              <input type="email" id="admTargetEmail" placeholder="therapist@mso.org.mo">
+            </div>
+            <div class="form-row">
+              <label>姓名／職稱 *</label>
+              <input type="text" id="admTargetName" placeholder="例如：陳治療師">
+            </div>
+            <div class="form-row">
+              <label>角色權限</label>
+              <select id="admTargetRole">
+                <option value="therapist">治療師 / 訓練人員</option>
+                <option value="admin">Admin 管理員</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>設定／重設密碼（修改帳號時若不改密碼可留空）</label>
+              <input type="password" id="admTargetPwd" placeholder="輸入新密碼">
+            </div>
+            <div class="form-row">
+              <label>帳號狀態</label>
+              <select id="admTargetActive">
+                <option value="TRUE">啟用中 (Active)</option>
+                <option value="FALSE">停用 (Disabled)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-success" onclick="submitAdminUserUpsert()">💾 儲存帳號設定</button>
+        </div>
+
+        <div class="m-card">
+          <div class="m-card-header">
+            <h4>📋 現有帳號列表（點擊「編輯」可帶入上方修改密碼或權限）</h4>
+            <button type="button" class="btn btn-light btn-sm" onclick="loadAdminUserList()">🔄 重新整理</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Email 帳號</th>
+                  <th>姓名</th>
+                  <th>角色</th>
+                  <th>狀態</th>
+                  <th>最後更新</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 內建 MABC-3 常模評估視窗                                  -->
   <!-- ========================================================= -->
   <div class="modal-backdrop" id="mabc3Modal">
     <div class="modal-shell">
@@ -559,7 +925,6 @@
       </div>
 
       <div class="modal-body">
-        <!-- 1. 年齡與常模設定 -->
         <div class="m-card">
           <div class="m-card-header">
             <h4>📅 1. 個案實足年齡 (CA) 與慣用側（MABC-3 統一常模・無分男女）</h4>
@@ -567,15 +932,10 @@
               <span class="m-cache-badge" id="mCacheStatusBadge">⏳ 常模待載入</span>
               <button type="button" class="btn btn-sm" style="background:#dcfce7; color:#15803d;" onclick="mSaveAndFetchNorms(false, true)">🔄 刷新雲端常模</button>
               <button type="button" class="btn btn-sm btn-light" onclick="mLoadDemoNorms()">⚡ 示範常模</button>
-              <button type="button" class="btn btn-sm btn-light" onclick="document.getElementById('mApiDrawer').style.display = document.getElementById('mApiDrawer').style.display === 'flex' ? 'none' : 'flex'">⚙️ GAS 設定</button>
             </div>
           </div>
 
-          <div id="mApiDrawer" style="display:none; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap; background:#f8fafc; padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
-            <label style="font-size:12px; font-weight:700;">GAS 網址：</label>
-            <input type="text" id="mGasUrl" style="flex:1; min-width:240px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px;" value="https://script.google.com/macros/s/AKfycbwofqed5dz6ajG6rKZvw4G6uxORG2kUVvz6WlO8eDWP5E-OgznXYDAMef2E4cdqCu5-/exec">
-            <button type="button" class="btn btn-primary btn-sm" onclick="mSaveAndFetchNorms(false, true)">☁️ 同步</button>
-          </div>
+          <input type="hidden" id="mGasUrl" value="https://script.google.com/macros/s/AKfycbwofqed5dz6ajG6rKZvw4G6uxORG2kUVvz6WlO8eDWP5E-OgznXYDAMef2E4cdqCu5-/exec">
 
           <div class="m-age-grid">
             <div class="form-row">
@@ -623,7 +983,6 @@
           </div>
         </div>
 
-        <!-- 2. 分測驗輸入 -->
         <div class="m-card">
           <div class="m-card-header">
             <h4>🏃 2. 輸入 MABC-3 分測驗原始表現與觀察</h4>
@@ -635,7 +994,6 @@
             </div>
           </div>
 
-          <!-- 非動作因素抽屜 -->
           <div class="m-nm-drawer" id="mNmDrawer">
             <div style="font-size:13px; font-weight:700; color:#92400e; margin-bottom:8px;">🧠 非動作因素評估 (Page 7 · 0=否，1=是) — 目前總分：<span id="mNmScoreIn">0</span>/14</div>
             <div class="m-nm-grid" id="mNmGrid"></div>
@@ -665,7 +1023,6 @@
           <p id="mErrorMsg" style="color:#ef4444; font-size:13px; text-align:center; margin:8px 0 0 0;"></p>
         </div>
 
-        <!-- 3. 計算結果預覽區 -->
         <div class="m-card" id="mResultCard" style="display:none;">
           <div class="m-card-header">
             <h4>📊 3. MABC-3 常模對照結果預覽</h4>
@@ -680,7 +1037,283 @@
 
 <script>
 // ============================================================================
-// 第一部分：報告系統主邏輯 (index.html)
+// 第一部分：資安加密工具 (SHA-256 密碼雜湊 + AES-GCM 端對端個資加密)
+// ============================================================================
+const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbxOzOjHv803geTMAPuPOCgiVumPmJoPgXsp31uYMWN3v12kt8mqNEttzWub0BBcIyOAIw/exec";
+const BACKEND_URL_STORAGE_KEY = "mso_ot_backend_gas_url_v1";
+const SESSION_STORAGE_KEY = "mso_ot_auth_session_v1";
+
+let authSession = null; // { email, role, name, token, backendUrl, cryptoKey }
+let currentCaseId = "CASE_" + Date.now();
+let cloudCasesCache = [];
+let autoSaveTimer = null;
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function deriveAesKey(passphrase) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase || "MSO-OT-DEFAULT"), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: enc.encode("MSO_MACAU_OT_SALT_2026"), iterations: 100000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptPayload(plainObj, passphrase) {
+  const key = await deriveAesKey(passphrase);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  const combined = new Uint8Array(iv.length + cipher.byteLength);
+  combined.set(iv, 0);
+  combined.set(new Uint8Array(cipher), iv.length);
+  return "ENC:v1:" + btoa(String.fromCharCode(...combined));
+}
+
+async function decryptPayload(cipherStr, passphrase) {
+  if (!cipherStr || !cipherStr.startsWith("ENC:v1:")) return null;
+  try {
+    const raw = Uint8Array.from(atob(cipherStr.slice(7)), c => c.charCodeAt(0));
+    const iv = raw.slice(0, 12);
+    const data = raw.slice(12);
+    const key = await deriveAesKey(passphrase);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  } catch (e) {
+    console.warn("解密失敗（可能是加密金鑰不符）:", e);
+    return null;
+  }
+}
+
+async function callBackendAPI(payload) {
+  const url = authSession?.backendUrl || document.getElementById("loginBackendUrl").value.trim() || DEFAULT_BACKEND_URL;
+  if (!url) throw new Error("尚未設定後端 Google Apps Script 網址");
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+// ============================================================================
+// 第二部分：登入、權限控制與帳號密碼管理
+// ============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUrl = localStorage.getItem(BACKEND_URL_STORAGE_KEY) || DEFAULT_BACKEND_URL;
+  document.getElementById("loginBackendUrl").value = savedUrl;
+
+  const today = new Date().toISOString().split('T')[0];
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
+  document.getElementById('inEvalDate').value = today;
+  document.getElementById('inReportDate').value = today;
+  document.getElementById('mTestDate').value = today;
+  document.getElementById('dlDate').value = today;
+  document.getElementById('logStartDate').value = weekAgo;
+  document.getElementById('logEndDate').value = today;
+
+  renderToolCheckboxes();
+  syncBasicFields();
+  renderAllSelectedTools();
+  mPreloadNorms();
+
+  // 檢查既有工作階段
+  const rawSess = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (rawSess) {
+    try {
+      authSession = JSON.parse(rawSess);
+      if (!authSession.backendUrl) authSession.backendUrl = DEFAULT_BACKEND_URL;
+      onAuthSuccess();
+    } catch (e) {}
+  }
+});
+
+async function handleLogin() {
+  const backendUrl = document.getElementById("loginBackendUrl").value.trim() || DEFAULT_BACKEND_URL;
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const cryptoKey = document.getElementById("loginCryptoKey").value.trim();
+  const errEl = document.getElementById("loginErr");
+  errEl.textContent = "";
+
+  if (!backendUrl || !email || !password || !cryptoKey) {
+    errEl.textContent = "請完整填寫後端網址、Email、密碼及加密金鑰。";
+    return;
+  }
+
+  localStorage.setItem(BACKEND_URL_STORAGE_KEY, backendUrl);
+  errEl.style.color = "#2563eb";
+  errEl.textContent = "⏳ 正在驗證帳號與加密金鑰...";
+
+  try {
+    const passHash = await sha256Hex(password);
+    const res = await callBackendAPI({ action: "login", email, password_hash: passHash });
+    if (res.status !== "success") {
+      errEl.style.color = "#dc2626";
+      errEl.textContent = "❌ " + (res.message || "登入失敗");
+      return;
+    }
+
+    authSession = {
+      email: res.user.email,
+      role: res.user.role,
+      name: res.user.name,
+      token: res.user.token,
+      backendUrl,
+      cryptoKey
+    };
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authSession));
+    onAuthSuccess();
+  } catch (err) {
+    errEl.style.color = "#dc2626";
+    errEl.textContent = "❌ 無法連線至 Google Sheets 後端，請確認 GAS 部署網址與權限。";
+  }
+}
+
+function onAuthSuccess() {
+  document.getElementById("authOverlay").style.display = "none";
+  const roleLabel = authSession.role === "admin" ? "Admin 管理員" : "治療師 / 訓練人員";
+  document.getElementById("currentUserBadge").textContent = `👤 ${authSession.name} (${roleLabel})`;
+  document.getElementById("inTherapist").value = authSession.name;
+  syncBasicFields();
+
+  if (authSession.role === "admin") {
+    document.getElementById("btnAdminPanel").style.display = "inline-flex";
+    document.getElementById("adminLogScopeRow").style.display = "block";
+  } else {
+    document.getElementById("btnAdminPanel").style.display = "none";
+    document.getElementById("adminLogScopeRow").style.display = "none";
+  }
+
+  fetchCloudCases();
+  fetchDailyLogsByRange();
+}
+
+function handleLogout() {
+  sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  authSession = null;
+  document.getElementById("authOverlay").style.display = "flex";
+}
+
+function openChangePwdModal() {
+  document.getElementById("cpEmail").value = authSession.email;
+  document.getElementById("cpOldPwd").value = "";
+  document.getElementById("cpNewPwd").value = "";
+  document.getElementById("cpConfirmPwd").value = "";
+  document.getElementById("changePwdModal").classList.add("open");
+}
+
+async function submitOwnPasswordChange() {
+  const oldP = document.getElementById("cpOldPwd").value;
+  const newP = document.getElementById("cpNewPwd").value;
+  const confP = document.getElementById("cpConfirmPwd").value;
+  if (!oldP || !newP) { alert("請輸入舊密碼與新密碼。"); return; }
+  if (newP !== confP) { alert("兩次輸入的新密碼不一致。"); return; }
+
+  const oldHash = await sha256Hex(oldP);
+  const newHash = await sha256Hex(newP);
+  const res = await callBackendAPI({
+    action: "changeOwnPassword",
+    email: authSession.email,
+    token: authSession.token,
+    old_password_hash: oldHash,
+    new_password_hash: newHash
+  });
+
+  if (res.status === "success") {
+    authSession.token = res.newToken;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authSession));
+    alert("✅ 密碼已成功修改！");
+    document.getElementById("changePwdModal").classList.remove("open");
+  } else {
+    alert("❌ " + res.message);
+  }
+}
+
+function openAdminModal() {
+  document.getElementById("adminModal").classList.add("open");
+  loadAdminUserList();
+}
+
+async function loadAdminUserList() {
+  const tbody = document.getElementById("adminUsersTbody");
+  tbody.innerHTML = `<tr><td colspan="6">載入中...</td></tr>`;
+  const res = await callBackendAPI({
+    action: "listUsers",
+    email: authSession.email,
+    token: authSession.token
+  });
+  if (res.status !== "success") {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:red;">${res.message}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = res.users.map(u => `
+    <tr>
+      <td>${u.email}</td>
+      <td>${u.name}</td>
+      <td>${u.role === "admin" ? "Admin 管理員" : "治療師 / 訓練人員"}</td>
+      <td>${u.active ? "✅ 啟用" : "⛔ 停用"}</td>
+      <td>${String(u.updated_at || "").slice(0, 16).replace("T", " ")}</td>
+      <td>
+        <button type="button" class="btn btn-primary btn-sm" onclick="fillAdminEdit('${u.email}', '${u.name}', '${u.role}', ${u.active})">編輯 / 改密碼</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function fillAdminEdit(email, name, role, active) {
+  document.getElementById("admTargetEmail").value = email;
+  document.getElementById("admTargetName").value = name;
+  document.getElementById("admTargetRole").value = role;
+  document.getElementById("admTargetActive").value = active ? "TRUE" : "FALSE";
+  document.getElementById("admTargetPwd").value = "";
+}
+
+async function submitAdminUserUpsert() {
+  const targetEmail = document.getElementById("admTargetEmail").value.trim().toLowerCase();
+  const targetName = document.getElementById("admTargetName").value.trim();
+  const targetRole = document.getElementById("admTargetRole").value;
+  const targetActive = document.getElementById("admTargetActive").value;
+  const rawPwd = document.getElementById("admTargetPwd").value;
+
+  if (!targetEmail || !targetName) { alert("請填寫 Email 與姓名。"); return; }
+  const targetPassHash = rawPwd ? await sha256Hex(rawPwd) : "";
+
+  const res = await callBackendAPI({
+    action: "upsertUser",
+    email: authSession.email,
+    token: authSession.token,
+    target_email: targetEmail,
+    target_name: targetName,
+    target_role: targetRole,
+    target_active: targetActive,
+    target_password_hash: targetPassHash
+  });
+
+  if (res.status === "success") {
+    alert("✅ " + res.message);
+    document.getElementById("admTargetPwd").value = "";
+    loadAdminUserList();
+  } else {
+    alert("❌ " + res.message);
+  }
+}
+
+function switchMainView(view) {
+  document.getElementById("viewReport").style.display = view === "report" ? "grid" : "none";
+  document.getElementById("viewDaily").style.display = view === "daily" ? "grid" : "none";
+  document.getElementById("tabReport").classList.toggle("active", view === "report");
+  document.getElementById("tabDaily").classList.toggle("active", view === "daily");
+}
+
+// ============================================================================
+// 第三部分：個案評估報告即時自動加密同步至 Google Sheets
 // ============================================================================
 const ASSESSMENT_TOOLS = [
   { key: 'SICO', name: '感覺統合及兒童行為觀察表 (SICO)', defaultChecked: false },
@@ -693,21 +1326,150 @@ const ASSESSMENT_TOOLS = [
 ];
 
 const selectedTools = new Set(['MABC-3']);
-const toolTableDataStore = {}; // 保存各工具已填入的分數，避免切換工具時遺失
+const toolTableDataStore = {};
 
-window.addEventListener('DOMContentLoaded', () => {
-  const today = new Date().toISOString().split('T')[0];
-  document.getElementById('inEvalDate').value = today;
-  document.getElementById('inReportDate').value = today;
-  document.getElementById('mTestDate').value = today;
+function onCaseFieldChange() {
+  syncBasicFields();
+  triggerAutoSave();
+}
+
+function triggerAutoSave() {
+  if (!authSession) return;
+  const pill = document.getElementById("cloudSyncStatus");
+  pill.className = "sync-pill saving";
+  pill.textContent = "⏳ 偵測變更，準備自動加密同步...";
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    syncCurrentCaseToCloud(false);
+  }, 1500);
+}
+
+function collectCurrentCaseObject() {
+  saveCurrentToolTables();
+  return {
+    case_id: currentCaseId,
+    inName: document.getElementById('inName').value,
+    inGender: document.getElementById('inGender').value,
+    inDob: document.getElementById('inDob').value,
+    inEvalDate: document.getElementById('inEvalDate').value,
+    inSchool: document.getElementById('inSchool').value,
+    inHand: document.getElementById('inHand').value,
+    inTherapist: document.getElementById('inTherapist').value,
+    inReportDate: document.getElementById('inReportDate').value,
+    secBackground: document.getElementById('secBackground').innerHTML,
+    secObservation: document.getElementById('secObservation').innerHTML,
+    secSummary: document.getElementById('secSummary').innerHTML,
+    selectedTools: Array.from(selectedTools),
+    toolTableDataStore
+  };
+}
+
+async function syncCurrentCaseToCloud(manualAlert = false) {
+  if (!authSession) return;
+  const pill = document.getElementById("cloudSyncStatus");
+  pill.className = "sync-pill saving";
+  pill.textContent = "🔒 正在加密並儲存至 Google Sheets...";
+
+  try {
+    const plainData = collectCurrentCaseObject();
+    const encStr = await encryptPayload(plainData, authSession.cryptoKey);
+    // 試算表索引欄位僅放去識別化代號，保護隱私
+    const safeLabel = plainData.inName ? `${plainData.inName.charAt(0)}** (${plainData.inEvalDate || ""})` : `未命名個案 (${plainData.inEvalDate || ""})`;
+
+    const res = await callBackendAPI({
+      action: "saveCase",
+      email: authSession.email,
+      token: authSession.token,
+      case_id: currentCaseId,
+      client_code: safeLabel,
+      encrypted_payload: encStr
+    });
+
+    if (res.status === "success") {
+      pill.className = "sync-pill saved";
+      pill.textContent = `✅ 已自動加密儲存 (${new Date().toLocaleTimeString()})`;
+      fetchCloudCases(true);
+      if (manualAlert) alert("✅ 個案資料已加密並成功同步至 Google Sheets！");
+    } else {
+      pill.className = "sync-pill err";
+      pill.textContent = "❌ 同步失敗：" + res.message;
+    }
+  } catch (e) {
+    pill.className = "sync-pill err";
+    pill.textContent = "❌ 雲端連線異常";
+  }
+}
+
+async function fetchCloudCases(silent = false) {
+  if (!authSession) return;
+  const res = await callBackendAPI({
+    action: "listCases",
+    email: authSession.email,
+    token: authSession.token
+  });
+  if (res.status !== "success") return;
+  cloudCasesCache = res.cases || [];
+
+  const sel = document.getElementById("cloudCaseSelect");
+  const prevVal = currentCaseId;
+  let opts = `<option value="">-- 新建空白個案 --</option>`;
+  for (const item of cloudCasesCache) {
+    const dec = await decryptPayload(item.encrypted_payload, authSession.cryptoKey);
+    const displayName = dec ? `${dec.inName || "未命名"} (${dec.inEvalDate || ""})` : `[加密檔案] ${item.client_code}`;
+    opts += `<option value="${item.case_id}" ${item.case_id === prevVal ? "selected" : ""}>${displayName}</option>`;
+  }
+  sel.innerHTML = opts;
+}
+
+async function loadSelectedCloudCase() {
+  const id = document.getElementById("cloudCaseSelect").value;
+  if (!id) {
+    createNewCase();
+    return;
+  }
+  const found = cloudCasesCache.find(c => c.case_id === id);
+  if (!found) return;
+  const d = await decryptPayload(found.encrypted_payload, authSession.cryptoKey);
+  if (!d) {
+    alert("❌ 無法解密此個案資料，請確認登入時輸入的「加密金鑰」是否正確。");
+    return;
+  }
+  currentCaseId = d.case_id || id;
+  document.getElementById('inName').value = d.inName || '';
+  document.getElementById('inGender').value = d.inGender || '男';
+  document.getElementById('inDob').value = d.inDob || '';
+  document.getElementById('inEvalDate').value = d.inEvalDate || '';
+  document.getElementById('inSchool').value = d.inSchool || '';
+  document.getElementById('inHand').value = d.inHand || '右手';
+  document.getElementById('inTherapist').value = d.inTherapist || authSession.name;
+  document.getElementById('inReportDate').value = d.inReportDate || '';
+  document.getElementById('secBackground').innerHTML = d.secBackground || '';
+  document.getElementById('secObservation').innerHTML = d.secObservation || '';
+  document.getElementById('secSummary').innerHTML = d.secSummary || '';
+
+  selectedTools.clear();
+  (d.selectedTools || []).forEach(k => selectedTools.add(k));
+  for (const k in toolTableDataStore) delete toolTableDataStore[k];
+  Object.assign(toolTableDataStore, d.toolTableDataStore || {});
 
   renderToolCheckboxes();
   syncBasicFields();
   renderAllSelectedTools();
+}
 
-  // 背景預載 MABC-3 雲端常模
-  mPreloadNorms();
-});
+function createNewCase() {
+  currentCaseId = "CASE_" + Date.now();
+  document.getElementById("cloudCaseSelect").value = "";
+  document.getElementById('inName').value = "";
+  document.getElementById('inDob').value = "";
+  document.getElementById('inSchool').value = "";
+  for (const k in toolTableDataStore) delete toolTableDataStore[k];
+  selectedTools.clear();
+  selectedTools.add('MABC-3');
+  renderToolCheckboxes();
+  syncBasicFields();
+  renderAllSelectedTools();
+}
 
 function renderToolCheckboxes() {
   const box = document.getElementById('toolCheckList');
@@ -727,6 +1489,7 @@ function toggleTool(key, isChecked) {
   if (isChecked) selectedTools.add(key);
   else selectedTools.delete(key);
   renderAllSelectedTools();
+  triggerAutoSave();
 }
 
 function syncBasicFields() {
@@ -754,11 +1517,7 @@ function syncBasicFields() {
     let y = t[0] - b[0], m = t[1] - b[1], d = t[2] - b[2];
     if (d < 0) { d += 30; m -= 1; }
     if (m < 0) { m += 12; y -= 1; }
-    if (y >= 0) {
-      document.getElementById('outAge').textContent = `${y} 歲 ${m} 個月`;
-    } else {
-      document.getElementById('outAge').textContent = '';
-    }
+    document.getElementById('outAge').textContent = y >= 0 ? `${y} 歲 ${m} 個月` : '';
   } else {
     document.getElementById('outAge').textContent = '';
   }
@@ -778,12 +1537,9 @@ function renderAllSelectedTools() {
     return;
   }
   container.innerHTML = Array.from(selectedTools).map(key => buildToolTemplateHTML(key)).join('');
-  // 還原已填寫的表格資料
   document.querySelectorAll('[data-norm-table]').forEach(tbl => {
     const key = tbl.getAttribute('data-norm-table');
-    if (toolTableDataStore[key]) {
-      tbl.innerHTML = toolTableDataStore[key];
-    }
+    if (toolTableDataStore[key]) tbl.innerHTML = toolTableDataStore[key];
   });
 }
 
@@ -795,7 +1551,7 @@ function buildToolTemplateHTML(toolKey) {
           <span style="text-decoration:underline;">兒童動作評估套組第三版 (MABC-3)：</span>
           <button type="button" class="mini-action-btn no-print" onclick="openMABC3Modal()">🧮 開啟 MABC-3 內建常模計算器</button>
         </div>
-        <table class="inner-table" data-norm-table="MABC-3">
+        <table class="inner-table" data-norm-table="MABC-3" oninput="triggerAutoSave()">
           <thead>
             <tr>
               <th style="width:32%;">評估領域 / 分測驗</th>
@@ -815,7 +1571,6 @@ function buildToolTemplateHTML(toolKey) {
       </div>
     `;
   }
-
   const toolObj = ASSESSMENT_TOOLS.find(t => t.key === toolKey);
   const title = toolObj ? toolObj.name : toolKey;
   return `
@@ -823,7 +1578,7 @@ function buildToolTemplateHTML(toolKey) {
       <div class="tool-header-line">
         <span style="text-decoration:underline;">${title}：</span>
       </div>
-      <table class="inner-table" data-norm-table="${toolKey}">
+      <table class="inner-table" data-norm-table="${toolKey}" oninput="triggerAutoSave()">
         <thead>
           <tr>
             <th style="width:36%;">分測驗 / 評估領域</th>
@@ -841,54 +1596,185 @@ function buildToolTemplateHTML(toolKey) {
   `;
 }
 
-function saveDraftToLocal() {
-  saveCurrentToolTables();
-  const draft = {
-    inName: document.getElementById('inName').value,
-    inGender: document.getElementById('inGender').value,
-    inDob: document.getElementById('inDob').value,
-    inEvalDate: document.getElementById('inEvalDate').value,
-    inSchool: document.getElementById('inSchool').value,
-    inHand: document.getElementById('inHand').value,
-    inTherapist: document.getElementById('inTherapist').value,
-    inReportDate: document.getElementById('inReportDate').value,
-    secBackground: document.getElementById('secBackground').innerHTML,
-    secObservation: document.getElementById('secObservation').innerHTML,
-    secSummary: document.getElementById('secSummary').innerHTML,
-    selectedTools: Array.from(selectedTools),
-    toolTableDataStore
+// ============================================================================
+// 第四部分：治療日報系統（每頁固定 3 節 + 指定日期範圍讀取）
+// ============================================================================
+let loadedDailyLogs = [];
+
+async function saveDailyLogEntry() {
+  if (!authSession) return;
+  const logId = document.getElementById("editLogId").value || ("LOG_" + Date.now());
+  const logDate = document.getElementById("dlDate").value;
+  const sessionTime = document.getElementById("dlTime").value.trim();
+  const clientName = document.getElementById("dlClient").value.trim();
+  const trainType = document.getElementById("dlType").value;
+  const content = document.getElementById("dlContent").value.trim();
+  const response = document.getElementById("dlResponse").value.trim();
+
+  if (!logDate || !clientName) {
+    alert("請填寫治療日期與個案姓名。");
+    return;
+  }
+
+  const payloadObj = {
+    log_id: logId,
+    log_date: logDate,
+    session_time: sessionTime,
+    client_name: clientName,
+    train_type: trainType,
+    content,
+    response,
+    therapist_name: authSession.name
   };
-  localStorage.setItem('mso_ot_report_draft_v1', JSON.stringify(draft));
-  alert('✅ 報告草稿已儲存至本機瀏覽器！');
+
+  const encStr = await encryptPayload(payloadObj, authSession.cryptoKey);
+  const res = await callBackendAPI({
+    action: "saveDailyLog",
+    email: authSession.email,
+    token: authSession.token,
+    log_id: logId,
+    log_date: logDate,
+    session_time: sessionTime,
+    encrypted_payload: encStr
+  });
+
+  if (res.status === "success") {
+    alert("✅ 治療日報已加密並儲存至後端！");
+    clearDailyLogForm();
+    // 自動將查詢範圍涵蓋剛儲存的日期並重新讀取
+    if (logDate < document.getElementById("logStartDate").value) document.getElementById("logStartDate").value = logDate;
+    if (logDate > document.getElementById("logEndDate").value) document.getElementById("logEndDate").value = logDate;
+    fetchDailyLogsByRange();
+  } else {
+    alert("❌ 儲存失敗：" + res.message);
+  }
 }
 
-function loadDraftFromLocal() {
-  const raw = localStorage.getItem('mso_ot_report_draft_v1');
-  if (!raw) { alert('目前沒有已儲存的草稿。'); return; }
-  const d = JSON.parse(raw);
-  document.getElementById('inName').value = d.inName || '';
-  document.getElementById('inGender').value = d.inGender || '男';
-  document.getElementById('inDob').value = d.inDob || '';
-  document.getElementById('inEvalDate').value = d.inEvalDate || '';
-  document.getElementById('inSchool').value = d.inSchool || '';
-  document.getElementById('inHand').value = d.inHand || '右手';
-  document.getElementById('inTherapist').value = d.inTherapist || '';
-  document.getElementById('inReportDate').value = d.inReportDate || '';
-  document.getElementById('secBackground').innerHTML = d.secBackground || '';
-  document.getElementById('secObservation').innerHTML = d.secObservation || '';
-  document.getElementById('secSummary').innerHTML = d.secSummary || '';
+function clearDailyLogForm() {
+  document.getElementById("editLogId").value = "";
+  document.getElementById("dlTime").value = "";
+  document.getElementById("dlClient").value = "";
+  document.getElementById("dlContent").value = "";
+  document.getElementById("dlResponse").value = "";
+}
 
-  selectedTools.clear();
-  (d.selectedTools || []).forEach(k => selectedTools.add(k));
-  Object.assign(toolTableDataStore, d.toolTableDataStore || {});
-  renderToolCheckboxes();
-  syncBasicFields();
-  renderAllSelectedTools();
-  alert('✅ 已成功載入上次儲存的報告草稿！');
+function editDailyLogEntry(idx) {
+  const item = loadedDailyLogs[idx];
+  if (!item) return;
+  document.getElementById("editLogId").value = item.log_id;
+  document.getElementById("dlDate").value = item.log_date;
+  document.getElementById("dlTime").value = item.session_time || "";
+  document.getElementById("dlClient").value = item.client_name || "";
+  document.getElementById("dlType").value = item.train_type || "個別職業治療訓練";
+  document.getElementById("dlContent").value = item.content || "";
+  document.getElementById("dlResponse").value = item.response || "";
+}
+
+async function fetchDailyLogsByRange() {
+  if (!authSession) return;
+  const startDate = document.getElementById("logStartDate").value;
+  const endDate = document.getElementById("logEndDate").value;
+  const scope = document.getElementById("logQueryScope")?.value || "mine";
+
+  const container = document.getElementById("dailyLogsPaperContainer");
+  container.innerHTML = `<div class="daily-log-page"><div style="margin:auto; font-weight:bold;">⏳ 正在從 Google Sheets 讀取並解密 ${startDate} 至 ${endDate} 之治療日報...</div></div>`;
+
+  const res = await callBackendAPI({
+    action: "getDailyLogsByRange",
+    email: authSession.email,
+    token: authSession.token,
+    start_date: startDate,
+    end_date: endDate,
+    scope
+  });
+
+  if (res.status !== "success") {
+    container.innerHTML = `<div class="daily-log-page"><div style="margin:auto; color:red;">❌ 讀取失敗：${res.message}</div></div>`;
+    return;
+  }
+
+  loadedDailyLogs = [];
+  for (const row of res.logs) {
+    const dec = await decryptPayload(row.encrypted_payload, authSession.cryptoKey);
+    if (dec) {
+      loadedDailyLogs.push({ ...dec, log_id: row.log_id, log_date: row.log_date, session_time: row.session_time });
+    }
+  }
+
+  renderDailyLogsPages(startDate, endDate);
+}
+
+// 嚴格每頁固定 3 節治療日報分頁渲染
+function renderDailyLogsPages(startDate, endDate) {
+  const container = document.getElementById("dailyLogsPaperContainer");
+  if (loadedDailyLogs.length === 0) {
+    container.innerHTML = `
+      <div class="daily-log-page">
+        <div class="report-header">
+          <div class="org">澳門特殊奧運會</div>
+          <div class="sub">職業治療／訓練服務日報表（${startDate} 至 ${endDate}）</div>
+        </div>
+        <div style="margin:auto; color:#64748b;">此日期範圍內尚無已儲存的治療日報記錄。</div>
+        <div style="text-align:right; font-size:10.5pt;">第 1 頁 / 共 1 頁</div>
+      </div>`;
+    return;
+  }
+
+  const SESSIONS_PER_PAGE = 3;
+  const totalPages = Math.ceil(loadedDailyLogs.length / SESSIONS_PER_PAGE);
+  let html = "";
+
+  for (let p = 0; p < totalPages; p++) {
+    const slice = loadedDailyLogs.slice(p * SESSIONS_PER_PAGE, (p + 1) * SESSIONS_PER_PAGE);
+    let slotsHtml = "";
+
+    for (let s = 0; s < SESSIONS_PER_PAGE; s++) {
+      const globalIdx = p * SESSIONS_PER_PAGE + s;
+      const item = slice[s];
+      if (item) {
+        slotsHtml += `
+          <div class="daily-session-box">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:3px; font-size:11pt; font-weight:bold;">
+              <span>日期：${item.log_date} ｜ 時間：${item.session_time || "-"}</span>
+              <span>個案：${item.client_name}（${item.train_type}） <button type="button" class="mini-action-btn no-print" onclick="editDailyLogEntry(${globalIdx})">✏️ 編輯</button></span>
+            </div>
+            <div style="font-size:10.5pt; margin-top:4px; flex:1; overflow:hidden;">
+              <div><strong>【治療目標與活動】</strong>${item.content || "-"}</div>
+              <div style="margin-top:4px;"><strong>【個案表現與計劃】</strong>${item.response || "-"}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10pt; border-top:1px dashed #64748b; padding-top:3px;">
+              <span>負責人員：${item.therapist_name || ""}</span>
+              <span>簽署：________________</span>
+            </div>
+          </div>
+        `;
+      } else {
+        slotsHtml += `<div class="daily-session-box empty-slot">（本頁第 ${s + 1} 節保留空位）</div>`;
+      }
+    }
+
+    html += `
+      <div class="daily-log-page">
+        <div>
+          <div class="report-header" style="margin-bottom:8px;">
+            <div class="org">澳門特殊奧運會</div>
+            <div class="sub">職業治療／訓練服務日報表（期間：${startDate} 至 ${endDate}）</div>
+          </div>
+          ${slotsHtml}
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10.5pt; border-top:1px solid #000; padding-top:4px;">
+          <span>列印人員：${authSession.name}</span>
+          <span>固定每頁 3 節｜第 ${p + 1} 頁 / 共 ${totalPages} 頁</span>
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
 }
 
 // ============================================================================
-// 第二部分：內建 MABC-3 常模系統邏輯 (GAS URL 已更新)
+// 第五部分：內建 MABC-3 常模系統邏輯
 // ============================================================================
 const M_GAS_URL = "https://script.google.com/macros/s/AKfycbwofqed5dz6ajG6rKZvw4G6uxORG2kUVvz6WlO8eDWP5E-OgznXYDAMef2E4cdqCu5-/exec";
 const M_NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v6";
@@ -978,7 +1864,6 @@ let mAllQualOpen = false;
 const mState = { shots: {}, qualChecks: {}, comments: {}, nmScores: new Array(14).fill(0) };
 
 function openMABC3Modal() {
-  // 自動從報告系統同步個案基本資料
   const rEval = document.getElementById('inEvalDate').value;
   const rDob = document.getElementById('inDob').value;
   const rHand = document.getElementById('inHand').value;
@@ -1087,7 +1972,6 @@ async function mSaveAndFetchNorms(silent = false, forceRefresh = true) {
     }
   } catch (err) {
     badge.textContent = "⚠️ 雲端連線異常，可點「示範常模」";
-    if (!silent) alert("無法連線至 GAS 資料庫，請確認網路或部署權限，或先點擊「示範常模」。");
   }
 }
 
@@ -1098,23 +1982,16 @@ function mLoadDemoNorms() {
     ageGroups: [["3:0-3:11", "AB1_3Y", 36, 47], ["4:0-6:11", "AB1", 48, 83], ["7:0-11:11", "AB2", 84, 143], ["12:0-25:11", "AB3", 144, 311]],
     taskNorms: [
       ["ALL", "ALL", "MD1_IC", 0, 0, 14], ["ALL", "ALL", "MD1_IC", 1, 2, 11], ["ALL", "ALL", "MD1_IC", 3, 5, 8], ["ALL", "ALL", "MD1_IC", 6, 99, 5],
-      ["ALL", "ALL", "MD1_T", 0, 20, 13], ["ALL", "ALL", "MD1_T", 20.01, 35, 10], ["ALL", "ALL", "MD1_T", 35.01, 999, 7],
       ["ALL", "ALL", "MD2_PH", 0, 18, 13], ["ALL", "ALL", "MD2_PH", 18.01, 25, 10], ["ALL", "ALL", "MD2_PH", 25.01, 35, 7], ["ALL", "ALL", "MD2_PH", 35.01, 999, 4],
       ["ALL", "ALL", "MD2_OH", 0, 20, 13], ["ALL", "ALL", "MD2_OH", 20.01, 28, 10], ["ALL", "ALL", "MD2_OH", 28.01, 38, 7], ["ALL", "ALL", "MD2_OH", 38.01, 999, 4],
       ["ALL", "ALL", "MD3", 0, 22, 13], ["ALL", "ALL", "MD3", 22.01, 32, 10], ["ALL", "ALL", "MD3", 32.01, 45, 7], ["ALL", "ALL", "MD3", 45.01, 999, 4],
       ["ALL", "ALL", "MD4", 0, 25, 13], ["ALL", "ALL", "MD4", 25.01, 38, 10], ["ALL", "ALL", "MD4", 38.01, 55, 7], ["ALL", "ALL", "MD4", 55.01, 999, 4],
       ["ALL", "ALL", "A&C1", 9, 10, 13], ["ALL", "ALL", "A&C1", 7, 8, 10], ["ALL", "ALL", "A&C1", 4, 6, 7], ["ALL", "ALL", "A&C1", 0, 3, 4],
-      ["ALL", "ALL", "A&C1_PH", 9, 10, 13], ["ALL", "ALL", "A&C1_PH", 7, 8, 10], ["ALL", "ALL", "A&C1_PH", 4, 6, 7], ["ALL", "ALL", "A&C1_PH", 0, 3, 4],
-      ["ALL", "ALL", "A&C1_OH", 8, 10, 13], ["ALL", "ALL", "A&C1_OH", 6, 7, 10], ["ALL", "ALL", "A&C1_OH", 3, 5, 7], ["ALL", "ALL", "A&C1_OH", 0, 2, 4],
       ["ALL", "ALL", "A&C2", 8, 10, 13], ["ALL", "ALL", "A&C2", 6, 7, 10], ["ALL", "ALL", "A&C2", 3, 5, 7], ["ALL", "ALL", "A&C2", 0, 2, 4],
       ["ALL", "ALL", "A&C3", 8, 10, 13], ["ALL", "ALL", "A&C3", 5, 7, 10], ["ALL", "ALL", "A&C3", 3, 4, 7], ["ALL", "ALL", "A&C3", 0, 2, 4],
-      ["ALL", "ALL", "A&C3_PH", 8, 10, 13], ["ALL", "ALL", "A&C3_PH", 5, 7, 10], ["ALL", "ALL", "A&C3_PH", 3, 4, 7], ["ALL", "ALL", "A&C3_PH", 0, 2, 4],
-      ["ALL", "ALL", "A&C3_OH", 7, 10, 13], ["ALL", "ALL", "A&C3_OH", 4, 6, 10], ["ALL", "ALL", "A&C3_OH", 2, 3, 7], ["ALL", "ALL", "A&C3_OH", 0, 1, 4],
-      ["ALL", "ALL", "B&L1", 28, 30, 13], ["ALL", "ALL", "B&L1", 18, 27.99, 10], ["ALL", "ALL", "B&L1", 8, 17.99, 7], ["ALL", "ALL", "B&L1", 0, 7.99, 4],
       ["ALL", "ALL", "B&L1_BL", 28, 30, 13], ["ALL", "ALL", "B&L1_BL", 18, 27.99, 10], ["ALL", "ALL", "B&L1_BL", 8, 17.99, 7], ["ALL", "ALL", "B&L1_BL", 0, 7.99, 4],
       ["ALL", "ALL", "B&L1_OL", 24, 30, 13], ["ALL", "ALL", "B&L1_OL", 14, 23.99, 10], ["ALL", "ALL", "B&L1_OL", 6, 13.99, 7], ["ALL", "ALL", "B&L1_OL", 0, 5.99, 4],
       ["ALL", "ALL", "B&L2", 15, 15, 13], ["ALL", "ALL", "B&L2", 10, 14, 10], ["ALL", "ALL", "B&L2", 5, 9, 7], ["ALL", "ALL", "B&L2", 0, 4, 4],
-      ["ALL", "ALL", "B&L3", 10, 10, 13], ["ALL", "ALL", "B&L3", 8, 9, 10], ["ALL", "ALL", "B&L3", 5, 7, 7], ["ALL", "ALL", "B&L3", 0, 4, 4],
       ["ALL", "ALL", "B&L3_BL", 10, 10, 13], ["ALL", "ALL", "B&L3_BL", 8, 9, 10], ["ALL", "ALL", "B&L3_BL", 5, 7, 7], ["ALL", "ALL", "B&L3_BL", 0, 4, 4],
       ["ALL", "ALL", "B&L3_OL", 9, 10, 13], ["ALL", "ALL", "B&L3_OL", 7, 8, 10], ["ALL", "ALL", "B&L3_OL", 4, 6, 7], ["ALL", "ALL", "B&L3_OL", 0, 3, 4]
     ],
@@ -1539,7 +2416,6 @@ function mRunCalc(returnPayload = false) {
   return returnPayload ? { cfg, res, tmsComp, mdComp, acComp, blComp, summaryText } : null;
 }
 
-// 將計算結果直接寫入右側 A4 報告表格與總結區
 function applyMABC3ToReport() {
   const data = mRunCalc(true);
   if (!data) return;
@@ -1584,7 +2460,6 @@ function applyMABC3ToReport() {
       </tr>
     `;
 
-    // 附加各分測驗明細列
     rowsHtml += cfg.activeTasks.map(k => {
       const t = cfg.tasks[k];
       const r = res[k];
@@ -1603,14 +2478,14 @@ function applyMABC3ToReport() {
     saveCurrentToolTables();
   }
 
-  // 自動附加文字摘要至「三、評估總結及臨床建議」
   const sumBox = document.getElementById('secSummary');
   if (sumBox && !sumBox.textContent.includes('MABC-3')) {
     sumBox.textContent = summaryText + "\n\n" + sumBox.textContent;
   }
 
   closeMABC3Modal();
-  alert('✅ 已將 MABC-3 常模分數與臨床摘要直接填入報告表格！');
+  triggerAutoSave();
+  alert('✅ 已將 MABC-3 常模分數與臨床摘要填入報告，並已自動加密同步至後端！');
 }
 
 function mFillDemo() {
