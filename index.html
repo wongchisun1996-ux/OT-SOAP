@@ -531,7 +531,7 @@
 
       <div class="form-row">
         <label>後端 Google Apps Script 網址</label>
-        <input type="text" id="loginBackendUrl" value="https://script.google.com/macros/s/AKfycbxOzOjHv803geTMAPuPOCgiVumPmJoPgXsp31uYMWN3v12kt8mqNEttzWub0BBcIyOAIw/exec" placeholder="貼上部署後的 GAS /exec 網址">
+        <input type="text" id="loginBackendUrl" placeholder="貼上部署後的 GAS /exec 網址">
       </div>
       <div class="form-row">
         <label>登入 Email 帳號</label>
@@ -1039,7 +1039,6 @@
 // ============================================================================
 // 第一部分：資安加密工具 (SHA-256 密碼雜湊 + AES-GCM 端對端個資加密)
 // ============================================================================
-const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbxOzOjHv803geTMAPuPOCgiVumPmJoPgXsp31uYMWN3v12kt8mqNEttzWub0BBcIyOAIw/exec";
 const BACKEND_URL_STORAGE_KEY = "mso_ot_backend_gas_url_v1";
 const SESSION_STORAGE_KEY = "mso_ot_auth_session_v1";
 
@@ -1092,7 +1091,7 @@ async function decryptPayload(cipherStr, passphrase) {
 }
 
 async function callBackendAPI(payload) {
-  const url = authSession?.backendUrl || document.getElementById("loginBackendUrl").value.trim() || DEFAULT_BACKEND_URL;
+  const url = authSession?.backendUrl || document.getElementById("loginBackendUrl").value.trim();
   if (!url) throw new Error("尚未設定後端 Google Apps Script 網址");
   const res = await fetch(url, {
     method: "POST",
@@ -1106,8 +1105,8 @@ async function callBackendAPI(payload) {
 // 第二部分：登入、權限控制與帳號密碼管理
 // ============================================================================
 window.addEventListener('DOMContentLoaded', () => {
-  const savedUrl = localStorage.getItem(BACKEND_URL_STORAGE_KEY) || DEFAULT_BACKEND_URL;
-  document.getElementById("loginBackendUrl").value = savedUrl;
+  const savedUrl = localStorage.getItem(BACKEND_URL_STORAGE_KEY);
+  if (savedUrl) document.getElementById("loginBackendUrl").value = savedUrl;
 
   const today = new Date().toISOString().split('T')[0];
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
@@ -1128,14 +1127,13 @@ window.addEventListener('DOMContentLoaded', () => {
   if (rawSess) {
     try {
       authSession = JSON.parse(rawSess);
-      if (!authSession.backendUrl) authSession.backendUrl = DEFAULT_BACKEND_URL;
       onAuthSuccess();
     } catch (e) {}
   }
 });
 
 async function handleLogin() {
-  const backendUrl = document.getElementById("loginBackendUrl").value.trim() || DEFAULT_BACKEND_URL;
+  const backendUrl = document.getElementById("loginBackendUrl").value.trim();
   const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
   const cryptoKey = document.getElementById("loginCryptoKey").value.trim();
@@ -1373,7 +1371,6 @@ async function syncCurrentCaseToCloud(manualAlert = false) {
   try {
     const plainData = collectCurrentCaseObject();
     const encStr = await encryptPayload(plainData, authSession.cryptoKey);
-    // 試算表索引欄位僅放去識別化代號，保護隱私
     const safeLabel = plainData.inName ? `${plainData.inName.charAt(0)}** (${plainData.inEvalDate || ""})` : `未命名個案 (${plainData.inEvalDate || ""})`;
 
     const res = await callBackendAPI({
@@ -1641,7 +1638,6 @@ async function saveDailyLogEntry() {
   if (res.status === "success") {
     alert("✅ 治療日報已加密並儲存至後端！");
     clearDailyLogForm();
-    // 自動將查詢範圍涵蓋剛儲存的日期並重新讀取
     if (logDate < document.getElementById("logStartDate").value) document.getElementById("logStartDate").value = logDate;
     if (logDate > document.getElementById("logEndDate").value) document.getElementById("logEndDate").value = logDate;
     fetchDailyLogsByRange();
