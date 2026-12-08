@@ -621,12 +621,29 @@
   </div>
 
 <script>
-// 1. 登入守衛
-const SESSION_KEY = "ot_system_auth_session_v1";
-const rawSession = sessionStorage.getItem(SESSION_KEY);
-if (!rawSession) window.location.href = "index.html";
-const sessionData = JSON.parse(rawSession || "{}");
-if (!sessionData.user) window.location.href = "index.html";
+// 1. 跨分頁登入守衛（同時相容 sessionStorage 與 index.html 同步寫入的 localStorage）
+const SESSION_KEYS = ["ot_system_auth_session_v1", "mso_auth_session_v1"];
+function getValidSession() {
+  for (const k of SESSION_KEYS) {
+    const raw = sessionStorage.getItem(k) || localStorage.getItem(k);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.user || parsed.email)) {
+          // 補寫入當前分頁 sessionStorage，確保後續操作一致
+          sessionStorage.setItem("ot_system_auth_session_v1", JSON.stringify(parsed));
+          return parsed;
+        }
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+const sessionData = getValidSession();
+if (!sessionData) {
+  window.location.href = "index.html";
+}
 
 // 2. MABC-3 年齡層結構與觀察題庫定義
 const BAND_CONFIG = {
@@ -936,12 +953,33 @@ const state = {
   nmScores: new Array(14).fill(0)
 };
 
-window.addEventListener("DOMContentLoaded", () => {
-  const today = new Date().toISOString().split("T")[0];
-  document.getElementById("testDate").value = today;
+// 從 URL 參數或 index.html 儲存的 mso_active_case_info 自動帶入個案資料
+function hydrateIncomingCaseInfo() {
+  let incoming = {};
+  try {
+    const rawCase = localStorage.getItem("mso_active_case_info");
+    if (rawCase) incoming = JSON.parse(rawCase) || {};
+  } catch (e) {}
 
+  const params = new URLSearchParams(window.location.search);
+  const name = params.get("name") || incoming.name || "";
+  const dob = params.get("dob") || incoming.dob || "";
+  const evalDate = params.get("evalDate") || incoming.evalDate || new Date().toISOString().split("T")[0];
+  const therapist = params.get("therapist") || incoming.therapist || sessionData?.therapistName || "";
+
+  document.getElementById("testDate").value = evalDate;
+  if (name) document.getElementById("clientName").value = name;
+  if (therapist) document.getElementById("assessor").value = therapist;
+  if (dob) {
+    document.getElementById("birthDate").value = dob;
+    calculateChronologicalAge();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
   renderNonMotorGrid();
   renderTasksUI();
+  hydrateIncomingCaseInfo();
   preloadMABC3Norms();
 });
 
@@ -1934,12 +1972,12 @@ function getMABC3ScaleLevel(sc) {
 
 function getMABC3TScoreLevel(t) {
   const n = parseInt(t, 10);
-  if (isNaN(n)) return { label: "-", cls: "lvl-avg" };
-  if (n >= 70) return { label: "遠高於平均", cls: "lvl-above" };
-  if (n >= 60) return { label: "高於平均", cls: "lvl-above" };
-  if (n >= 40) return { label: "平均範圍 (綠區)", cls: "lvl-avg" };
-  if (n >= 35) return { label: "邊緣風險 (黃區)", cls: "lvl-below" };
-  return { label: "顯著動作困難 (紅區)", cls: "lvl-poor" };
+  if (isNaN(n)) return { label: "-", cls: "lvl-avg", zone: "-", desc: "-" };
+  if (n >= 70) return { label: "遠高於平均", cls: "lvl-above", zone: "綠區 (正常)", desc: "動作表現遠高於同齡水平" };
+  if (n >= 60) return { label: "高於平均", cls: "lvl-above", zone: "綠區 (正常)", desc: "動作表現高於同齡水平" };
+  if (n >= 40) return { label: "平均範圍 (綠區)", cls: "lvl-avg", zone: "綠區 (正常)", desc: "動作表現達同齡預期水平" };
+  if (n >= 35) return { label: "邊緣風險 (黃區)", cls: "lvl-below", zone: "黃區 (邊緣)", desc: "存在動作協調邊緣風險，建議持續追蹤與訓練" };
+  return { label: "顯著動作困難 (紅區)", cls: "lvl-poor", zone: "紅區 (困難)", desc: "存在顯著動作協調困難，建議積極介入治療" };
 }
 
 // 8. 查詢常模並渲染結果報告
@@ -2113,10 +2151,27 @@ function queryMABC3Norms() {
     `\n\n【各分測驗原始表現與量表分數明細】\n` + detailLines.join("\n") +
     (qualLines.length > 0 ? `\n\n【質性動作觀察摘要】\n` + qualLines.join("\n") : "");
 
-  // 儲存結構化報告封包供報告系統 (index.html) 讀取
+  // 構建與 index.html 完全相容的 composites 物件（補齊 ss / pct / zone / desc 供表格自動填入）
+  const buildCompositeNode = (comp) => {
+    const info = getMABC3TScoreLevel(comp.tScore);
+    const ssVal = comp.tScore !== "-" ? `T=${comp.tScore}` : "";
+    return {
+      ...comp,
+      ss: ssVal,
+      standardScore: ssVal,
+      pct: comp.percentile !== "-" ? String(comp.percentile) : "",
+      zone: info.zone,
+      level: info.label,
+      desc: info.desc
+    };
+  };
+
+  const nowFormatted = new Date().toLocaleTimeString("zh-Hant", { hour12: false });
+
   lastReportPayload = {
     tool: "MABC-3",
-    timestamp: new Date().toISOString(),
+    timestamp: nowFormatted,
+    updatedAt: nowFormatted,
     client: {
       name: clientName,
       testDate,
@@ -2131,10 +2186,10 @@ function queryMABC3Norms() {
       ciLevel
     },
     composites: {
-      TMS: { ...tmsComp, level: getMABC3TScoreLevel(tmsComp.tScore).label },
-      MD:  { ...mdComp,  level: getMABC3TScoreLevel(mdComp.tScore).label },
-      AC:  { ...acComp,  level: getMABC3TScoreLevel(acComp.tScore).label },
-      BL:  { ...blComp,  level: getMABC3TScoreLevel(blComp.tScore).label }
+      TMS: buildCompositeNode(tmsComp),
+      MD:  buildCompositeNode(mdComp),
+      AC:  buildCompositeNode(acComp),
+      BL:  buildCompositeNode(blComp)
     },
     subtests: structuredTasks,
     md1Supplementary: md1Supp,
@@ -2151,8 +2206,10 @@ function queryMABC3Norms() {
   };
 
   try {
-    localStorage.setItem(REPORT_BRIDGE_KEY, JSON.stringify(lastReportPayload));
-    localStorage.setItem("mabc3_latest_export", JSON.stringify(lastReportPayload));
+    const jsonStr = JSON.stringify(lastReportPayload);
+    localStorage.setItem("mso_norm_mabc3", jsonStr);
+    localStorage.setItem(REPORT_BRIDGE_KEY, jsonStr);
+    localStorage.setItem("mabc3_latest_export", jsonStr);
   } catch (e) {}
 
   document.getElementById("clinicalSummaryText").textContent = lastSummaryPlain;
@@ -2167,8 +2224,10 @@ async function sendToReportSystem() {
   }
 
   try {
-    localStorage.setItem(REPORT_BRIDGE_KEY, JSON.stringify(lastReportPayload));
-    localStorage.setItem("mabc3_latest_export", JSON.stringify(lastReportPayload));
+    const jsonStr = JSON.stringify(lastReportPayload);
+    localStorage.setItem("mso_norm_mabc3", jsonStr);
+    localStorage.setItem(REPORT_BRIDGE_KEY, jsonStr);
+    localStorage.setItem("mabc3_latest_export", jsonStr);
   } catch (e) {}
 
   try {
