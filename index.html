@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>澳門特殊奧運會 — 治療部病歷及報告系統 (跨裝置響應式 &amp; A4自動列印版)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://script.google.com https://script.googleusercontent.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com;">
+<title>澳門特殊奧運會 — 治療部電子病歷與報告系統 (安全合規與內嵌評估版)</title>
 <style>
   @page {
     size: A4 portrait;
@@ -121,9 +122,9 @@
 
   .btn {
     border: none;
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-family: var(--doc-font);
     font-weight: 600;
     cursor: pointer;
@@ -135,23 +136,31 @@
     white-space: nowrap;
   }
 
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   .btn-print { background: #16a34a; color: #fff; }
-  .btn-print:hover { background: #15803d; }
+  .btn-print:hover:not(:disabled) { background: #15803d; }
 
   .btn-save { background: #2563eb; color: #fff; }
-  .btn-save:hover { background: #1d4ed8; }
+  .btn-save:hover:not(:disabled) { background: #1d4ed8; }
+
+  .btn-sign { background: #d97706; color: #fff; }
+  .btn-sign:hover:not(:disabled) { background: #b45309; }
 
   .btn-norm { background: #0d9488; color: #fff; }
-  .btn-norm:hover { background: #0f766e; }
+  .btn-norm:hover:not(:disabled) { background: #0f766e; }
 
   .btn-secondary { background: #475569; color: #fff; }
-  .btn-secondary:hover { background: #334155; }
+  .btn-secondary:hover:not(:disabled) { background: #334155; }
 
   .btn-danger { background: #991b1b; color: #fff; }
-  .btn-danger:hover { background: #7f1d1d; }
+  .btn-danger:hover:not(:disabled) { background: #7f1d1d; }
 
   .btn-admin { background: #7c3aed; color: #fff; }
-  .btn-admin:hover { background: #6d28d9; }
+  .btn-admin:hover:not(:disabled) { background: #6d28d9; }
 
   /* 帳號與個案快速管理列 */
   .case-bar {
@@ -162,7 +171,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     font-size: 13px;
     color: #334155;
   }
@@ -171,7 +180,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .case-bar select, .case-bar input {
@@ -184,7 +193,7 @@
   }
 
   #academicYearControl {
-    width: 112px;
+    width: 108px;
     text-align: center;
     font-weight: bold;
   }
@@ -211,8 +220,13 @@
     color: #991b1b;
     border-color: #fca5a5;
   }
+  .sync-status-pill.locked {
+    background: #ffedd5;
+    color: #9a3412;
+    border-color: #fdba74;
+  }
 
-  /* ================= 登入覆蓋層與彈窗樣式 (不影響報告排版) ================= */
+  /* ================= 登入覆蓋層與彈窗樣式 ================= */
   .auth-overlay {
     position: fixed;
     inset: 0;
@@ -229,7 +243,7 @@
   .auth-card {
     background: #ffffff;
     width: 100%;
-    max-width: 430px;
+    max-width: 440px;
     border-radius: 12px;
     padding: 28px 26px;
     box-shadow: 0 20px 45px rgba(0,0,0,0.4);
@@ -242,7 +256,7 @@
   }
   .auth-card p.sub {
     margin: 0 0 18px 0;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #64748b;
     text-align: center;
   }
@@ -256,7 +270,7 @@
     color: #334155;
     margin-bottom: 5px;
   }
-  .form-field input, .form-field select {
+  .form-field input, .form-field select, .form-field textarea {
     width: 100%;
     padding: 9px 11px;
     border: 1px solid #cbd5e1;
@@ -265,19 +279,19 @@
     font-size: 14px;
     outline: none;
   }
-  .form-field input:focus, .form-field select:focus {
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
     border-color: #dc2626;
     box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
   }
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(15, 23, 42, 0.68);
     z-index: 8000;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
   .modal-backdrop.open {
     display: flex;
@@ -286,11 +300,53 @@
     background: #fff;
     border-radius: 10px;
     width: 100%;
-    max-width: 720px;
-    max-height: 90vh;
+    max-width: 780px;
+    max-height: 92vh;
     overflow-y: auto;
-    padding: 22px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  }
+  /* 內嵌評估工具 Iframe Modal 專用全幅容器 */
+  .modal-box.iframe-modal-box {
+    max-width: 1240px;
+    width: 96vw;
+    height: 92vh;
+    max-height: 92vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .iframe-modal-header {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #334155;
+    flex-shrink: 0;
+  }
+  .iframe-modal-header h3 {
+    margin: 0;
+    font-size: 15.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .iframe-modal-body {
+    flex: 1;
+    width: 100%;
+    background: #f1f5f9;
+    position: relative;
+  }
+  .iframe-modal-body iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
   }
   .modal-header {
     display: flex;
@@ -308,13 +364,14 @@
   .admin-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-    margin-top: 12px;
+    font-size: 12.5px;
+    margin-top: 10px;
   }
   .admin-table th, .admin-table td {
     border: 1px solid #cbd5e1;
-    padding: 7px 9px;
+    padding: 6px 8px;
     text-align: left;
+    word-break: break-word;
   }
   .admin-table th {
     background: #f1f5f9;
@@ -522,11 +579,11 @@
   }
 
   /* 螢幕預覽時的預設高度 */
-  .box-h-lg { height: 36mm; }
-  .box-h-md { height: 27mm; }
-  .box-h-sm { height: 23mm; }
-  .box-h-xl { height: 48mm; }
-  .box-h-closing-goal { height: 34mm; }
+  .box-h-lg { height: auto; min-height: 36mm; }
+  .box-h-md { height: auto; min-height: 24mm; }
+  .box-h-sm { height: auto; min-height: 20mm; }
+  .box-h-xl { height: auto; min-height: 44mm; }
+  .box-h-closing-goal { height: auto; min-height: 30mm; }
 
   /* 評估日期與出生日期同一行不折行排版 */
   .date-pair-row {
@@ -609,12 +666,12 @@
     vertical-align: middle;
   }
 
-  /* ================= 嵌套評估工具表格 (MABC-3 / MABC-2 / BOT / TVPS / DEM) ================= */
+  /* ================= 嵌套評估工具表格 ================= */
   table.inner-table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    margin: 4px 0 6px 0;
+    margin: 4px 0 4px 0;
     font-size: 9.5pt;
   }
 
@@ -629,6 +686,43 @@
   table.inner-table td:first-child {
     text-align: left;
     padding-left: 5px;
+  }
+
+  /* 各評估工具獨立評估結果 / 臨床摘要區塊 */
+  .tool-result-box {
+    margin-top: 3px;
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border: 1px solid #64748b;
+    background: #f8fafc;
+    border-radius: 2px;
+  }
+  .tool-result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9pt;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 2px;
+  }
+  .tool-result-summary {
+    width: 100%;
+    min-height: 11mm;
+    outline: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.5pt;
+    line-height: 1.4;
+    color: #000;
+  }
+  .tool-result-summary:empty::before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+    font-style: italic;
+  }
+  .tool-result-summary:focus {
+    background: #fffbeb;
   }
 
   /* ================= 互動輸入、日曆日期與下拉選單樣式 ================= */
@@ -671,7 +765,7 @@
     border-bottom: 1px solid #dc2626;
   }
 
-  /* ================= 多選下拉選單 (曾接受治療 / 臨床觀察 / 評估工具) ================= */
+  /* ================= 多選下拉選單 ================= */
   .multi-select-dropdown {
     position: relative;
     display: inline-block;
@@ -751,20 +845,20 @@
     margin: 0;
   }
 
-  /* 區段內嵌多選按鈕（臨床觀察 / 評估工具） */
   .section-picker-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .picker-pill-btn {
     background: #f1f5f9;
     border: 1px solid #94a3b8;
     border-radius: 4px;
-    padding: 1px 8px;
+    padding: 2px 8px;
     font-size: 8.5pt;
     font-family: var(--doc-font);
     color: #1e293b;
@@ -873,15 +967,21 @@
   }
 
   .tool-section-wrap {
-    margin-top: 6px;
+    margin-top: 7px;
+    padding-top: 4px;
+    border-top: 1px dashed #cbd5e1;
   }
   .tool-section-wrap:first-child {
     margin-top: 2px;
+    border-top: none;
+    padding-top: 0;
   }
   .tool-header-line {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
     margin-bottom: 2px;
   }
 
@@ -895,6 +995,23 @@
     outline: none;
   }
   .cell-input:focus { background: #fef9c3; }
+
+  /* 系統簽署鎖定印章樣式 (E-03 / E-04 / E-05) */
+  .sign-stamp-box {
+    display: inline-block;
+    font-size: 8.5pt;
+    color: #0f172a;
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    padding: 2px 6px;
+    border-radius: 3px;
+    line-height: 1.3;
+  }
+  .sign-stamp-box.signed {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+  }
 
   /* 頁尾 */
   .doc-footer {
@@ -930,7 +1047,7 @@
     font-size: 13px;
   }
 
-  /* ================= 列印專用 CSS (自動調整與緊湊消除多餘空白) ================= */
+  /* ================= 列印專用 CSS ================= */
   @media print {
     html, body {
       width: 210mm !important;
@@ -961,7 +1078,6 @@
       margin-bottom: 0 !important;
     }
 
-    /* 模式 A：自動縮放塞入單頁 A4 */
     body.print-fit-single .a4-page {
       width: 210mm !important;
       height: 296mm !important;
@@ -981,7 +1097,6 @@
       break-after: auto !important;
     }
 
-    /* 模式 B：多頁自然分頁 */
     body.print-multi-page .a4-page {
       width: 210mm !important;
       height: auto !important;
@@ -1016,9 +1131,15 @@
     body.print-multi-page tr.info-row,
     body.print-multi-page tr.sign-row,
     body.print-multi-page table.inner-table,
-    body.print-multi-page table.daily-table {
+    body.print-multi-page table.daily-table,
+    body.print-multi-page .tool-result-box {
       page-break-inside: avoid;
       break-inside: avoid;
+    }
+
+    .tool-result-box {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
     }
 
     .inline-input, .date-input, .inline-select, .obs-val, .multi-select-trigger, .inline-editable-text {
@@ -1039,20 +1160,21 @@
       -webkit-appearance: none !important;
     }
 
-    .editable-area:empty::before { content: "" !important; }
+    .editable-area:empty::before,
+    .tool-result-summary:empty::before { content: "" !important; }
   }
 </style>
 </head>
-<body class="print-fit-single">
+<body class="print-multi-page">
 
-<!-- ================= 系統登入畫面 (Email 登入) ================= -->
+<!-- ================= 系統登入畫面 (Email 登入 - B-01/B-02/B-08) ================= -->
 <div id="authOverlay" class="auth-overlay no-print">
   <div class="auth-card">
     <div style="text-align:center;margin-bottom:10px;">
       <span style="background:#dc2626;color:#fff;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:bold;">澳門特殊奧運會</span>
     </div>
     <h2>治療部電子病歷與報告系統</h2>
-    <p class="sub">端到端 AES-256 個資加密保護 · Google Sheets 雲端即時同步</p>
+    <p class="sub">後端金鑰託管 AES-256 加密 · 版本鏈與審計軌跡合規版</p>
 
     <form onsubmit="handleLoginSubmit(event)">
       <div class="form-field">
@@ -1060,8 +1182,14 @@
         <input type="email" id="loginEmail" required placeholder="例如: therapist@mso.org.mo" autocomplete="username">
       </div>
       <div class="form-field">
-        <label for="loginPassword">登入密碼</label>
+        <label for="loginPassword">登入密碼 (至少 12 位含大小寫、數字及符號)</label>
         <input type="password" id="loginPassword" required placeholder="請輸入密碼" autocomplete="current-password">
+      </div>
+      <div class="form-field" style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;padding:8px 10px;border-radius:6px;border:1px solid #cbd5e1;">
+        <input type="checkbox" id="login2faCheck" style="width:16px;height:16px;margin-top:2px;">
+        <label for="login2faCheck" style="margin:0;font-size:12px;font-weight:normal;color:#334155;">
+          本人確認已於機構 Google 帳號啟用 <strong>兩步驗證 (2FA)</strong>（Admin 管理員強制要求）
+        </label>
       </div>
       <div id="loginErrorMsg" style="color:#dc2626;font-size:13px;margin-bottom:10px;display:none;"></div>
       <button type="submit" id="loginSubmitBtn" class="btn btn-save" style="width:100%;padding:10px;font-size:14.5px;">🔐 安全登入系統</button>
@@ -1078,9 +1206,102 @@
   </div>
 </div>
 
-<!-- ================= 修改個人密碼彈窗 ================= -->
+<!-- ================= 內嵌評估工具 Iframe Modal ================= -->
+<div id="toolIframeModal" class="modal-backdrop no-print">
+  <div class="modal-box iframe-modal-box">
+    <div class="iframe-modal-header">
+      <h3>
+        <span style="background:#0d9488;padding:2px 8px;border-radius:4px;font-size:12px;">內嵌評估模組</span>
+        <span id="iframeModalTitle">標準化評估工具</span>
+        <span id="iframeAutoSyncBadge" style="font-size:12px;color:#86efac;font-weight:normal;">● 即時監聽評估結果中</span>
+      </h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-print" onclick="completeAndCloseToolIframe()">✅ 完成評估並填入報告</button>
+        <button type="button" class="btn btn-secondary" onclick="closeToolIframeModal(false)">✕ 關閉視窗</button>
+      </div>
+    </div>
+    <div class="iframe-modal-body">
+      <iframe id="toolAssessmentIframe" src="about:blank" title="評估工具計算器"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 歷史版本與差異對照彈窗 (E-01 / E-02) ================= -->
+<div id="versionHistoryModal" class="modal-backdrop no-print">
+  <div class="modal-box" style="max-width:860px;">
+    <div class="modal-header">
+      <h3>📜 病歷版本鏈紀錄與差異對照 (不可覆蓋稽核)</h3>
+      <button class="btn btn-secondary" style="padding:3px 8px;" onclick="closeModal('versionHistoryModal')">✕</button>
+    </div>
+    <div style="font-size:12.5px;color:#475569;margin-bottom:8px;">
+      依據第 5/SS/2017 號批示：每次修改均保留原始版本並產生新版本號；已簽署版本永久鎖定唯讀。
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>版本號</th>
+            <th>修改時間 (精確至分鐘)</th>
+            <th>操作人員</th>
+            <th>簽署狀態</th>
+            <th>保存到期日</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="versionHistoryTbody">
+          <tr><td colspan="6" style="text-align:center;">載入中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="versionDiffBox" style="display:none;margin-top:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px;">
+      <div style="font-weight:bold;font-size:13px;margin-bottom:6px;color:#0f172a;" id="versionDiffTitle">版本差異對照</div>
+      <pre id="versionDiffContent" style="white-space:pre-wrap;font-size:12px;margin:0;color:#1e293b;max-height:240px;overflow-y:auto;"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 審計日誌檢視彈窗 (D-01 ~ D-06) ================= -->
+<div id="auditLogModal" class="modal-backdrop no-print">
+  <div class="modal-box" style="max-width:960px;">
+    <div class="modal-header">
+      <h3>📋 系統不可竄改審計日誌 (AuditLog)</h3>
+      <button class="btn btn-secondary" style="padding:3px 8px;" onclick="closeModal('auditLogModal')">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="auditFilterKeyword" placeholder="篩選操作者 Email / 個案編號 / 動作..." style="flex:1;min-width:200px;padding:6px 8px;border:1px solid #94a3b8;border-radius:4px;">
+      <select id="auditFilterResult" style="padding:6px 8px;border:1px solid #94a3b8;border-radius:4px;">
+        <option value="">全部結果</option>
+        <option value="success">成功 (success)</option>
+        <option value="denied">越權/拒絕 (denied)</option>
+        <option value="error">錯誤 (error)</option>
+      </select>
+      <button type="button" class="btn btn-save" onclick="loadAuditLogs()">🔍 查詢審計紀錄</button>
+    </div>
+    <div style="overflow-x:auto;max-height:58vh;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>時間 (至分鐘)</th>
+            <th>操作人員</th>
+            <th>角色</th>
+            <th>個案編號</th>
+            <th>版本</th>
+            <th>動作</th>
+            <th>結果</th>
+            <th>備註 / 摘要</th>
+          </tr>
+        </thead>
+        <tbody id="auditLogTbody">
+          <tr><td colspan="8" style="text-align:center;">請點擊查詢...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 修改個人密碼彈窗 (B-07) ================= -->
 <div id="changePwdModal" class="modal-backdrop no-print">
-  <div class="modal-box" style="max-width:400px;">
+  <div class="modal-box" style="max-width:420px;">
     <div class="modal-header">
       <h3>🔑 修改個人登入密碼</h3>
       <button class="btn btn-secondary" style="padding:3px 8px;" onclick="closeModal('changePwdModal')">✕</button>
@@ -1091,12 +1312,16 @@
         <input type="text" id="pwdModalEmail" disabled style="background:#f1f5f9;">
       </div>
       <div class="form-field">
-        <label for="newOwnPwd">新密碼 (至少 6 個字元)</label>
-        <input type="password" id="newOwnPwd" required minlength="6" placeholder="請輸入新密碼">
+        <label for="oldOwnPwd">目前舊密碼 *</label>
+        <input type="password" id="oldOwnPwd" required placeholder="請輸入目前密碼">
       </div>
       <div class="form-field">
-        <label for="confirmOwnPwd">確認新密碼</label>
-        <input type="password" id="confirmOwnPwd" required minlength="6" placeholder="請再次輸入新密碼">
+        <label for="newOwnPwd">新密碼 (至少 12 位，含大小寫英文、數字及符號) *</label>
+        <input type="password" id="newOwnPwd" required minlength="12" placeholder="例如: Mso@2026Secure!">
+      </div>
+      <div class="form-field">
+        <label for="confirmOwnPwd">確認新密碼 *</label>
+        <input type="password" id="confirmOwnPwd" required minlength="12" placeholder="請再次輸入新密碼">
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('changePwdModal')">取消</button>
@@ -1106,31 +1331,38 @@
   </div>
 </div>
 
-<!-- ================= Admin 帳號與權限管理彈窗 ================= -->
+<!-- ================= Admin 帳號與權限管理彈窗 (B-07 / B-09 / C-01) ================= -->
 <div id="adminUsersModal" class="modal-backdrop no-print">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:860px;">
     <div class="modal-header">
-      <h3>🛡️ Admin 帳號及密碼管理中心</h3>
+      <h3>🛡️ Admin 帳號、停用狀態與金鑰輪換管理</h3>
       <button class="btn btn-secondary" style="padding:3px 8px;" onclick="closeModal('adminUsersModal')">✕</button>
     </div>
 
     <div style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:14px;">
       <div style="font-weight:bold;font-size:13.5px;margin-bottom:8px;color:#0f172a;" id="adminFormTitle">➕ 新增 / 修改帳號資料</div>
-      <form onsubmit="handleAdminUpsertUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;">
+      <form onsubmit="handleAdminUpsertUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end;">
         <input type="hidden" id="adminEditOldEmail">
         <div>
           <label style="font-size:12px;font-weight:bold;">Email 帳號 *</label>
           <input type="email" id="adminTargetEmail" required placeholder="user@mso.org.mo" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:4px;">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:bold;">密碼 (修改時留空則不變)</label>
-          <input type="text" id="adminTargetPwd" placeholder="至少6位字元" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:4px;">
+          <label style="font-size:12px;font-weight:bold;">密碼 (≥12位含大小寫數字符號)</label>
+          <input type="password" id="adminTargetPwd" placeholder="修改時留空則不變" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:4px;">
         </div>
         <div>
           <label style="font-size:12px;font-weight:bold;">角色權限</label>
           <select id="adminTargetRole" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:4px;">
             <option value="therapist">治療師 / 訓練人員</option>
             <option value="admin">系統管理員 (Admin)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:bold;">帳號狀態 (isActive)</label>
+          <select id="adminTargetActive" style="width:100%;padding:6px;border:1px solid #94a3b8;border-radius:4px;">
+            <option value="true">啟用中 (Active)</option>
+            <option value="false">已停用 (離職/凍結)</option>
           </select>
         </div>
         <div>
@@ -1153,20 +1385,27 @@
       </form>
     </div>
 
-    <div style="font-weight:bold;font-size:13.5px;color:#334155;">現有系統帳號列表：</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <div style="font-weight:bold;font-size:13.5px;color:#334155;">現有系統帳號列表 (停用帳號保留歷史紀錄)：</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-norm" style="padding:4px 9px;font-size:12px;" onclick="openAuditLogModal()">📋 檢視審計日誌</button>
+        <button type="button" class="btn btn-sign" style="padding:4px 9px;font-size:12px;" onclick="triggerBackendKeyRotation()">🔄 輪換後端加密金鑰版本</button>
+      </div>
+    </div>
     <div style="overflow-x:auto;">
       <table class="admin-table">
         <thead>
           <tr>
             <th>Email 帳號</th>
             <th>角色</th>
+            <th>狀態</th>
             <th>姓名</th>
             <th>專業</th>
             <th>操作</th>
           </tr>
         </thead>
         <tbody id="adminUsersTbody">
-          <tr><td colspan="5" style="text-align:center;color:#64748b;">載入中...</td></tr>
+          <tr><td colspan="6" style="text-align:center;color:#64748b;">載入中...</td></tr>
         </tbody>
       </table>
     </div>
@@ -1189,12 +1428,13 @@
 
   <div class="action-group">
     <select id="printModeSelect" class="print-mode-select" onchange="changePrintMode(this.value)" title="選擇列印版面調整方式">
-      <option value="fit-single" selected>📐 列印調整：自動縮放塞入單頁</option>
-      <option value="multi-page">📄 列印調整：內容過長自動分頁</option>
+      <option value="multi-page" selected>📄 列印調整：內容過長自動分頁</option>
+      <option value="fit-single">📐 列印調整：自動縮放塞入單頁</option>
     </select>
-    <button class="btn btn-norm" onclick="syncNormResultsToActiveReport(false)" title="從 MABC-3 / BOT-2 / BOT-3 / TVPS-4 / DEM 等常模計算頁直接帶入最新結果">📥 同步常模數據</button>
+    <button class="btn btn-norm" onclick="syncNormResultsToActiveReport(false)" title="從常模計算模組帶入最新分數與臨床摘要">📥 同步常模數據</button>
     <button class="btn btn-secondary" onclick="syncBasicInfoAcrossReports()" title="將目前頁面的基本資料同步套用至初評、跟進、結案及日報">🔄 同步個案資料</button>
-    <button class="btn btn-save" onclick="saveCurrentCase(false)">💾 立即加密儲存</button>
+    <button class="btn btn-save" id="btnSaveCase" onclick="saveCurrentCase(false)">💾 儲存新版本</button>
+    <button class="btn btn-sign" id="btnSignVersion" onclick="signCurrentVersion()">✍️ 臨床確認簽署</button>
     <button class="btn btn-print" onclick="triggerSmartPrint()">🖨️ 列印 A4 報告</button>
   </div>
 </div>
@@ -1210,26 +1450,30 @@
       <option value="語言訓練">語言訓練</option>
     </select>
 
-    <label for="academicYearControl"><strong>目前學年(9/1跨年)：</strong></label>
+    <label for="academicYearControl"><strong>學年(9/1跨年)：</strong></label>
     <input type="text" id="academicYearControl" oninput="updateAllAcademicYears(this.value)">
 
-    <span id="cloudSyncIndicator" class="sync-status-pill" title="個資已透過 AES-256 加密保護並即時同步至 Google Sheets">🔒 雲端加密已就緒</span>
+    <span id="cloudSyncIndicator" class="sync-status-pill" title="後端金鑰託管 AES-256 加密與版本鏈保護">🔒 後端加密已就緒</span>
+    <span id="versionBadge" style="font-size:12px;font-weight:bold;color:#1e293b;background:#e2e8f0;padding:2px 7px;border-radius:4px;">草稿 (未存檔)</span>
   </div>
 
   <div class="case-bar-group">
-    <strong>已存個案：</strong>
-    <select id="caseSelector" onchange="loadSelectedCase()">
-      <option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>
+    <strong>已授權個案：</strong>
+    <input type="text" id="caseSearchInput" placeholder="搜尋關鍵字..." style="width:110px;" onchange="refreshCaseSelector()">
+    <select id="caseSelector" onchange="handleCaseSelectorChange()">
+      <option value="">-- 選擇已授權個案 / 新增空白病歷 --</option>
     </select>
-    <button class="btn btn-secondary" style="padding:5px 10px;font-size:12.5px;" onclick="createNewCase()">➕ 新增空白</button>
-    <button class="btn btn-danger" style="padding:5px 10px;font-size:12.5px;" onclick="deleteSelectedCase()">🗑️ 刪除</button>
+    <button class="btn btn-secondary" style="padding:5px 9px;font-size:12px;" onclick="confirmAndCreateNewCase()">➕ 新增空白</button>
+    <button class="btn btn-secondary" style="padding:5px 9px;font-size:12px;" onclick="openVersionHistoryModal()">📜 版本/差異</button>
+    <button class="btn btn-norm" style="padding:5px 9px;font-size:12px;" onclick="exportDataSubjectCopy()">📦 匯出副本</button>
+    <button id="btnArchiveCase" class="btn btn-danger" style="padding:5px 9px;font-size:12px;display:none;" onclick="archiveSelectedCase()">🗄️ 歸檔</button>
   </div>
 
   <div class="case-bar-group">
     <span id="currentUserBadge" style="font-weight:bold;color:#0f172a;"></span>
-    <button id="btnAdminPanel" class="btn btn-admin" style="padding:5px 10px;font-size:12px;display:none;" onclick="openAdminUsersModal()">🛡️ 帳號管理</button>
-    <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="openChangePwdModal()">🔑 修改密碼</button>
-    <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="logoutUser()">登出</button>
+    <button id="btnAdminPanel" class="btn btn-admin" style="padding:5px 9px;font-size:12px;display:none;" onclick="openAdminUsersModal()">🛡️ 管理中心</button>
+    <button class="btn btn-secondary" style="padding:5px 9px;font-size:12px;" onclick="openChangePwdModal()">🔑 改密碼</button>
+    <button class="btn btn-danger" style="padding:5px 9px;font-size:12px;" onclick="logoutUser()">登出</button>
   </div>
 </div>
 
@@ -1341,6 +1585,15 @@
               <tr class="info-row">
                 <td colspan="6">家長主訴：<input type="text" class="inline-input" style="width:146mm;"></td>
               </tr>
+              <tr class="info-row no-print" style="background:#f8fafc;">
+                <td colspan="6" style="font-size:8.5pt;color:#1e293b;">
+                  <strong>個資告知同意 (第8/2005號法律)：</strong>
+                  <label style="cursor:pointer;"><input type="checkbox" class="sync-consent-checked"> 已向當事人/監護人告知跨境雲端儲存及治療用途</label> ·
+                  日期：<input type="date" class="date-input sync-consent-date" style="width:27mm;font-size:8.5pt;"> ·
+                  簽署人：<input type="text" class="inline-input sync-consent-signer" placeholder="監護人/當事人" style="width:24mm;font-size:8.5pt;"> ·
+                  授權查閱治療師：<input type="text" class="inline-input sync-assigned-therapists" placeholder="逗號分隔Email" style="width:32mm;font-size:8.5pt;">
+                </td>
+              </tr>
             </table>
 
             <!-- 區塊 2：臨床觀察 / 評估工具 -->
@@ -1395,15 +1648,15 @@
               </tr>
             </table>
 
-            <!-- 區塊 7：簽名欄 -->
+            <!-- 區塊 7：簽名欄 (系統綁定不可手改 - E-03 / E-05) -->
             <table class="report-table">
               <colgroup>
-                <col style="width: 50%;">
-                <col style="width: 50%;">
+                <col style="width: 58%;">
+                <col style="width: 42%;">
               </colgroup>
               <tr class="sign-row">
-                <td>治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:38mm;"></td>
-                <td>日期：<input type="date" class="date-input default-today" style="width:42mm;"></td>
+                <td>治療師/訓練人員簽署：<span class="sign-stamp-box sync-therapist-stamp">尚未系統簽署（儲存後點擊上方「臨床確認簽署」）</span></td>
+                <td>簽署時間：<span class="sync-signed-at-display">—</span></td>
               </tr>
               <tr class="sign-row">
                 <td>機構負責人簽名：<input type="text" class="inline-input" style="width:45mm;"></td>
@@ -1414,7 +1667,7 @@
         </div>
 
         <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22</span>
+          <span class="footer-version-span">表格版本︰v3.0 (合規安全版)</span>
           <span>澳門特殊奧運會</span>
         </div>
       </div>
@@ -1440,7 +1693,6 @@
           </div>
 
           <div class="report-stack">
-            <!-- 區塊 1：基本資料 -->
             <table class="report-table">
               <colgroup>
                 <col style="width: 24%;">
@@ -1526,7 +1778,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 2：本學年的跟進問題 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>本學年的跟進問題</td>
@@ -1536,7 +1787,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 3：本學年進展狀況 (臨床觀察 / 評估工具) -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>本學年進展狀況 (臨床觀察 / 評估工具)</td>
@@ -1551,7 +1801,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 4：現在的主要問題 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>現在的主要問題</td>
@@ -1561,7 +1810,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 5：新學年目標 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>新學年目標</td>
@@ -1571,7 +1819,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 6：治療/訓練項目 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>治療/訓練項目</td>
@@ -1581,7 +1828,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 7：建議/總結 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>建議/總結</td>
@@ -1591,15 +1837,14 @@
               </tr>
             </table>
 
-            <!-- 區塊 8：簽名欄 -->
             <table class="report-table">
               <colgroup>
-                <col style="width: 50%;">
-                <col style="width: 50%;">
+                <col style="width: 58%;">
+                <col style="width: 42%;">
               </colgroup>
               <tr class="sign-row">
-                <td>治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:38mm;"></td>
-                <td>日期：<input type="date" class="date-input default-today" style="width:42mm;"></td>
+                <td>治療師/訓練人員簽署：<span class="sign-stamp-box sync-therapist-stamp">尚未系統簽署（儲存後點擊上方「臨床確認簽署」）</span></td>
+                <td>簽署時間：<span class="sync-signed-at-display">—</span></td>
               </tr>
               <tr class="sign-row">
                 <td>機構負責人簽名：<input type="text" class="inline-input" style="width:45mm;"></td>
@@ -1610,7 +1855,7 @@
         </div>
 
         <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22</span>
+          <span class="footer-version-span">表格版本︰v3.0 (合規安全版)</span>
           <span>澳門特殊奧運會</span>
         </div>
       </div>
@@ -1636,7 +1881,6 @@
           </div>
 
           <div class="report-stack">
-            <!-- 區塊 1：基本資料 -->
             <table class="report-table">
               <colgroup>
                 <col style="width: 24%;">
@@ -1726,7 +1970,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 2：本學年的跟進問題 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>本學年的跟進問題</td>
@@ -1736,7 +1979,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 3：目標達成情況 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>目標達成情況</td>
@@ -1746,7 +1988,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 4：臨床觀察 / 評估工具 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>臨床觀察 / 評估工具</td>
@@ -1758,7 +1999,6 @@
               </tr>
             </table>
 
-            <!-- 區塊 5：建議/總結 -->
             <table class="report-table">
               <tr class="sec-header">
                 <td>建議/總結</td>
@@ -1768,15 +2008,14 @@
               </tr>
             </table>
 
-            <!-- 區塊 6：簽名欄 -->
             <table class="report-table">
               <colgroup>
-                <col style="width: 50%;">
-                <col style="width: 50%;">
+                <col style="width: 58%;">
+                <col style="width: 42%;">
               </colgroup>
               <tr class="sign-row">
-                <td>治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" style="width:38mm;"></td>
-                <td>日期：<input type="date" class="date-input default-today" style="width:42mm;"></td>
+                <td>治療師/訓練人員簽署：<span class="sign-stamp-box sync-therapist-stamp">尚未系統簽署（儲存後點擊上方「臨床確認簽署」）</span></td>
+                <td>簽署時間：<span class="sync-signed-at-display">—</span></td>
               </tr>
               <tr class="sign-row">
                 <td>機構負責人簽名：<input type="text" class="inline-input" style="width:45mm;"></td>
@@ -1787,7 +2026,7 @@
         </div>
 
         <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22</span>
+          <span class="footer-version-span">表格版本︰v3.0 (合規安全版)</span>
           <span>澳門特殊奧運會</span>
         </div>
       </div>
@@ -1795,24 +2034,22 @@
   </div>
 
   <!-- =====================================================================
-       模組 4：治療日報 (固定每頁 3 節 + 指定日期範圍篩選讀取)
+       模組 4：治療日報 (個案隔離儲存 + 固定每頁 3 節 + 指定日期範圍篩選)
        ===================================================================== -->
   <div id="sec-daily" class="doc-section">
     <div class="daily-controls no-print">
       <button class="btn btn-save" onclick="addDailySession()">➕ 新增 1 節治療紀錄 (自動每頁3節分頁)</button>
       <button class="btn btn-secondary" onclick="addDailyPage()">📄 新增空白日報頁 (3節)</button>
       <span style="color:#cbd5e1;">|</span>
-      <label style="font-size:13px;font-weight:bold;color:#1e293b;">📅 指定日期範圍讀取後端紀錄：</label>
+      <label style="font-size:13px;font-weight:bold;color:#1e293b;">📅 指定日期範圍讀取紀錄：</label>
       <input type="date" id="dailyFilterStart" title="開始日期">
       <span>至</span>
       <input type="date" id="dailyFilterEnd" title="結束日期">
       <button class="btn btn-norm" onclick="filterDailyByDateRange()">🔍 讀取指定日期日報</button>
       <button class="btn btn-secondary" onclick="resetDailyDateFilter()">顯示全部</button>
-      <span style="font-size:12.5px; color:#475569; align-self:center;">（每頁固定 3 節，新增或篩選會自動以 3 節為一頁排版）</span>
     </div>
 
     <div id="daily-pages-container" style="display:flex; flex-direction:column; align-items:center; gap:16px; width:100%;">
-      <!-- 由 JS 動態渲染固定每頁 3 節的 A4 日報頁面 -->
     </div>
   </div>
 
@@ -1820,24 +2057,42 @@
 
 <script>
   // =========================================================================
-  // 0. 後端 API 連線與端到端個資加密引擎 (AES-GCM 256-bit)
+  // 0. 系統常數與安全設定 (A-01 / A-02 / B-02 / H-03 / H-05)
+  //    註：前端已完全移除任何硬編碼加密密鑰與明文密碼儲存，所有加解密與密鑰保管
+  //    均在 Google Apps Script 後端 ScriptProperties 內執行。
   // =========================================================================
+  const SYSTEM_VERSION = "v3.0 (2026-12)";
   const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzXSd3mfNEbVr9-i-CwFTnduvDlyczwewoJ0o1T2ZooqEAneNn3EObedCSmVsrmHBj9/exec";
   const STORAGE_KEY_GAS_URL = "mso_gas_webapp_url_v1";
-  const STORAGE_KEY_SESSION = "mso_auth_session_v1";
-  const STORAGE_KEY_SHARED_SESSION = "ot_system_auth_session_v1";
-  const CRYPTO_MASTER_SECRET = "MSO-MACAU-E2EE-CASE-PROTECTION-KEY-2026-V1";
+  const STORAGE_KEY_PRINT_MODE = "mso_print_mode_v1";
+  const STORAGE_KEY_SESSION_TOKEN = "mso_session_token_v3";
+  const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
   let currentSession = null;
   let autoSaveTimer = null;
+  let idleCheckTimer = null;
   let isApplyingRemoteData = false;
-  let allDailySessions = [];
+  let isDirty = false;
 
-  // 防止打字時重複建立新紀錄的單一病歷鎖定狀態
+  // I-02: 治療日報嚴格按 caseId 隔離儲存，防止切換個案互相污染
+  const dailySessionsByCaseId = new Map();
   let currentCaseId = "";
+  let currentCaseVersion = 0;
+  let currentCaseSignedInfo = null;
   let isSavingInProgress = false;
   let pendingSaveRequested = false;
-  let cachedCasesList = []; // [{ caseId, caseName, academicYear, specialty }]
+  let cachedCasesList = [];
+
+  // I-04: 前端操作與錯誤日誌 (僅記錄錯誤代碼與時間，不含個資)
+  const clientDiagnosticLogs = [];
+  function logClientDiagnostic(code, context) {
+    clientDiagnosticLogs.unshift({
+      time: new Date().toISOString(),
+      code,
+      context
+    });
+    if (clientDiagnosticLogs.length > 20) clientDiagnosticLogs.pop();
+  }
 
   function getGasUrl() {
     return localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
@@ -1861,88 +2116,68 @@
     document.getElementById('backendUrlBox').style.display = 'none';
   }
 
-  async function getAesKey() {
-    const enc = new TextEncoder();
-    const keyMaterial = await crypto.subtle.importKey(
-      "raw",
-      enc.encode(CRYPTO_MASTER_SECRET),
-      { name: "PBKDF2" },
-      false,
-      ["deriveKey"]
-    );
-    return crypto.subtle.deriveKey(
-      {
-        name: "PBKDF2",
-        salt: enc.encode("MSO_MACAU_SALT_8820"),
-        iterations: 100000,
-        hash: "SHA-256"
-      },
-      keyMaterial,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    );
+  // B-01: 前端計算加鹽 SHA-256 密碼雜湊 (密碼原文不離開瀏覽器)
+  async function computeClientPasswordHash(email, plainPassword) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const raw = `MSO_CLIENT_AUTH_SALT_V3::${normalizedEmail}::${plainPassword}`;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  async function encryptSensitiveObject(obj) {
-    const key = await getAesKey();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encoded = new TextEncoder().encode(JSON.stringify(obj));
-    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-    const combined = new Uint8Array(iv.length + cipherBuf.byteLength);
-    combined.set(iv, 0);
-    combined.set(new Uint8Array(cipherBuf), iv.length);
-    let binary = '';
-    for (let i = 0; i < combined.byteLength; i++) {
-      binary += String.fromCharCode(combined[i]);
-    }
-    return btoa(binary);
+  async function computeContentSha256(obj) {
+    const json = JSON.stringify(obj);
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(json));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
   }
 
-  async function decryptSensitiveObject(base64Str) {
-    if (!base64Str) return null;
-    const trimmed = String(base64Str).trim();
-    if (!trimmed) return null;
-    try {
-      const binary = atob(trimmed);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      const iv = bytes.slice(0, 12);
-      const data = bytes.slice(12);
-      const key = await getAesKey();
-      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
-      const jsonStr = new TextDecoder().decode(plainBuf);
-      return JSON.parse(jsonStr);
-    } catch (e) {
-      // 容錯：若為舊版未加密 JSON 或純文字
-      try {
-        const parsed = JSON.parse(trimmed);
-        if (parsed && typeof parsed === 'object') return parsed;
-      } catch (e2) {}
-      return { caseName: trimmed };
-    }
+  // H-05 / I-04: 統一安全 API 呼叫與錯誤代碼對照
+  function mapSafeErrorMessage(errCode, fallbackMsg) {
+    const map = {
+      'ERR_AUTH': '登入憑證無效或工作階段已逾時，請重新登入。',
+      'ERR_LOCKED': '帳號因連續登入失敗已暫時鎖定 15 分鐘，請稍後再試。',
+      'ERR_2FA': 'Admin 管理員帳號必須先啟用並確認兩步驗證 (2FA) 方可登入。',
+      'ERR_INACTIVE': '此帳號已停用，如有疑問請聯絡系統管理員。',
+      'ERR_PERM': '權限不足：您未被授權執行此操作或存取該個案病歷。',
+      'ERR_SIGNED_LOCKED': '此版本已完成臨床簽署並鎖定唯讀；請儲存為新版本後再行修改。',
+      'ERR_CONFLICT': '版本衝突：其他治療師剛更新了此個案資料，請先重新載入最新版本。',
+      'ERR_VALID': fallbackMsg || '輸入資料格式或必填欄位驗證未通過。',
+      'ERR_NET': '無法連線至雲端伺服器，資料已暫存於本機安全記憶體，請檢查網路後重試。'
+    };
+    return map[errCode] || fallbackMsg || '系統處理發生異常，請稍後再試。';
   }
 
   async function callBackendApi(payload) {
     const url = getGasUrl();
     if (!url) {
-      throw new Error("尚未設定 Google Sheets 後端網址，請點擊登入畫面下方的「⚙️ 設定 Google Sheets 後端連線 URL」進行設定。");
+      throw { code: 'ERR_NET', message: '尚未設定 Google Sheets 後端連線 URL。' };
     }
     const body = Object.assign({}, payload);
-    if (currentSession) {
-      body.authEmail = currentSession.email;
-      body.authPassword = currentSession.password;
+    if (currentSession && currentSession.token) {
+      body.sessionToken = currentSession.token;
     }
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(body)
-    });
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+    } catch (netErr) {
+      logClientDiagnostic('ERR_NET', payload.action || 'unknown');
+      throw { code: 'ERR_NET', message: mapSafeErrorMessage('ERR_NET') };
+    }
+
     const result = await resp.json();
     if (!result.ok) {
-      throw new Error(result.error || "後端伺服器回應錯誤");
+      const code = result.code || 'ERR_SERVER';
+      logClientDiagnostic(code, payload.action || 'unknown');
+      if (code === 'ERR_AUTH') {
+        forceExpireSession('工作階段已逾時或被登出，請重新登入。');
+      }
+      throw { code, message: mapSafeErrorMessage(code, result.error) };
+    }
+    if (currentSession) {
+      currentSession.lastActivityAt = Date.now();
     }
     return result;
   }
@@ -1950,37 +2185,50 @@
   function setSyncIndicator(state, text) {
     const el = document.getElementById('cloudSyncIndicator');
     if (!el) return;
-    el.className = 'sync-status-pill' + (state === 'saving' ? ' saving' : state === 'error' ? ' error' : '');
+    el.className = 'sync-status-pill' + (state === 'saving' ? ' saving' : state === 'error' ? ' error' : state === 'locked' ? ' locked' : '');
     el.textContent = text;
   }
 
   // =========================================================================
-  // 0.5 登入、登出、密碼修改與 Admin 帳號管理邏輯
+  // 0.5 身分驗證、閒置逾時與 Admin 管理 (B-01 ~ B-09 / C-01 / D-05)
   // =========================================================================
   async function handleLoginSubmit(e) {
     e.preventDefault();
     const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const password = document.getElementById('loginPassword').value;
+    let password = document.getElementById('loginPassword').value;
+    const twoFactorConfirmed = document.getElementById('login2faCheck').checked;
     const errBox = document.getElementById('loginErrorMsg');
     const btn = document.getElementById('loginSubmitBtn');
 
     errBox.style.display = 'none';
     btn.disabled = true;
-    btn.textContent = '⏳ 正在驗證帳號與連線雲端...';
+    btn.textContent = '⏳ 正在進行雜湊驗證與安全連線...';
 
     try {
-      const res = await callBackendApi({ action: 'login', email, password });
+      const passwordHash = await computeClientPasswordHash(email, password);
+      password = "";
+      document.getElementById('loginPassword').value = "";
+
+      const res = await callBackendApi({
+        action: 'login',
+        email,
+        passwordHash,
+        twoFactorConfirmed
+      });
+
       currentSession = {
         email: res.user.email,
-        password: password,
         role: res.user.role,
         therapistName: res.user.therapistName || '',
-        specialty: res.user.specialty || '職業治療'
+        specialty: res.user.specialty || '職業治療',
+        token: res.sessionToken,
+        lastActivityAt: Date.now()
       };
-      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentSession));
+      sessionStorage.setItem(STORAGE_KEY_SESSION_TOKEN, JSON.stringify(currentSession));
       await applyLoggedInSession();
     } catch (err) {
-      errBox.textContent = '⚠️ ' + err.message;
+      document.getElementById('loginPassword').value = "";
+      errBox.textContent = '⚠️ ' + (err.message || '登入失敗');
       errBox.style.display = 'block';
     } finally {
       btn.disabled = false;
@@ -1989,51 +2237,64 @@
   }
 
   async function applyLoggedInSession() {
-    if (!currentSession) return;
+    if (!currentSession || !currentSession.token) return;
     document.getElementById('authOverlay').classList.add('hidden');
-    const roleLabel = currentSession.role === 'admin' ? 'Admin管理員' : '治療師/訓練人員';
+    const isAdmin = currentSession.role === 'admin';
+    const roleLabel = isAdmin ? 'Admin管理員' : '治療師/訓練人員';
     document.getElementById('currentUserBadge').textContent = `👤 ${currentSession.email} (${roleLabel})`;
-    document.getElementById('btnAdminPanel').style.display = currentSession.role === 'admin' ? 'inline-flex' : 'none';
-
-    const sharedAuth = {
-      user: currentSession.email,
-      email: currentSession.email,
-      role: currentSession.role,
-      therapistName: currentSession.therapistName || '',
-      specialty: currentSession.specialty || '職業治療',
-      loginAt: Date.now()
-    };
-    localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sharedAuth));
-    localStorage.setItem(STORAGE_KEY_SHARED_SESSION, JSON.stringify(sharedAuth));
+    document.getElementById('btnAdminPanel').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('btnArchiveCase').style.display = isAdmin ? 'inline-flex' : 'none';
 
     if (currentSession.specialty) {
       document.getElementById('therapistAccountRole').value = currentSession.specialty;
       applyAccountRole(currentSession.specialty);
     }
-    if (currentSession.therapistName) {
-      document.querySelectorAll('.sync-therapist').forEach(el => {
-        if (!el.value) el.value = currentSession.therapistName;
-      });
-    }
 
+    startIdleMonitor();
     await refreshCaseSelector();
     fitA4PagesToViewport();
   }
 
-  function logoutUser() {
-    if (!confirm('確定要登出系統嗎？')) return;
-    sessionStorage.removeItem(STORAGE_KEY_SESSION);
-    localStorage.removeItem(STORAGE_KEY_SESSION);
-    localStorage.removeItem(STORAGE_KEY_SHARED_SESSION);
+  function startIdleMonitor() {
+    if (idleCheckTimer) clearInterval(idleCheckTimer);
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (currentSession) currentSession.lastActivityAt = Date.now();
+      }, { passive: true });
+    });
+    idleCheckTimer = setInterval(() => {
+      if (!currentSession) return;
+      if (Date.now() - currentSession.lastActivityAt > SESSION_IDLE_TIMEOUT_MS) {
+        forceExpireSession('閒置超過 30 分鐘，基於病歷安全政策已自動登出。');
+      }
+    }, 30000);
+  }
+
+  function forceExpireSession(msg) {
+    sessionStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
     currentSession = null;
     currentCaseId = "";
-    document.getElementById('loginPassword').value = '';
+    currentCaseVersion = 0;
+    currentCaseSignedInfo = null;
+    if (idleCheckTimer) clearInterval(idleCheckTimer);
     document.getElementById('authOverlay').classList.remove('hidden');
+    if (msg) alert('🔒 ' + msg);
+  }
+
+  async function logoutUser() {
+    if (!confirm('確定要登出系統嗎？')) return;
+    try {
+      if (currentSession && currentSession.token) {
+        await callBackendApi({ action: 'logout' });
+      }
+    } catch (e) {}
+    forceExpireSession('');
   }
 
   function openChangePwdModal() {
     if (!currentSession) return;
     document.getElementById('pwdModalEmail').value = currentSession.email;
+    document.getElementById('oldOwnPwd').value = '';
     document.getElementById('newOwnPwd').value = '';
     document.getElementById('confirmOwnPwd').value = '';
     document.getElementById('changePwdModal').classList.add('open');
@@ -2043,18 +2304,35 @@
     document.getElementById(id).classList.remove('open');
   }
 
+  function validatePasswordStrengthClient(email, pwd) {
+    if (!pwd || pwd.length < 12) return '密碼長度至少需要 12 個字元。';
+    if (!/[A-Z]/.test(pwd) || !/[a-z]/.test(pwd) || !/[0-9]/.test(pwd) || !/[^A-Za-z0-9]/.test(pwd)) {
+      return '密碼必須同時包含大寫英文字母、小寫英文字母、數字及特殊符號。';
+    }
+    if (email && pwd.toLowerCase().includes(email.split('@')[0].toLowerCase())) {
+      return '密碼不可包含帳號名稱。';
+    }
+    return '';
+  }
+
   async function handleOwnPasswordChange(e) {
     e.preventDefault();
+    const oldPwd = document.getElementById('oldOwnPwd').value;
     const p1 = document.getElementById('newOwnPwd').value;
     const p2 = document.getElementById('confirmOwnPwd').value;
     if (p1 !== p2) {
       alert('⚠️ 兩次輸入的新密碼不一致！');
       return;
     }
+    const policyErr = validatePasswordStrengthClient(currentSession.email, p1);
+    if (policyErr) {
+      alert('⚠️ ' + policyErr);
+      return;
+    }
     try {
-      await callBackendApi({ action: 'changeOwnPassword', newPassword: p1 });
-      currentSession.password = p1;
-      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentSession));
+      const oldPasswordHash = await computeClientPasswordHash(currentSession.email, oldPwd);
+      const newPasswordHash = await computeClientPasswordHash(currentSession.email, p1);
+      await callBackendApi({ action: 'changeOwnPassword', oldPasswordHash, newPasswordHash });
       alert('✅ 個人密碼已成功更新！');
       closeModal('changePwdModal');
     } catch (err) {
@@ -2071,36 +2349,41 @@
 
   async function loadAdminUsersList() {
     const tbody = document.getElementById('adminUsersTbody');
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">載入帳號資料中...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">載入帳號資料中...</td></tr>';
     try {
       const res = await callBackendApi({ action: 'listUsers' });
       tbody.innerHTML = '';
       res.users.forEach(u => {
         const tr = document.createElement('tr');
+        const isActive = u.isActive !== false && u.isActive !== 'false';
         const roleText = u.role === 'admin' ? '<span style="color:#7c3aed;font-weight:bold;">Admin管理員</span>' : '治療師/訓練人員';
+        const statusText = isActive
+          ? '<span style="color:#15803d;font-weight:bold;">● 啟用中</span>'
+          : '<span style="color:#dc2626;font-weight:bold;">○ 已停用</span>';
         tr.innerHTML = `
           <td>${escapeHtml(u.email)}</td>
           <td>${roleText}</td>
+          <td>${statusText}</td>
           <td>${escapeHtml(u.therapistName || '')}</td>
           <td>${escapeHtml(u.specialty || '')}</td>
           <td style="white-space:nowrap;">
-            <button type="button" class="mini-action-btn" onclick="editAdminUser('${escapeHtml(u.email)}','${escapeHtml(u.role)}','${escapeHtml(u.therapistName || '')}','${escapeHtml(u.specialty || '職業治療')}')">✏️ 編輯/改密碼</button>
-            ${u.email !== currentSession.email ? `<button type="button" class="mini-action-btn" style="color:#dc2626;border-color:#fca5a5;" onclick="deleteAdminUser('${escapeHtml(u.email)}')">刪除</button>` : ''}
+            <button type="button" class="mini-action-btn" onclick="editAdminUser('${escapeHtml(u.email)}','${escapeHtml(u.role)}','${isActive}','${escapeHtml(u.therapistName || '')}','${escapeHtml(u.specialty || '職業治療')}')">✏️ 編輯/停用</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">載入失敗：${escapeHtml(err.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">載入失敗：${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
-  function editAdminUser(email, role, name, specialty) {
+  function editAdminUser(email, role, isActiveStr, name, specialty) {
     document.getElementById('adminFormTitle').textContent = `✏️ 修改帳號：${email}`;
     document.getElementById('adminEditOldEmail').value = email;
     document.getElementById('adminTargetEmail').value = email;
     document.getElementById('adminTargetPwd').value = '';
     document.getElementById('adminTargetRole').value = role;
+    document.getElementById('adminTargetActive').value = isActiveStr === 'false' ? 'false' : 'true';
     document.getElementById('adminTargetName').value = name;
     document.getElementById('adminTargetSpecialty').value = specialty;
   }
@@ -2111,30 +2394,44 @@
     document.getElementById('adminTargetEmail').value = '';
     document.getElementById('adminTargetPwd').value = '';
     document.getElementById('adminTargetRole').value = 'therapist';
+    document.getElementById('adminTargetActive').value = 'true';
     document.getElementById('adminTargetName').value = '';
     document.getElementById('adminTargetSpecialty').value = '職業治療';
   }
 
   async function handleAdminUpsertUser(e) {
     e.preventDefault();
-    const oldEmail = document.getElementById('adminEditOldEmail').value.trim();
+    const oldEmail = document.getElementById('adminEditOldEmail').value.trim().toLowerCase();
     const targetEmail = document.getElementById('adminTargetEmail').value.trim().toLowerCase();
-    const newPassword = document.getElementById('adminTargetPwd').value.trim();
+    const rawPwd = document.getElementById('adminTargetPwd').value.trim();
     const role = document.getElementById('adminTargetRole').value;
+    const isActive = document.getElementById('adminTargetActive').value === 'true';
     const therapistName = document.getElementById('adminTargetName').value.trim();
     const specialty = document.getElementById('adminTargetSpecialty').value;
+
+    let newPasswordHash = "";
+    if (rawPwd) {
+      const policyErr = validatePasswordStrengthClient(targetEmail, rawPwd);
+      if (policyErr) {
+        alert('⚠️ ' + policyErr);
+        return;
+      }
+      newPasswordHash = await computeClientPasswordHash(targetEmail, rawPwd);
+    }
 
     try {
       await callBackendApi({
         action: 'upsertUser',
         oldEmail: oldEmail || targetEmail,
         targetEmail,
-        newPassword,
+        newPasswordHash,
         role,
+        isActive,
         therapistName,
         specialty
       });
-      alert('✅ 帳號資料與密碼已儲存！');
+      document.getElementById('adminTargetPwd').value = '';
+      alert('✅ 帳號資料已儲存並寫入審計紀錄！');
       resetAdminUserForm();
       await loadAdminUsersList();
     } catch (err) {
@@ -2142,18 +2439,63 @@
     }
   }
 
-  async function deleteAdminUser(targetEmail) {
-    if (!confirm(`確定要刪除帳號「${targetEmail}」嗎？`)) return;
+  async function triggerBackendKeyRotation() {
+    if (!confirm('確定要在後端輪換加密金鑰版本 (keyVersion + 1) 嗎？\n舊版本歷史資料仍可解密讀取，新儲存病歷將採用新版本金鑰加密。')) return;
     try {
-      await callBackendApi({ action: 'deleteUser', targetEmail });
-      await loadAdminUsersList();
+      const res = await callBackendApi({ action: 'rotateVaultKey' });
+      alert(`✅ 後端加密金鑰已成功輪換至第 v${res.newKeyVersion} 版！`);
     } catch (err) {
-      alert('❌ 刪除失敗：' + err.message);
+      alert('❌ 金鑰輪換失敗：' + err.message);
+    }
+  }
+
+  async function openAuditLogModal() {
+    document.getElementById('auditLogModal').classList.add('open');
+    await loadAuditLogs();
+  }
+
+  async function loadAuditLogs() {
+    const tbody = document.getElementById('auditLogTbody');
+    const kw = document.getElementById('auditFilterKeyword').value.trim().toLowerCase();
+    const resFilter = document.getElementById('auditFilterResult').value;
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">正在讀取審計軌跡...</td></tr>';
+    try {
+      const res = await callBackendApi({ action: 'listAuditLogs', limit: 150 });
+      const logs = (res.logs || []).filter(item => {
+        if (resFilter && item.result !== resFilter) return false;
+        if (kw) {
+          const hay = `${item.operatorEmail} ${item.caseId} ${item.action} ${item.note}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">無符合條件的審計紀錄</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      logs.forEach(item => {
+        const tr = document.createElement('tr');
+        const resColor = item.result === 'denied' ? '#dc2626' : item.result === 'error' ? '#d97706' : '#15803d';
+        tr.innerHTML = `
+          <td style="white-space:nowrap;">${escapeHtml(item.timestamp || '')}</td>
+          <td>${escapeHtml(item.operatorEmail || '')}</td>
+          <td>${escapeHtml(item.role || '')}</td>
+          <td>${escapeHtml(item.caseId || '—')}</td>
+          <td>${escapeHtml(String(item.versionNo || '—'))}</td>
+          <td><strong>${escapeHtml(item.action || '')}</strong></td>
+          <td style="color:${resColor};font-weight:bold;">${escapeHtml(item.result || '')}</td>
+          <td>${escapeHtml(item.note || '')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">無法讀取審計日誌：${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
   // =========================================================================
-  // 1. 臨床觀察項目清單與評估工具常模模板定義
+  // 1. 臨床觀察項目清單與評估工具常模模板定義 (含內嵌 Iframe Modal 與獨立評估結果)
   // =========================================================================
   const OBS_OPTIONS = [
     { key: 'gross',  label: '大肌肉' },
@@ -2168,44 +2510,177 @@
   ];
 
   const TOOL_OPTIONS = [
-    { key: 'SICO',   label: 'SICO 感覺統合臨床觀察' },
-    { key: 'MABC-3', label: 'MABC-3 兒童動作評估測驗 (第三版)' },
-    { key: 'MABC-2', label: 'MABC-2 兒童動作評估測驗 (第二版)' },
-    { key: 'BOT-3',  label: 'BOT-3 布魯因克斯-奧西瑞斯基動作精練度測驗 (第三版)' },
-    { key: 'BOT-2',  label: 'BOT-2 布魯因克斯-奧西瑞斯基動作精練度測驗 (第二版)' },
-    { key: 'TVPS-4', label: 'TVPS-4 視覺知覺技巧測驗 (第四版)' },
-    { key: 'DEM',    label: 'DEM 發展性眼球運動測驗' }
+    { key: 'SICO',   label: 'SICO 感覺統合臨床觀察', file: 'sico.html' },
+    { key: 'MABC-3', label: 'MABC-3 兒童動作評估測驗 (第三版)', file: 'mabc3.html' },
+    { key: 'MABC-2', label: 'MABC-2 兒童動作評估測驗 (第二版)', file: 'mabc2.html' },
+    { key: 'BOT-3',  label: 'BOT-3 布魯因克斯-奧西瑞斯基動作精練度測驗 (第三版)', file: 'bot3.html' },
+    { key: 'BOT-2',  label: 'BOT-2 布魯因克斯-奧西瑞斯基動作精練度測驗 (第二版)', file: 'bot2.html' },
+    { key: 'TVPS-4', label: 'TVPS-4 視覺知覺技巧測驗 (第四版)', file: 'tvps4.html' },
+    { key: 'DEM',    label: 'DEM 發展性眼球運動測驗', file: 'dem.html' }
   ];
 
   const NORM_STORAGE_KEYS = {
-    'MABC-3': ['mso_norm_mabc3', 'mabc3_latest_export', 'ot_system_latest_report_v1', 'mabc3_latest_result', 'mabc3_result'],
-    'MABC-2': ['mso_norm_mabc2', 'mabc2_latest_result', 'mabc2_result'],
-    'BOT-3':  ['mso_norm_bot3',  'bot3_latest_result',  'bot3_result'],
-    'BOT-2':  ['mso_norm_bot2',  'bot2_latest_result',  'bot2_result'],
-    'TVPS-4': ['mso_norm_tvps4', 'tvps4_latest_result', 'tvps4_result'],
-    'DEM':    ['mso_norm_dem',   'dem_latest_result',   'dem_result']
+    'SICO':   ['mso_norm_sico',   'sico_latest_result',   'sico_result'],
+    'MABC-3': ['mso_norm_mabc3',  'mabc3_latest_export',  'ot_system_latest_report_v1', 'mabc3_latest_result', 'mabc3_result'],
+    'MABC-2': ['mso_norm_mabc2',  'mabc2_latest_result',  'mabc2_result'],
+    'BOT-3':  ['mso_norm_bot3',   'bot3_latest_result',   'bot3_result'],
+    'BOT-2':  ['mso_norm_bot2',   'bot2_latest_result',   'bot2_result'],
+    'TVPS-4': ['mso_norm_tvps4',  'tvps4_latest_result',  'tvps4_result'],
+    'DEM':    ['mso_norm_dem',    'dem_latest_result',    'dem_result']
   };
 
-  function openToolCalculator(targetFile, btnEl) {
+  // 內嵌 Iframe Modal 狀態管理
+  let activeIframeToolContext = null;
+  let iframePollInterval = null;
+  let iframeInitialSnapshot = "";
+
+  function openToolCalculator(toolKey, targetFile, btnEl) {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此病歷版本已完成臨床簽署鎖定，請先點擊「儲存新版本」解鎖編輯後再進行評估！');
+      return;
+    }
+    const wrap = btnEl.closest('.tool-section-wrap');
+    const host = btnEl.closest('.dynamic-obs-tool-host');
     const sec = btnEl.closest('.doc-section') || document.querySelector('.doc-section.active');
+
     const casePayload = {
       name: sec?.querySelector('.sync-name')?.value || '',
       gender: sec?.querySelector('.sync-gender')?.value || '',
       dob: sec?.querySelector('.sync-dob')?.value || '',
       evalDate: sec?.querySelector('.sync-evaldate')?.value || '',
       age: sec?.querySelector('.sync-age')?.value || '',
-      therapist: sec?.querySelector('.sync-therapist')?.value || '',
+      therapist: currentSession?.therapistName || '',
+      embed: '1',
       updatedAt: new Date().toISOString()
     };
 
-    localStorage.setItem('mso_active_case_info', JSON.stringify(casePayload));
+    try {
+      localStorage.setItem('mso_active_case_info', JSON.stringify(casePayload));
+    } catch (e) {}
+
     const params = new URLSearchParams({
       name: casePayload.name,
       gender: casePayload.gender,
       dob: casePayload.dob,
-      evalDate: casePayload.evalDate
+      evalDate: casePayload.evalDate,
+      embed: '1'
     });
-    window.open(`${targetFile}?${params.toString()}`, '_blank');
+
+    activeIframeToolContext = { toolKey, targetFile, host, wrap };
+    const existingObj = readNormDataFromStorage(toolKey);
+    iframeInitialSnapshot = existingObj ? JSON.stringify(existingObj) : "";
+
+    const toolMeta = TOOL_OPTIONS.find(t => t.key === toolKey);
+    document.getElementById('iframeModalTitle').textContent = `${toolMeta ? toolMeta.label : toolKey} — 內嵌評估計算與臨床摘要`;
+    document.getElementById('iframeAutoSyncBadge').textContent = '● 評估完成後將自動儲存至本機並填入報告對應欄位';
+
+    const iframeEl = document.getElementById('toolAssessmentIframe');
+    iframeEl.src = `${targetFile}?${params.toString()}`;
+    document.getElementById('toolIframeModal').classList.add('open');
+
+    if (iframePollInterval) clearInterval(iframePollInterval);
+    iframePollInterval = setInterval(() => {
+      if (!activeIframeToolContext) return;
+      const latest = readNormDataFromStorage(activeIframeToolContext.toolKey);
+      if (latest) {
+        const snap = JSON.stringify(latest);
+        if (snap !== iframeInitialSnapshot) {
+          iframeInitialSnapshot = snap;
+          persistToolResultLocally(activeIframeToolContext.toolKey, latest);
+          applyNormDataToToolWrap(activeIframeToolContext.wrap, activeIframeToolContext.toolKey, latest);
+          document.getElementById('iframeAutoSyncBadge').textContent = '✅ 已偵測並即時回填最新評估數據與摘要！';
+          isDirty = true;
+          scheduleAutoSave();
+        }
+      }
+    }, 800);
+  }
+
+  function persistToolResultLocally(toolKey, normObj) {
+    if (!toolKey || !normObj) return;
+    try {
+      const primaryKey = NORM_STORAGE_KEYS[toolKey]?.[0] || `mso_norm_${toolKey.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      const enriched = Object.assign({}, normObj, {
+        tool: toolKey,
+        savedAt: new Date().toLocaleTimeString('zh-Hant', { hour12: false })
+      });
+      localStorage.setItem(primaryKey, JSON.stringify(enriched));
+    } catch (e) {}
+  }
+
+  function completeAndCloseToolIframe() {
+    if (!activeIframeToolContext) {
+      closeToolIframeModal(true);
+      return;
+    }
+    const { toolKey, wrap } = activeIframeToolContext;
+    const iframeEl = document.getElementById('toolAssessmentIframe');
+
+    try {
+      const win = iframeEl.contentWindow;
+      if (win) {
+        if (typeof win.queryMABC3Norms === 'function') win.queryMABC3Norms();
+        else if (typeof win.calculateAndExport === 'function') win.calculateAndExport();
+        else if (typeof win.exportToReport === 'function') win.exportToReport();
+      }
+    } catch (e) {}
+
+    setTimeout(() => {
+      const latest = readNormDataFromStorage(toolKey);
+      if (latest) {
+        persistToolResultLocally(toolKey, latest);
+        const applied = applyNormDataToToolWrap(wrap, toolKey, latest);
+        if (applied) {
+          isDirty = true;
+          scheduleAutoSave();
+          closeToolIframeModal(true);
+          alert(`✅ 「${toolKey}」評估數據已儲存至本機並立即填入報告對應表格與獨立評估結果！`);
+          return;
+        }
+      }
+      closeToolIframeModal(true);
+      alert(`ℹ️ 已關閉「${toolKey}」評估視窗。若尚未點擊工具內的「計算／生成報告」按鈕，可隨時在報告表格上點擊「✨ 依常模／勾選自動生成評估結果」或重新開啟工具計算。`);
+    }, 180);
+  }
+
+  function closeToolIframeModal(silent = false) {
+    if (iframePollInterval) {
+      clearInterval(iframePollInterval);
+      iframePollInterval = null;
+    }
+    document.getElementById('toolIframeModal').classList.remove('open');
+    document.getElementById('toolAssessmentIframe').src = 'about:blank';
+    activeIframeToolContext = null;
+    fitA4PagesToViewport();
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin && event.origin !== 'null') return;
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+    const toolKey = msg.tool || activeIframeToolContext?.toolKey;
+    if (!toolKey) return;
+
+    const payload = msg.payload || msg;
+    persistToolResultLocally(toolKey, payload);
+
+    if (activeIframeToolContext && activeIframeToolContext.wrap) {
+      applyNormDataToToolWrap(activeIframeToolContext.wrap, toolKey, payload);
+      document.getElementById('iframeAutoSyncBadge').textContent = '✅ 已透過即時通道同步至報告！';
+      isDirty = true;
+      scheduleAutoSave();
+    }
+  });
+
+  function getToolResultBoxHTML(toolKey) {
+    return `
+      <div class="tool-result-box">
+        <div class="tool-result-head">
+          <span>📋 ${toolKey} 獨立評估結果（臨床病歷摘要）：</span>
+          <button type="button" class="mini-action-btn no-print" onclick="generateToolClinicalSummary('${toolKey}', this)">✨ 依常模／勾選自動生成評估結果</button>
+        </div>
+        <div class="tool-result-summary" contenteditable="true" data-placeholder="請填寫或點擊右上角按鈕自動生成 ${toolKey} 獨立評估結果與臨床病歷摘要..."></div>
+      </div>`;
   }
 
   function getToolTableHTML(toolKey) {
@@ -2214,7 +2689,11 @@
         return `
           <div class="tool-section-wrap" data-tool-key="SICO">
             <div class="tool-header-line">
-              <div class="sico-u-title">SICO︰</div>
+              <div class="sico-u-title"><strong>SICO 感覺統合臨床觀察︰</strong><span class="sync-badge-slot"></span></div>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('SICO', 'sico.html', this)">🧮 開啟 SICO 內嵌評估</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('SICO', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <div>
               <span class="chk-item" onclick="toggleChk(this)"><span class="chk-box"></span>前庭覺過敏</span>
@@ -2231,19 +2710,20 @@
               <span class="chk-item" onclick="toggleChk(this)"><span class="chk-box"></span>視知覺</span>
             </div>
             <div class="obs-line" style="margin-top:2px;">
-              <span class="obs-label">其他：</span>
+              <span class="obs-label">其他觀察：</span>
               <div class="obs-val sico-other" contenteditable="true"></div>
             </div>
+            ${getToolResultBoxHTML('SICO')}
           </div>`;
 
       case 'MABC-3':
         return `
           <div class="tool-section-wrap" data-tool-key="MABC-3">
             <div class="tool-header-line">
-              <div><strong>MABC-3：</strong><span class="sync-badge-slot"></span></div>
+              <div><strong>MABC-3 兒童動作評估測驗 (第三版)：</strong><span class="sync-badge-slot"></span></div>
               <div style="display:flex;gap:4px;" class="no-print">
-                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('mabc3.html', this)">🧮 開啟 MABC-3 計算頁</button>
-                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('MABC-3', this)">📥 帶入 MABC-3 計算結果</button>
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('MABC-3', 'mabc3.html', this)">🧮 開啟 MABC-3 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('MABC-3', this)">📥 帶入本機數據</button>
               </div>
             </div>
             <table class="inner-table">
@@ -2256,14 +2736,18 @@
               <tr><td>平衡能力</td><td><input type="text" class="cell-input" data-field="bal_ss"></td><td><input type="text" class="cell-input" data-field="bal_pct"></td><td><input type="text" class="cell-input" data-field="bal_zone"></td><td><input type="text" class="cell-input" data-field="bal_desc"></td></tr>
               <tr><td>總測試分數</td><td><input type="text" class="cell-input" data-field="tot_ss"></td><td><input type="text" class="cell-input" data-field="tot_pct"></td><td><input type="text" class="cell-input" data-field="tot_zone"></td><td><input type="text" class="cell-input" data-field="tot_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('MABC-3')}
           </div>`;
 
       case 'MABC-2':
         return `
           <div class="tool-section-wrap" data-tool-key="MABC-2">
             <div class="tool-header-line">
-              <div><strong>MABC-2：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('MABC-2', this)">📥 帶入 MABC-2 計算結果</button>
+              <div><strong>MABC-2 兒童動作評估測驗 (第二版)：</strong><span class="sync-badge-slot"></span></div>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('MABC-2', 'mabc2.html', this)">🧮 開啟 MABC-2 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('MABC-2', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2275,14 +2759,18 @@
               <tr><td>平衡能力</td><td><input type="text" class="cell-input" data-field="bal_ss"></td><td><input type="text" class="cell-input" data-field="bal_pct"></td><td><input type="text" class="cell-input" data-field="bal_zone"></td><td><input type="text" class="cell-input" data-field="bal_desc"></td></tr>
               <tr><td>總測試分數</td><td><input type="text" class="cell-input" data-field="tot_ss"></td><td><input type="text" class="cell-input" data-field="tot_pct"></td><td><input type="text" class="cell-input" data-field="tot_zone"></td><td><input type="text" class="cell-input" data-field="tot_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('MABC-2')}
           </div>`;
 
       case 'BOT-3':
         return `
           <div class="tool-section-wrap" data-tool-key="BOT-3">
             <div class="tool-header-line">
-              <div><strong>BOT-3：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('BOT-3', this)">📥 帶入 BOT-3 計算結果</button>
+              <div><strong>BOT-3 動作精練度測驗 (第三版)：</strong><span class="sync-badge-slot"></span></div>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('BOT-3', 'bot3.html', this)">🧮 開啟 BOT-3 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('BOT-3', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2295,14 +2783,18 @@
               <tr><td>力量與敏捷 (SA)</td><td><input type="text" class="cell-input" data-field="sa_ss"></td><td><input type="text" class="cell-input" data-field="sa_pct"></td><td><input type="text" class="cell-input" data-field="sa_desc"></td></tr>
               <tr><td>總動作合成 (TMC)</td><td><input type="text" class="cell-input" data-field="tmc_ss"></td><td><input type="text" class="cell-input" data-field="tmc_pct"></td><td><input type="text" class="cell-input" data-field="tmc_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('BOT-3')}
           </div>`;
 
       case 'BOT-2':
         return `
           <div class="tool-section-wrap" data-tool-key="BOT-2">
             <div class="tool-header-line">
-              <div><strong>BOT-2：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('BOT-2', this)">📥 帶入 BOT-2 計算結果</button>
+              <div><strong>BOT-2 動作精練度測驗 (第二版)：</strong><span class="sync-badge-slot"></span></div>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('BOT-2', 'bot2.html', this)">🧮 開啟 BOT-2 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('BOT-2', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2315,14 +2807,18 @@
               <tr><td>力量與敏捷 (SA)</td><td><input type="text" class="cell-input" data-field="sa_ss"></td><td><input type="text" class="cell-input" data-field="sa_pct"></td><td><input type="text" class="cell-input" data-field="sa_desc"></td></tr>
               <tr><td>總動作合成 (TMC)</td><td><input type="text" class="cell-input" data-field="tmc_ss"></td><td><input type="text" class="cell-input" data-field="tmc_pct"></td><td><input type="text" class="cell-input" data-field="tmc_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('BOT-2')}
           </div>`;
 
       case 'TVPS-4':
         return `
           <div class="tool-section-wrap" data-tool-key="TVPS-4">
             <div class="tool-header-line">
-              <div><strong>TVPS-4：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('TVPS-4', this)">📥 帶入 TVPS-4 計算結果</button>
+              <div><strong>TVPS-4 視覺知覺技巧測驗 (第四版)：</strong><span class="sync-badge-slot"></span></div>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('TVPS-4', 'tvps4.html', this)">🧮 開啟 TVPS-4 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('TVPS-4', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2338,6 +2834,7 @@
               <tr><td>視覺完形 (CLO)</td><td><input type="text" class="cell-input" data-field="clo_ss"></td><td><input type="text" class="cell-input" data-field="clo_pct"></td><td><input type="text" class="cell-input" data-field="clo_ae"></td><td><input type="text" class="cell-input" data-field="clo_desc"></td></tr>
               <tr><td>整體表現 (Overall)</td><td><input type="text" class="cell-input" data-field="tot_ss"></td><td><input type="text" class="cell-input" data-field="tot_pct"></td><td><input type="text" class="cell-input" data-field="tot_ae"></td><td><input type="text" class="cell-input" data-field="tot_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('TVPS-4')}
           </div>`;
 
       case 'DEM':
@@ -2345,7 +2842,10 @@
           <div class="tool-section-wrap" data-tool-key="DEM">
             <div class="tool-header-line">
               <div><strong>DEM 發展性眼球運動測驗：</strong><span class="sync-badge-slot"></span></div>
-              <button type="button" class="mini-action-btn no-print" onclick="pullSingleToolFromNorm('DEM', this)">📥 帶入 DEM 計算結果</button>
+              <div style="display:flex;gap:4px;" class="no-print">
+                <button type="button" class="mini-action-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d;" onclick="openToolCalculator('DEM', 'dem.html', this)">🧮 開啟 DEM 內嵌計算器</button>
+                <button type="button" class="mini-action-btn" onclick="pullSingleToolFromNorm('DEM', this)">📥 帶入本機數據</button>
+              </div>
             </div>
             <table class="inner-table">
               <colgroup>
@@ -2357,6 +2857,7 @@
               <tr><td>比率 (Ratio H/V)</td><td><input type="text" class="cell-input" data-field="ratio_val"></td><td><input type="text" class="cell-input" data-field="ratio_ss"></td><td><input type="text" class="cell-input" data-field="ratio_pct"></td><td><input type="text" class="cell-input" data-field="ratio_desc"></td></tr>
               <tr><td>錯誤數 (Errors)</td><td><input type="text" class="cell-input" data-field="err_val"></td><td><input type="text" class="cell-input" data-field="err_ss"></td><td><input type="text" class="cell-input" data-field="err_pct"></td><td><input type="text" class="cell-input" data-field="err_desc"></td></tr>
             </table>
+            ${getToolResultBoxHTML('DEM')}
           </div>`;
 
       default:
@@ -2384,7 +2885,7 @@
 
             <span style="font-size:8.5pt;color:#475569;margin-left:4px;">評估工具：</span>
             <div class="multi-select-dropdown tool-picker" style="width:auto;">
-              <button type="button" class="picker-pill-btn" onclick="toggleMultiSelect(this)">📊 選擇評估工具表格 ▾</button>
+              <button type="button" class="picker-pill-btn" onclick="toggleMultiSelect(this)">📊 選擇評估工具 (內嵌評估 &amp; 獨立結果) ▾</button>
               <div class="multi-select-menu">
                 ${TOOL_OPTIONS.map(t => `
                   <label><input type="checkbox" value="${t.key}" ${defTools.includes(t.key) ? 'checked' : ''} onchange="renderHostObsAndTools(this)"> ${t.label}</label>
@@ -2410,7 +2911,7 @@
 
     const savedObsText = {};
     obsContainer.querySelectorAll('.obs-line').forEach(line => {
-      savedObsText[line.dataset.obsKey] = line.querySelector('.obs-val').innerHTML;
+      savedObsText[line.dataset.obsKey] = line.querySelector('.obs-val').textContent;
     });
 
     const selectedObs = Array.from(host.querySelectorAll('.obs-picker input[type="checkbox"]:checked')).map(cb => cb.value);
@@ -2421,7 +2922,15 @@
       const div = document.createElement('div');
       div.className = 'obs-line';
       div.dataset.obsKey = key;
-      div.innerHTML = `<span class="obs-label">${opt.label}︰</span><div class="obs-val" contenteditable="true">${savedObsText[key] || ''}</div>`;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'obs-label';
+      labelSpan.textContent = `${opt.label}︰`;
+      const valDiv = document.createElement('div');
+      valDiv.className = 'obs-val';
+      valDiv.contentEditable = currentCaseSignedInfo ? 'false' : 'true';
+      valDiv.textContent = savedObsText[key] || '';
+      div.appendChild(labelSpan);
+      div.appendChild(valDiv);
       obsContainer.appendChild(div);
     });
 
@@ -2433,8 +2942,9 @@
         if (inp.dataset.field) fields[inp.dataset.field] = inp.value;
       });
       const chks = Array.from(wrap.querySelectorAll('.chk-item')).map(c => c.classList.contains('checked'));
-      const sicoOther = wrap.querySelector('.sico-other')?.innerHTML || '';
-      savedToolsState[tKey] = { fields, chks, sicoOther };
+      const sicoOther = wrap.querySelector('.sico-other')?.textContent || '';
+      const resultSummary = wrap.querySelector('.tool-result-summary')?.textContent || '';
+      savedToolsState[tKey] = { fields, chks, sicoOther, resultSummary };
     });
 
     const selectedTools = Array.from(host.querySelectorAll('.tool-picker input[type="checkbox"]:checked')).map(cb => cb.value);
@@ -2456,18 +2966,25 @@
           if (st.chks[idx]) c.classList.add('checked');
         });
         if (wrap.querySelector('.sico-other')) {
-          wrap.querySelector('.sico-other').innerHTML = st.sicoOther;
+          wrap.querySelector('.sico-other').textContent = st.sicoOther;
+        }
+        if (wrap.querySelector('.tool-result-summary')) {
+          wrap.querySelector('.tool-result-summary').textContent = st.resultSummary;
         }
       }
       toolContainer.appendChild(wrap);
     });
 
+    bindPlainPasteHandlers();
     fitA4PagesToViewport();
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   // =========================================================================
-  // 2. 常模計算分頁數據同步引擎
+  // 2. 常模計算分頁數據同步引擎與各評估工具獨立評估結果自動生成
   // =========================================================================
   function readNormDataFromStorage(toolKey) {
     const keys = NORM_STORAGE_KEYS[toolKey] || [];
@@ -2488,40 +3005,150 @@
     return null;
   }
 
+  function buildUnifiedFieldMap(toolKey, normObj) {
+    const map = Object.assign({}, normObj.scores || {}, normObj.fields || {});
+    if (normObj.composites && typeof normObj.composites === 'object') {
+      const c = normObj.composites;
+      const pair = [
+        ['md', c.MD],
+        ['ac', c.AC],
+        ['bal', c.BL || c.BAL],
+        ['tot', c.TMS || c.TOT]
+      ];
+      pair.forEach(([prefix, node]) => {
+        if (!node) return;
+        if (node.ss !== undefined) map[`${prefix}_ss`] = node.ss;
+        else if (node.tScore !== undefined && node.tScore !== '-') map[`${prefix}_ss`] = `T=${node.tScore}`;
+        if (node.pct !== undefined) map[`${prefix}_pct`] = node.pct;
+        else if (node.percentile !== undefined && node.percentile !== '-') map[`${prefix}_pct`] = String(node.percentile);
+        if (node.zone !== undefined) map[`${prefix}_zone`] = node.zone;
+        if (node.desc !== undefined) map[`${prefix}_desc`] = node.desc;
+        else if (node.level !== undefined) map[`${prefix}_desc`] = node.level;
+      });
+    }
+    return map;
+  }
+
   function applyNormDataToToolWrap(wrap, toolKey, normObj) {
     if (!wrap || !normObj) return false;
-    const dataMap = normObj.scores || normObj.fields || normObj;
+    const dataMap = buildUnifiedFieldMap(toolKey, normObj);
     let filledCount = 0;
 
     wrap.querySelectorAll('.cell-input').forEach(inp => {
       const f = inp.dataset.field;
       if (f && dataMap[f] !== undefined && dataMap[f] !== null && dataMap[f] !== '') {
-        inp.value = dataMap[f];
+        inp.value = String(dataMap[f]);
         filledCount++;
       }
     });
 
+    if (toolKey === 'SICO' && Array.isArray(normObj.checkedItems)) {
+      wrap.querySelectorAll('.chk-item').forEach(item => {
+        const label = item.textContent.trim();
+        const isMatched = normObj.checkedItems.includes(label);
+        item.classList.toggle('checked', isMatched);
+        if (isMatched) filledCount++;
+      });
+      if (normObj.otherNote && wrap.querySelector('.sico-other')) {
+        wrap.querySelector('.sico-other').textContent = normObj.otherNote;
+        filledCount++;
+      }
+    }
+
+    const summaryEl = wrap.querySelector('.tool-result-summary');
+    const incomingSummary = normObj.summaryPlain || normObj.clinicalSummary || normObj.summary || '';
+    if (summaryEl) {
+      if (incomingSummary) {
+        summaryEl.textContent = incomingSummary;
+        filledCount++;
+      } else if (filledCount > 0 && !summaryEl.textContent.trim()) {
+        const autoText = synthesizeSummaryFromWrap(wrap, toolKey);
+        if (autoText) summaryEl.textContent = autoText;
+      }
+    }
+
     if (filledCount > 0) {
       const badgeSlot = wrap.querySelector('.sync-badge-slot');
       if (badgeSlot) {
-        const timeStr = normObj.updatedAt ? ` (${normObj.updatedAt})` : '';
-        badgeSlot.innerHTML = `<span class="sync-tag no-print">✓ 已同步常模數據${timeStr}</span>`;
+        const timeStr = normObj.updatedAt || normObj.savedAt ? ` (${normObj.updatedAt || normObj.savedAt})` : '';
+        badgeSlot.innerHTML = `<span class="sync-tag no-print">✓ 已同步本機評估數據${timeStr}</span>`;
       }
       return true;
     }
     return false;
   }
 
+  function synthesizeSummaryFromWrap(wrap, toolKey) {
+    if (!wrap) return '';
+    if (toolKey === 'SICO') {
+      const checked = Array.from(wrap.querySelectorAll('.chk-item.checked')).map(el => el.textContent.trim());
+      const other = (wrap.querySelector('.sico-other')?.textContent || '').trim();
+      if (checked.length === 0 && !other) {
+        return '經感覺統合臨床觀察 (SICO) 評估，個案前庭覺、觸覺及本體覺處理反應大致平穩，未見明顯感覺調節或動作運用異常。';
+      }
+      let res = `經感覺統合臨床觀察 (SICO) 評估，個案呈現${checked.join('、')}等臨床表徵`;
+      if (other) res += `；另觀察到${other}`;
+      res += '，影響其日常姿勢控制與環境適應表現，建議於治療中融入針對性感覺統合活動介入。';
+      return res;
+    }
+
+    const rows = Array.from(wrap.querySelectorAll('table.inner-table tr')).slice(1);
+    const items = [];
+    rows.forEach(tr => {
+      const cells = tr.querySelectorAll('td');
+      if (cells.length < 2) return;
+      const itemName = cells[0].textContent.trim();
+      const vals = Array.from(tr.querySelectorAll('.cell-input')).map(i => i.value.trim());
+      if (vals.some(Boolean)) {
+        const ss = vals[0] ? `標準分 ${vals[0]}` : '';
+        const pct = vals[1] ? `百分等級 ${vals[1]}%` : '';
+        const desc = vals[vals.length - 1] ? `（${vals[vals.length - 1]}）` : '';
+        const detail = [ss, pct].filter(Boolean).join('、');
+        items.push(`${itemName}${detail ? '：' + detail : ''}${desc}`);
+      }
+    });
+
+    if (items.length === 0) return '';
+    return `經 ${toolKey} 標準化評估，結果顯示：${items.join('；')}。綜合上述量化分數與臨床表現，建議針對較弱分項安排個別化治療訓練與居家練習。`;
+  }
+
+  function generateToolClinicalSummary(toolKey, btnEl) {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先建立新版本。');
+      return;
+    }
+    const wrap = btnEl.closest('.tool-section-wrap');
+    const summaryEl = wrap?.querySelector('.tool-result-summary');
+    if (!summaryEl) return;
+
+    const normObj = readNormDataFromStorage(toolKey);
+    const storedSummary = normObj && (normObj.summaryPlain || normObj.clinicalSummary || normObj.summary);
+    const generated = storedSummary || synthesizeSummaryFromWrap(wrap, toolKey);
+
+    if (!generated) {
+      alert(`⚠️ 尚未在「${toolKey}」表格輸入任何分數或勾選項目，請先開啟內嵌計算器或填入分數後再生成評估結果。`);
+      return;
+    }
+    summaryEl.textContent = generated;
+    isDirty = true;
+    scheduleAutoSave();
+  }
+
   function pullSingleToolFromNorm(toolKey, btnEl) {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先建立新版本。');
+      return;
+    }
     const wrap = btnEl.closest('.tool-section-wrap');
     const normObj = readNormDataFromStorage(toolKey);
     if (!normObj) {
-      alert(`⚠️ 尚未在瀏覽器快取中找到「${toolKey}」的常模計算結果！\n\n請先開啟對應的 ${toolKey} 常模計算分頁並點擊「匯出／同步至病歷系統」，再回來點擊帶入。`);
+      alert(`⚠️ 尚未在本機快取中找到「${toolKey}」的計算結果！\n\n請先點擊「🧮 開啟 ${toolKey} 內嵌計算器」完成評估並按下「完成評估並填入報告」。`);
       return;
     }
     const ok = applyNormDataToToolWrap(wrap, toolKey, normObj);
     if (ok) {
-      alert(`✅ 已成功將最新 ${toolKey} 常模分數帶入報告表格！`);
+      alert(`✅ 已成功將最新 ${toolKey} 數據與獨立評估結果填入報告！`);
+      isDirty = true;
       scheduleAutoSave();
     } else {
       alert(`⚠️ 找到 ${toolKey} 資料紀錄，但欄位數值為空。`);
@@ -2529,6 +3156,10 @@
   }
 
   function syncNormResultsToActiveReport(silent = false) {
+    if (currentCaseSignedInfo && !silent) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先建立新版本。');
+      return;
+    }
     const activeSec = document.querySelector('.doc-section.active');
     if (!activeSec) return;
     const host = activeSec.querySelector('.dynamic-obs-tool-host');
@@ -2555,24 +3186,27 @@
 
     if (!silent) {
       if (syncedTools.length > 0) {
-        alert(`✅ 已成功從常模計算頁同步以下評估結果：\n• ${syncedTools.join('\n• ')}`);
+        alert(`✅ 已成功從本機評估暫存同步以下評估數據與獨立結果：\n• ${syncedTools.join('\n• ')}`);
       } else {
-        alert('ℹ️ 目前尚無新的常模計算結果可同步。\n\n提示：在 MABC-3 / BOT-2 / BOT-3 / TVPS-4 / DEM 常模計算頁面完成評估後，資料會自動同步至此病歷系統。');
+        alert('ℹ️ 目前尚無新的評估結果可同步。請先點擊任一評估工具的「🧮 開啟內嵌計算器」完成評估。');
       }
     }
-    if (syncedTools.length > 0) scheduleAutoSave();
+    if (syncedTools.length > 0) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   window.addEventListener('storage', (e) => {
     if (!e.key) return;
     const allKeys = Object.values(NORM_STORAGE_KEYS).flat();
-    if (allKeys.includes(e.key)) {
+    if (allKeys.includes(e.key) && !currentCaseSignedInfo) {
       syncNormResultsToActiveReport(true);
     }
   });
 
   // =========================================================================
-  // 3. 學年自動計算 (每年9月1日跨入新學年)
+  // 3. 學年自動計算與保存到期日計算 (F-01: 一般10年 / 未成年人至成年後再2年)
   // =========================================================================
   function getCurrentAcademicYear() {
     const now = new Date();
@@ -2585,11 +3219,31 @@
     document.querySelectorAll('.academic-year-display').forEach(el => {
       el.textContent = val;
     });
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
+  }
+
+  function calculateRetentionExpiryDate(dobStr, lastRecordDateStr) {
+    const refDate = lastRecordDateStr ? new Date(lastRecordDateStr + 'T00:00:00') : new Date();
+    const tenYearsFromRecord = new Date(refDate);
+    tenYearsFromRecord.setFullYear(tenYearsFromRecord.getFullYear() + 10);
+
+    if (!dobStr) return formatDateYMD(tenYearsFromRecord);
+    const dob = new Date(dobStr + 'T00:00:00');
+    if (isNaN(dob.getTime())) return formatDateYMD(tenYearsFromRecord);
+
+    // 澳門成年年齡 18 歲 + 2 年 = 出生後 20 年
+    const minorExpiry = new Date(dob);
+    minorExpiry.setFullYear(minorExpiry.getFullYear() + 20);
+
+    const finalExpiry = minorExpiry > tenYearsFromRecord ? minorExpiry : tenYearsFromRecord;
+    return formatDateYMD(finalExpiry);
   }
 
   // =========================================================================
-  // 4. 日期與精準年齡自動計算 (支援 評估日期 & 出生日期 雙向觸發)
+  // 4. 日期與精準年齡自動計算
   // =========================================================================
   function handleDateChange(inputEl) {
     const td = inputEl.closest('td');
@@ -2605,7 +3259,7 @@
 
     if (!dobStr) {
       ageInput.value = '';
-      if (!isApplyingRemoteData) scheduleAutoSave();
+      if (!isApplyingRemoteData) { isDirty = true; scheduleAutoSave(); }
       return;
     }
 
@@ -2633,7 +3287,10 @@
     }
 
     ageInput.value = `${years}歲${months}個月${days}日`;
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   function formatDateYMD(dateObj) {
@@ -2654,9 +3311,10 @@
   }
 
   // =========================================================================
-  // 5. 多選下拉選單控制 (曾接受治療 / 臨床觀察 / 評估工具)
+  // 5. 多選下拉選單控制
   // =========================================================================
   function toggleMultiSelect(triggerEl) {
+    if (currentCaseSignedInfo) return;
     const dropdown = triggerEl.closest('.multi-select-dropdown');
     const wasOpen = dropdown.classList.contains('open');
     document.querySelectorAll('.multi-select-dropdown.open').forEach(d => d.classList.remove('open'));
@@ -2684,7 +3342,10 @@
       trigger.textContent = selected.join('、');
       trigger.classList.remove('is-placeholder');
     }
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   function setMultiSelectValues(dropdown, valuesStr) {
@@ -2709,7 +3370,7 @@
   });
 
   // =========================================================================
-  // 6. 跨裝置手機 / 平板 / 電腦自適應 A4 預覽縮放引擎
+  // 6. 跨裝置 A4 預覽縮放引擎
   // =========================================================================
   function fitA4PagesToViewport() {
     const workspace = document.querySelector('.workspace');
@@ -2730,7 +3391,7 @@
   window.addEventListener('resize', fitA4PagesToViewport);
 
   // =========================================================================
-  // 7. 分頁切換、帳號專業套用與智慧列印模式
+  // 7. 分頁切換、帳號專業套用與智慧列印模式 (K-01 / K-02 / K-03)
   // =========================================================================
   function switchTab(tabKey, btnEl) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -2746,17 +3407,28 @@
     document.querySelectorAll('.therapy-role-display').forEach(el => {
       el.textContent = roleVal;
     });
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   function toggleChk(el) {
+    if (currentCaseSignedInfo) return;
     el.classList.toggle('checked');
-    if (!isApplyingRemoteData) scheduleAutoSave();
+    if (!isApplyingRemoteData) {
+      isDirty = true;
+      scheduleAutoSave();
+    }
   }
 
   function changePrintMode(mode) {
+    if (mode === 'fit-single') {
+      alert('📐 提示：選擇「自動縮放塞入單頁」時，若評估工具表格較多，列印字體將會等比例縮小；建議列印前先在預覽畫面確認字體清晰可讀。');
+    }
     document.body.classList.remove('print-fit-single', 'print-multi-page');
     document.body.classList.add('print-' + mode);
+    localStorage.setItem(STORAGE_KEY_PRINT_MODE, mode);
   }
 
   function triggerSmartPrint() {
@@ -2780,7 +3452,7 @@
         if (!inner) return;
         const contentHeight = inner.scrollHeight;
         if (contentHeight > maxPrintableHeightPx) {
-          const scale = Math.max(0.62, maxPrintableHeightPx / contentHeight);
+          const scale = Math.max(0.68, maxPrintableHeightPx / contentHeight);
           inner.style.transform = `scale(${scale})`;
           inner.style.width = `${100 / scale}%`;
         }
@@ -2802,18 +3474,32 @@
   }
 
   // =========================================================================
-  // 8. 治療日報動態分頁邏輯 (固定每頁 3 節 + 指定日期範圍篩選)
+  // 8. 治療日報動態分頁邏輯 (I-02: 嚴格按 caseId 隔離儲存)
   // =========================================================================
   function getLogoDataUri() {
     return document.querySelector('.mso-logo-box img').src;
+  }
+
+  function getActiveDailyList() {
+    const key = currentCaseId || '__NEW_DRAFT__';
+    if (!dailySessionsByCaseId.has(key)) {
+      dailySessionsByCaseId.set(key, []);
+    }
+    return dailySessionsByCaseId.get(key);
+  }
+
+  function setActiveDailyList(arr) {
+    const key = currentCaseId || '__NEW_DRAFT__';
+    dailySessionsByCaseId.set(key, Array.isArray(arr) ? arr : []);
   }
 
   function captureDailyDomToMemory() {
     const container = document.getElementById('daily-pages-container');
     if (!container || container.children.length === 0) return;
 
+    const list = getActiveDailyList();
     const mapById = new Map();
-    allDailySessions.forEach(s => mapById.set(s.id, s));
+    list.forEach(s => mapById.set(s.id, s));
 
     const currentDomTables = container.querySelectorAll('table.daily-table');
     currentDomTables.forEach(tbl => {
@@ -2826,9 +3512,9 @@
         id: sid || ('sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         date: inps[0] ? inps[0].value : '',
         sessionNo: inps[1] ? inps[1].value : '',
-        goal: areas[0] ? areas[0].innerHTML : '',
-        content: areas[1] ? areas[1].innerHTML : '',
-        eval: areas[2] ? areas[2].innerHTML : '',
+        goal: areas[0] ? areas[0].textContent : '',
+        content: areas[1] ? areas[1].textContent : '',
+        eval: areas[2] ? areas[2].textContent : '',
         therapist: signInps[0] ? signInps[0].value : '',
         supervisor: signInps[1] ? signInps[1].value : ''
       };
@@ -2842,14 +3528,15 @@
         const sid = tbl.dataset.sessionId;
         if (mapById.has(sid)) ordered.push(mapById.get(sid));
       });
-      allDailySessions = ordered;
+      setActiveDailyList(ordered);
     } else {
-      allDailySessions = Array.from(mapById.values());
+      setActiveDailyList(Array.from(mapById.values()));
     }
   }
 
   function renderDailyPages(sessionsToDisplay = null) {
-    const list = sessionsToDisplay !== null ? sessionsToDisplay : allDailySessions;
+    const baseList = getActiveDailyList();
+    const list = sessionsToDisplay !== null ? sessionsToDisplay : baseList;
     const container = document.getElementById('daily-pages-container');
     container.innerHTML = '';
 
@@ -2857,16 +3544,17 @@
     const yr = document.getElementById('academicYearControl').value;
     const activeSec = document.querySelector('.doc-section.active');
     const clientName = activeSec?.querySelector('.sync-name')?.value || document.querySelector('.sync-name')?.value || '';
-    const defaultTherapist = document.querySelector('.sync-therapist')?.value || '';
+    const defaultTherapist = currentSession?.therapistName || '';
+    const isLocked = Boolean(currentCaseSignedInfo);
 
     const workingList = list.length > 0 ? list : [
-      { id: 'sess_1', date: '', sessionNo: '1', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' },
-      { id: 'sess_2', date: '', sessionNo: '2', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' },
-      { id: 'sess_3', date: '', sessionNo: '3', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' }
+      { id: 'sess_1_' + (currentCaseId || 'draft'), date: '', sessionNo: '1', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' },
+      { id: 'sess_2_' + (currentCaseId || 'draft'), date: '', sessionNo: '2', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' },
+      { id: 'sess_3_' + (currentCaseId || 'draft'), date: '', sessionNo: '3', goal: '', content: '', eval: '', therapist: defaultTherapist, supervisor: '' }
     ];
 
-    if (sessionsToDisplay === null && allDailySessions.length === 0) {
-      allDailySessions = workingList;
+    if (sessionsToDisplay === null && baseList.length === 0) {
+      setActiveDailyList(workingList);
     }
 
     const totalPages = Math.ceil(workingList.length / 3);
@@ -2891,69 +3579,93 @@
       const page = document.createElement('div');
       page.className = 'a4-page daily-page';
 
-      let tablesHtml = '';
-      slice.forEach((sess, idx) => {
-        const marginTopStyle = idx > 0 ? 'style="margin-top:3mm;"' : '';
-        tablesHtml += `
-          <table class="daily-table" data-session-id="${escapeHtml(sess.id)}" ${marginTopStyle}>
-            <colgroup>
-              <col style="width: 14%;">
-              <col style="width: 36%;">
-              <col style="width: 50%;">
-            </colgroup>
-            <tr class="daily-meta">
-              <td colspan="2">日期︰<input type="date" class="date-input daily-date-inp" value="${escapeHtml(sess.date || '')}" style="width:36mm;"></td>
-              <td>治療節數：<input type="text" class="inline-input daily-no-inp" value="${escapeHtml(sess.sessionNo || '')}" style="width:30mm;"></td>
-            </tr>
-            <tr class="daily-body">
-              <td>治療目標：<br><div class="editable-area" contenteditable="true" style="min-height:42mm;margin-top:2px;">${sess.goal || ''}</div></td>
-              <td>訓練內容：<br><div class="editable-area" contenteditable="true" style="min-height:42mm;margin-top:2px;">${sess.content || ''}</div></td>
-              <td>評估及建議︰<br><div class="editable-area" contenteditable="true" style="min-height:42mm;margin-top:2px;">${sess.eval || ''}</div></td>
-            </tr>
-            <tr class="daily-sign">
-              <td colspan="2">治療師/訓練人員簽名：<input type="text" class="inline-input sync-therapist" value="${escapeHtml(sess.therapist || defaultTherapist)}" style="width:36mm;"></td>
-              <td>機構負責人簽名：<input type="text" class="inline-input" value="${escapeHtml(sess.supervisor || '')}" style="width:45mm;"></td>
-            </tr>
-          </table>
-        `;
-      });
-
-      page.innerHTML = `
-        <div class="page-inner">
-          <div class="mso-header-wrap">
-            <div class="mso-logo-box">
-              <img src="${getLogoDataUri()}" alt="澳門特殊奧運會會徽">
-            </div>
-            <div class="daily-title">澳門特殊奧運會治療日報</div>
-            <div class="daily-sub-header">
-              <span>治療類別：<span class="therapy-role-display">${escapeHtml(roleName)}</span></span>
-              <span>個案姓名：<input type="text" class="inline-input sync-name" value="${escapeHtml(clientName)}" style="width:28mm;font-weight:bold;"></span>
-              <span>學年：<span class="academic-year-display">${escapeHtml(yr)}</span></span>
-            </div>
-          </div>
-          ${tablesHtml}
-        </div>
-        <div class="doc-footer">
-          <span>表格更新日期︰2025/07/22 (第 ${p + 1} / ${totalPages} 頁)</span>
-          <span>澳門特殊奧運會</span>
+      const headerWrap = document.createElement('div');
+      headerWrap.className = 'mso-header-wrap';
+      headerWrap.innerHTML = `
+        <div class="mso-logo-box"><img src="${getLogoDataUri()}" alt="澳門特殊奧運會會徽"></div>
+        <div class="daily-title">澳門特殊奧運會治療日報</div>
+        <div class="daily-sub-header">
+          <span>治療類別：<span class="therapy-role-display">${escapeHtml(roleName)}</span></span>
+          <span>個案姓名：<input type="text" class="inline-input sync-name" style="width:28mm;font-weight:bold;"></span>
+          <span>學年：<span class="academic-year-display">${escapeHtml(yr)}</span></span>
         </div>
       `;
+      headerWrap.querySelector('.sync-name').value = clientName;
+      if (isLocked) headerWrap.querySelector('.sync-name').disabled = true;
 
+      const innerDiv = document.createElement('div');
+      innerDiv.className = 'page-inner';
+      innerDiv.appendChild(headerWrap);
+
+      slice.forEach((sess, idx) => {
+        const tbl = document.createElement('table');
+        tbl.className = 'daily-table';
+        tbl.dataset.sessionId = sess.id;
+        if (idx > 0) tbl.style.marginTop = '3mm';
+
+        tbl.innerHTML = `
+          <colgroup>
+            <col style="width: 14%;">
+            <col style="width: 36%;">
+            <col style="width: 50%;">
+          </colgroup>
+          <tr class="daily-meta">
+            <td colspan="2">日期︰<input type="date" class="date-input daily-date-inp" style="width:36mm;"></td>
+            <td>治療節數：<input type="text" class="inline-input daily-no-inp" style="width:30mm;"></td>
+          </tr>
+          <tr class="daily-body">
+            <td>治療目標：<br><div class="editable-area" contenteditable="${!isLocked}" style="min-height:42mm;margin-top:2px;"></div></td>
+            <td>訓練內容：<br><div class="editable-area" contenteditable="${!isLocked}" style="min-height:42mm;margin-top:2px;"></div></td>
+            <td>評估及建議︰<br><div class="editable-area" contenteditable="${!isLocked}" style="min-height:42mm;margin-top:2px;"></div></td>
+          </tr>
+          <tr class="daily-sign">
+            <td colspan="2">治療師/訓練人員：<input type="text" class="inline-input" style="width:36mm;"></td>
+            <td>機構負責人簽名：<input type="text" class="inline-input" style="width:45mm;"></td>
+          </tr>
+        `;
+        const metaInps = tbl.querySelectorAll('.daily-meta input');
+        metaInps[0].value = sess.date || '';
+        metaInps[1].value = sess.sessionNo || '';
+        const areas = tbl.querySelectorAll('.daily-body .editable-area');
+        areas[0].textContent = sess.goal || '';
+        areas[1].textContent = sess.content || '';
+        areas[2].textContent = sess.eval || '';
+        const signInps = tbl.querySelectorAll('.daily-sign input');
+        signInps[0].value = sess.therapist || defaultTherapist;
+        signInps[1].value = sess.supervisor || '';
+
+        if (isLocked) {
+          tbl.querySelectorAll('input').forEach(i => i.disabled = true);
+        }
+        innerDiv.appendChild(tbl);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'doc-footer';
+      footer.innerHTML = `<span>表格版本︰${escapeHtml(SYSTEM_VERSION)} (第 ${p + 1} / ${totalPages} 頁)</span><span>澳門特殊奧運會</span>`;
+
+      page.appendChild(innerDiv);
+      page.appendChild(footer);
       wrapper.appendChild(page);
       container.appendChild(wrapper);
     }
 
+    bindPlainPasteHandlers();
     fitA4PagesToViewport();
   }
 
   function addDailySession() {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先建立新版本。');
+      return;
+    }
     captureDailyDomToMemory();
-    const defaultTherapist = document.querySelector('.sync-therapist')?.value || '';
-    const nextNo = allDailySessions.length + 1;
-    allDailySessions.push({
+    const list = getActiveDailyList();
+    const defaultTherapist = currentSession?.therapistName || '';
+    list.push({
       id: 'sess_' + Date.now(),
       date: formatDateYMD(new Date()),
-      sessionNo: String(nextNo),
+      sessionNo: String(list.length + 1),
       goal: '',
       content: '',
       eval: '',
@@ -2963,15 +3675,21 @@
     document.getElementById('dailyFilterStart').value = '';
     document.getElementById('dailyFilterEnd').value = '';
     renderDailyPages(null);
+    isDirty = true;
     scheduleAutoSave();
   }
 
   function addDailyPage() {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先建立新版本。');
+      return;
+    }
     captureDailyDomToMemory();
-    const defaultTherapist = document.querySelector('.sync-therapist')?.value || '';
-    const baseNo = allDailySessions.length;
+    const list = getActiveDailyList();
+    const defaultTherapist = currentSession?.therapistName || '';
+    const baseNo = list.length;
     for (let i = 1; i <= 3; i++) {
-      allDailySessions.push({
+      list.push({
         id: 'sess_' + Date.now() + '_' + i,
         date: '',
         sessionNo: String(baseNo + i),
@@ -2985,6 +3703,7 @@
     document.getElementById('dailyFilterStart').value = '';
     document.getElementById('dailyFilterEnd').value = '';
     renderDailyPages(null);
+    isDirty = true;
     scheduleAutoSave();
   }
 
@@ -2998,7 +3717,7 @@
       return;
     }
 
-    const filtered = allDailySessions.filter(s => {
+    const filtered = getActiveDailyList().filter(s => {
       if (!s.date) return false;
       if (startStr && s.date < startStr) return false;
       if (endStr && s.date > endStr) return false;
@@ -3021,9 +3740,13 @@
   }
 
   // =========================================================================
-  // 9. 個案資料跨表單同步 (初評 / 跟進 / 結案 / 日報)
+  // 9. 個案資料跨表單同步
   // =========================================================================
   function syncBasicInfoAcrossReports() {
+    if (currentCaseSignedInfo) {
+      alert('🔒 此版本已簽署鎖定唯讀，請先點擊「儲存新版本」後再修改。');
+      return;
+    }
     const activeSec = document.querySelector('.doc-section.active');
     if (!activeSec) return;
 
@@ -3031,63 +3754,37 @@
       const el = activeSec.querySelector('.' + cls);
       if (!el) return '';
       if (el.classList.contains('multi-select-dropdown')) return el.dataset.values || '';
-      if (el.isContentEditable) return el.innerText.trim();
+      if (el.isContentEditable) return el.textContent.trim();
       return el.value;
     };
 
-    const name = getVal('sync-name');
-    const gender = getVal('sync-gender');
-    const dob = getVal('sync-dob');
-    const evalDate = getVal('sync-evaldate');
-    const age = getVal('sync-age');
-    const school = getVal('sync-school');
-    const placement = getVal('sync-placement');
-    const startDate = getVal('sync-startdate');
-    const pastTherapy = getVal('sync-past-therapy');
-    const mode = getVal('sync-mode');
-    const freq = getVal('sync-freq');
-    const location = getVal('sync-location');
-    const diag = getVal('sync-diag');
-    const medhist = getVal('sync-medhist');
-    const cond = getVal('sync-cond');
-    const therapist = getVal('sync-therapist');
+    const fields = [
+      'sync-name', 'sync-gender', 'sync-dob', 'sync-evaldate', 'sync-age',
+      'sync-school', 'sync-placement', 'sync-startdate', 'sync-past-therapy',
+      'sync-mode', 'sync-freq', 'sync-location', 'sync-diag', 'sync-medhist', 'sync-cond'
+    ];
 
-    const setAll = (cls, val) => {
+    fields.forEach(cls => {
+      const val = getVal(cls);
       if (val === undefined || val === '') return;
       document.querySelectorAll('.' + cls).forEach(el => {
         if (el.classList.contains('multi-select-dropdown')) {
           setMultiSelectValues(el, val);
         } else if (el.isContentEditable) {
-          el.innerText = val;
+          el.textContent = val;
         } else {
           el.value = val;
         }
       });
-    };
-
-    setAll('sync-name', name);
-    setAll('sync-gender', gender);
-    setAll('sync-dob', dob);
-    setAll('sync-evaldate', evalDate);
-    setAll('sync-age', age);
-    setAll('sync-school', school);
-    setAll('sync-placement', placement);
-    setAll('sync-startdate', startDate);
-    setAll('sync-past-therapy', pastTherapy);
-    setAll('sync-mode', mode);
-    setAll('sync-freq', freq);
-    setAll('sync-location', location);
-    setAll('sync-diag', diag);
-    setAll('sync-medhist', medhist);
-    setAll('sync-cond', cond);
-    setAll('sync-therapist', therapist);
+    });
 
     alert('✅ 已將本頁面的個案基本資料同步更新至「初評、跟進、結案及治療日報」！');
+    isDirty = true;
     scheduleAutoSave();
   }
 
   // =========================================================================
-  // 10. 病歷資料庫雲端即時自動儲存與 AES-256 加密序列化引擎
+  // 10. 病歷版本鏈儲存、簽署鎖定 (E-01~E-05) 與離線加密草稿備援 (I-01)
   // =========================================================================
   function serializeDynamicHost(host) {
     if (!host) return null;
@@ -3096,7 +3793,7 @@
 
     const obsTexts = {};
     host.querySelectorAll('.obs-line').forEach(line => {
-      obsTexts[line.dataset.obsKey] = line.querySelector('.obs-val').innerHTML;
+      obsTexts[line.dataset.obsKey] = line.querySelector('.obs-val').textContent;
     });
 
     const toolsData = {};
@@ -3107,8 +3804,9 @@
         if (inp.dataset.field) fields[inp.dataset.field] = inp.value;
       });
       const chks = Array.from(wrap.querySelectorAll('.chk-item')).map(c => c.classList.contains('checked'));
-      const sicoOther = wrap.querySelector('.sico-other')?.innerHTML || '';
-      toolsData[tKey] = { fields, chks, sicoOther };
+      const sicoOther = wrap.querySelector('.sico-other')?.textContent || '';
+      const resultSummary = wrap.querySelector('.tool-result-summary')?.textContent || '';
+      toolsData[tKey] = { fields, chks, sicoOther, resultSummary };
     });
 
     return { selectedObs, selectedTools, obsTexts, toolsData };
@@ -3128,7 +3826,7 @@
       host.querySelectorAll('.obs-line').forEach(line => {
         const k = line.dataset.obsKey;
         if (data.obsTexts[k] !== undefined) {
-          line.querySelector('.obs-val').innerHTML = data.obsTexts[k];
+          line.querySelector('.obs-val').textContent = data.obsTexts[k];
         }
       });
     }
@@ -3147,7 +3845,10 @@
           c.classList.toggle('checked', Boolean(st.chks && st.chks[idx]));
         });
         if (wrap.querySelector('.sico-other') && st.sicoOther !== undefined) {
-          wrap.querySelector('.sico-other').innerHTML = st.sicoOther;
+          wrap.querySelector('.sico-other').textContent = st.sicoOther;
+        }
+        if (wrap.querySelector('.tool-result-summary') && st.resultSummary !== undefined) {
+          wrap.querySelector('.tool-result-summary').textContent = st.resultSummary;
         }
       });
     }
@@ -3155,20 +3856,35 @@
 
   function collectFullCasePayload() {
     captureDailyDomToMemory();
+    const activeSec = document.querySelector('.doc-section.active');
+    const nameVal = (activeSec?.querySelector('.sync-name')?.value || document.querySelector('.sync-name')?.value || '').trim();
+    const dobVal = (activeSec?.querySelector('.sync-dob')?.value || document.querySelector('.sync-dob')?.value || '').trim();
+    const evalDateVal = (activeSec?.querySelector('.sync-evaldate')?.value || document.querySelector('.sync-evaldate')?.value || '').trim();
+
     const payload = {
+      caseName: nameVal,
+      dob: dobVal,
+      evalDate: evalDateVal,
       role: document.getElementById('therapistAccountRole').value,
       academicYear: document.getElementById('academicYearControl').value,
+      consent: {
+        checked: Boolean(document.querySelector('.sync-consent-checked')?.checked),
+        date: document.querySelector('.sync-consent-date')?.value || '',
+        signer: (document.querySelector('.sync-consent-signer')?.value || '').trim()
+      },
+      assignedTherapists: (document.querySelector('.sync-assigned-therapists')?.value || '').trim(),
+      retentionExpiryDate: calculateRetentionExpiryDate(dobVal, evalDateVal),
       inputs: [],
       selects: [],
       multiSelects: [],
       inlineEditables: [],
       editables: [],
       dynamicHosts: {},
-      dailySessions: allDailySessions
+      dailySessions: getActiveDailyList()
     };
 
     document.querySelectorAll('#sec-initial input, #sec-followup input, #sec-closing input').forEach(el => {
-      if (el.closest('.multi-select-menu') || el.closest('.dynamic-obs-tool-host')) return;
+      if (el.closest('.multi-select-menu') || el.closest('.dynamic-obs-tool-host') || el.type === 'checkbox') return;
       payload.inputs.push(el.value);
     });
     document.querySelectorAll('#sec-initial select, #sec-followup select, #sec-closing select').forEach(el => {
@@ -3178,10 +3894,10 @@
       payload.multiSelects.push(el.dataset.values || '');
     });
     document.querySelectorAll('#sec-initial .inline-editable-text, #sec-followup .inline-editable-text, #sec-closing .inline-editable-text').forEach(el => {
-      payload.inlineEditables.push(el.innerHTML);
+      payload.inlineEditables.push(el.textContent);
     });
     document.querySelectorAll('#sec-initial .editable-area, #sec-followup .editable-area, #sec-closing .editable-area').forEach(el => {
-      payload.editables.push(el.innerHTML);
+      payload.editables.push(el.textContent);
     });
 
     document.querySelectorAll('.dynamic-obs-tool-host').forEach(host => {
@@ -3191,180 +3907,244 @@
     return payload;
   }
 
+  function applyLockUiState() {
+    const isLocked = Boolean(currentCaseSignedInfo);
+    const vBadge = document.getElementById('versionBadge');
+    const saveBtn = document.getElementById('btnSaveCase');
+    const signBtn = document.getElementById('btnSignVersion');
+
+    if (currentCaseVersion > 0) {
+      vBadge.textContent = isLocked
+        ? `v${currentCaseVersion} · 🔒 已簽署鎖定 (到期:${currentCaseSignedInfo.retentionExpiryDate || '—'})`
+        : `v${currentCaseVersion} · 草稿編輯中`;
+    } else {
+      vBadge.textContent = '新個案草稿 (未存檔)';
+    }
+
+    saveBtn.textContent = isLocked ? '📄 另存為新版本 (解鎖)' : '💾 儲存新版本';
+    signBtn.disabled = isLocked || currentCaseVersion === 0;
+
+    document.querySelectorAll('.sync-therapist-stamp').forEach(el => {
+      if (isLocked) {
+        el.classList.add('signed');
+        el.textContent = `已系統臨床簽署：${currentCaseSignedInfo.signedBy} (${currentCaseSignedInfo.signedRole}) · 核驗碼:${currentCaseSignedInfo.contentHash} [非澳門法定合格電子簽名]`;
+      } else {
+        el.classList.remove('signed');
+        el.textContent = `尚未系統簽署（操作人：${currentSession?.therapistName || currentSession?.email || ''}）`;
+      }
+    });
+    document.querySelectorAll('.sync-signed-at-display').forEach(el => {
+      el.textContent = isLocked ? currentCaseSignedInfo.signedAt : '—';
+    });
+
+    document.querySelectorAll('#sec-initial input, #sec-followup input, #sec-closing input, #sec-initial select, #sec-followup select, #sec-closing select').forEach(el => {
+      el.disabled = isLocked;
+    });
+    document.querySelectorAll('#sec-initial .editable-area, #sec-followup .editable-area, #sec-closing .editable-area, #sec-initial .obs-val, #sec-followup .obs-val, #sec-closing .obs-val, #sec-initial .sico-other, #sec-followup .sico-other, #sec-closing .sico-other, #sec-initial .tool-result-summary, #sec-followup .tool-result-summary, #sec-closing .tool-result-summary, .inline-editable-text').forEach(el => {
+      el.contentEditable = isLocked ? 'false' : 'true';
+    });
+
+    if (isLocked) {
+      setSyncIndicator('locked', `🔒 v${currentCaseVersion} 已臨床簽署鎖定唯讀`);
+    }
+  }
+
   function scheduleAutoSave() {
-    if (!currentSession || isApplyingRemoteData) return;
-    setSyncIndicator('saving', '⏳ 偵測到變更，即將自動加密存檔...');
+    if (!currentSession || isApplyingRemoteData || currentCaseSignedInfo) return;
+    setSyncIndicator('saving', '⏳ 偵測到變更，即將自動存檔...');
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(() => {
       saveCurrentCase(true);
-    }, 1800);
+    }, 2500);
   }
 
   async function saveCurrentCase(isAuto = false) {
     if (!currentSession) return;
 
-    const activeSec = document.querySelector('.doc-section.active');
-    const nameInput = activeSec?.querySelector('.sync-name') || document.querySelector('.sync-name');
-    const nameVal = (nameInput?.value || '').trim();
-    const academicYear = document.getElementById('academicYearControl').value.trim();
-    const specialty = document.getElementById('therapistAccountRole').value;
+    if (currentCaseSignedInfo) {
+      if (isAuto) return;
+      if (!confirm(`目前版本 v${currentCaseVersion} 已完成臨床簽署並鎖定唯讀。\n是否以現有內容為基礎建立新草稿版本 v${currentCaseVersion + 1} 以進行修訂？`)) {
+        return;
+      }
+      currentCaseSignedInfo = null;
+      applyLockUiState();
+    }
 
-    if (!nameVal) {
+    const fullData = collectFullCasePayload();
+    if (!fullData.caseName) {
       if (!isAuto) alert('⚠️ 請先在報告中輸入「個案姓名」再儲存！');
-      setSyncIndicator('ok', '🔒 雲端加密待命 (輸入姓名即自動存檔)');
+      setSyncIndicator('ok', '🔒 後端加密待命 (輸入姓名即自動存檔)');
       return;
     }
 
-    // 防止併發競態條件導致同一個案被連續存成兩筆新紀錄
+    if (!isAuto && !fullData.consent.checked) {
+      if (!confirm('⚠️ 尚未勾選「個資告知同意 (第8/2005號法律)」。\n建議先勾選並填寫簽署人與日期。確定仍要先行存為草稿嗎？')) {
+        return;
+      }
+    }
+
     if (isSavingInProgress) {
       pendingSaveRequested = true;
       return;
     }
 
     isSavingInProgress = true;
-    setSyncIndicator('saving', '🔐 正在 AES-256 加密並寫入 Google Sheets...');
+    setSyncIndicator('saving', '🔐 正在傳送至後端進行 AES-256 加密與版本鏈寫入...');
 
     try {
       const selector = document.getElementById('caseSelector');
-
-      // 1. 優先鎖定已存在的個案 ID，避免打字過程重複建立新 ID
       let caseIdToSave = String(currentCaseId || selector.value || '').trim();
-
-      // 2. 若目前為空白新建狀態，先比對現有個案清單中是否已有「同姓名 + 同學年 + 同專業」的病歷
       if (!caseIdToSave) {
-        const matchedExisting = cachedCasesList.find(c =>
-          c.caseName === nameVal &&
-          c.academicYear === academicYear &&
-          c.specialty === specialty
-        );
-        if (matchedExisting) {
-          caseIdToSave = matchedExisting.caseId;
-        } else {
-          caseIdToSave = 'case_' + Date.now();
-        }
-        // 立即鎖定此 caseId，後續打字自動存檔都會覆蓋同一筆！
+        caseIdToSave = 'MSO-' + Date.now();
         currentCaseId = caseIdToSave;
+        if (dailySessionsByCaseId.has('__NEW_DRAFT__')) {
+          dailySessionsByCaseId.set(caseIdToSave, dailySessionsByCaseId.get('__NEW_DRAFT__'));
+          dailySessionsByCaseId.delete('__NEW_DRAFT__');
+        }
       }
-
-      const fullData = collectFullCasePayload();
-      const encryptedCaseName = await encryptSensitiveObject({ caseName: nameVal });
-      const encryptedPayload = await encryptSensitiveObject(fullData);
 
       const res = await callBackendApi({
         action: 'saveCase',
         caseId: caseIdToSave,
-        academicYear,
-        specialty,
-        encryptedCaseName,
-        encryptedPayload
+        baseVersion: currentCaseVersion,
+        academicYear: fullData.academicYear,
+        specialty: fullData.role,
+        assignedTherapists: fullData.assignedTherapists,
+        retentionExpiryDate: fullData.retentionExpiryDate,
+        consentRecorded: fullData.consent.checked,
+        plainPayload: fullData
       });
 
-      const confirmedId = String(res.caseId || caseIdToSave).trim();
-      currentCaseId = confirmedId;
+      currentCaseId = res.caseId;
+      currentCaseVersion = res.versionNo;
+      currentCaseSignedInfo = null;
+      isDirty = false;
 
-      await refreshCaseSelector(confirmedId);
+      sessionStorage.removeItem('mso_offline_emergency_draft');
+
+      await refreshCaseSelector(currentCaseId);
+      applyLockUiState();
 
       const nowTime = new Date().toLocaleTimeString('zh-Hant', { hour12: false });
-      setSyncIndicator('ok', `✅ 已加密同步至雲端 (${nowTime})`);
+      setSyncIndicator('ok', `✅ 已後端加密寫入 v${currentCaseVersion} (${nowTime})`);
 
       if (!isAuto) {
-        alert(`✅ 個案「${nameVal}」病歷已透過 AES-256 加密並儲存至 Google Sheets！`);
+        alert(`✅ 個案病歷已安全加密並建立新版本 v${currentCaseVersion}！\n法定保存到期日：${fullData.retentionExpiryDate}`);
       }
     } catch (err) {
-      console.error('雲端儲存失敗:', err);
-      setSyncIndicator('error', '❌ 雲端同步失敗，請檢查網路');
+      setSyncIndicator('error', '❌ 雲端儲存失敗，已保留本機暫存');
+      try {
+        sessionStorage.setItem('mso_offline_emergency_draft', JSON.stringify({
+          caseId: currentCaseId,
+          savedAt: new Date().toISOString(),
+          data: collectFullCasePayload()
+        }));
+      } catch (e2) {}
       if (!isAuto) {
-        alert('❌ 儲存至 Google Sheets 失敗：' + err.message);
+        alert('❌ 儲存失敗：' + err.message);
       }
     } finally {
       isSavingInProgress = false;
       if (pendingSaveRequested) {
         pendingSaveRequested = false;
-        setTimeout(() => saveCurrentCase(true), 400);
+        setTimeout(() => saveCurrentCase(true), 500);
       }
+    }
+  }
+
+  async function signCurrentVersion() {
+    if (!currentSession || !currentCaseId || currentCaseVersion === 0) {
+      alert('⚠️ 請先儲存病歷版本後再進行臨床簽署！');
+      return;
+    }
+    if (currentCaseSignedInfo) {
+      alert('此版本已完成簽署。');
+      return;
+    }
+    if (isDirty) {
+      alert('⚠️ 您尚有未儲存的修改內容，請先點擊「儲存新版本」後再進行簽署。');
+      return;
+    }
+    if (!confirm(`確定要以「${currentSession.email}」身分對目前版本 v${currentCaseVersion} 執行臨床確認簽署嗎？\n\n注意：簽署後本版本將立即鎖定為唯讀，任何後續修改都必須建立新版本並重新簽署。`)) {
+      return;
+    }
+
+    try {
+      const contentHash = await computeContentSha256(collectFullCasePayload());
+      const res = await callBackendApi({
+        action: 'signCaseVersion',
+        caseId: currentCaseId,
+        versionNo: currentCaseVersion,
+        contentHash
+      });
+      currentCaseSignedInfo = res.signInfo;
+      applyLockUiState();
+      alert(`✍️ 臨床簽署完成！\n簽署人：${res.signInfo.signedBy}\n簽署時間：${res.signInfo.signedAt}\n內容雜湊核驗碼：${res.signInfo.contentHash}`);
+    } catch (err) {
+      alert('❌ 簽署失敗：' + err.message);
     }
   }
 
   async function refreshCaseSelector(selectedId = null) {
     if (!currentSession) return;
     const selector = document.getElementById('caseSelector');
+    const keyword = (document.getElementById('caseSearchInput')?.value || '').trim();
     const prevVal = String(selectedId || currentCaseId || selector.value || '').trim();
-    const prevLabel = selector.options[selector.selectedIndex]?.text || '';
 
     try {
-      const res = await callBackendApi({ action: 'listCases' });
-      const rawList = res.cases || res.data || res.records || [];
+      const res = await callBackendApi({ action: 'listCases', page: 1, pageSize: 50, keyword });
+      const rawList = res.cases || [];
 
-      selector.innerHTML = '<option value="">-- 選擇已儲存個案 / 新增空白病歷 --</option>';
-      cachedCasesList = [];
+      selector.innerHTML = '<option value="">-- 選擇已授權個案 / 新增空白病歷 --</option>';
+      cachedCasesList = rawList;
 
       for (const item of rawList) {
-        const itemId = String(item.caseId || item.id || '').trim();
-        if (!itemId) continue;
-
-        let displayName = '未命名個案';
-        const rawEncName = item.encryptedCaseName || item.caseName || '';
-        if (rawEncName) {
-          const dec = await decryptSensitiveObject(rawEncName);
-          if (dec && dec.caseName) {
-            displayName = dec.caseName;
-          }
-        }
-
-        const yr = item.academicYear || '';
-        const sp = item.specialty || '';
-        const metaParts = [yr, sp].filter(Boolean).join(' · ');
-
-        cachedCasesList.push({
-          caseId: itemId,
-          caseName: displayName,
-          academicYear: yr,
-          specialty: sp
-        });
-
         const opt = document.createElement('option');
-        opt.value = itemId;
-        opt.textContent = metaParts ? `${displayName} (${metaParts})` : `${displayName} [${itemId}]`;
+        opt.value = item.caseId;
+        const lockIcon = item.isSigned ? '🔒' : '📝';
+        opt.textContent = `${lockIcon} ${item.displayName} (${item.academicYear || ''} · v${item.versionNo || 1})`;
         selector.appendChild(opt);
       }
 
-      // 防清空保護：若剛存檔的個案因試算表延遲尚未出現在清單中，保留當前選項不被清空
-      if (prevVal && !Array.from(selector.options).some(o => String(o.value) === prevVal)) {
-        const fallbackOpt = document.createElement('option');
-        fallbackOpt.value = prevVal;
-        fallbackOpt.textContent = prevLabel && !prevLabel.startsWith('--') ? prevLabel : `目前個案 (${prevVal})`;
-        selector.appendChild(fallbackOpt);
-      }
-
-      if (prevVal) {
+      if (prevVal && Array.from(selector.options).some(o => o.value === prevVal)) {
         selector.value = prevVal;
-        currentCaseId = prevVal;
       }
     } catch (err) {
       console.error('載入個案清單失敗:', err);
     }
   }
 
-  async function loadSelectedCase() {
+  async function handleCaseSelectorChange() {
     const selector = document.getElementById('caseSelector');
-    const caseId = String(selector.value || '').trim();
+    const nextCaseId = String(selector.value || '').trim();
 
-    if (!caseId) {
-      createNewCase();
+    if (isDirty) {
+      if (!confirm('⚠️ 目前病歷尚有未儲存的變更，切換個案將會捨棄未儲存內容。\n確定要繼續切換嗎？')) {
+        selector.value = currentCaseId;
+        return;
+      }
+    }
+
+    if (!nextCaseId) {
+      createNewCaseInternal();
       return;
     }
 
-    currentCaseId = caseId;
-    setSyncIndicator('saving', '🔓 正在從雲端讀取並解密病歷...');
+    await loadCaseByIdAndVersion(nextCaseId, null);
+  }
 
+  async function loadCaseByIdAndVersion(caseId, versionNo = null) {
+    setSyncIndicator('saving', '🔓 正在驗證權限並從後端解密載入病歷...');
     try {
-      const res = await callBackendApi({ action: 'getCase', caseId });
-      const rec = res.record || res.data || res;
-      const encPayload = rec.encryptedPayload || rec.payload || '';
-      const data = await decryptSensitiveObject(encPayload);
-      if (!data) throw new Error('病歷解密失敗或內容為空');
+      const res = await callBackendApi({ action: 'getCase', caseId, versionNo });
+      const rec = res.record;
+      const data = rec.plainPayload;
+      if (!data) throw { code: 'ERR_SERVER', message: '無法讀取病歷內容' };
 
       isApplyingRemoteData = true;
+      currentCaseId = rec.caseId;
+      currentCaseVersion = rec.versionNo;
+      currentCaseSignedInfo = rec.signInfo ? Object.assign({ retentionExpiryDate: rec.retentionExpiryDate }, rec.signInfo) : null;
 
       if (data.role) {
         document.getElementById('therapistAccountRole').value = data.role;
@@ -3375,8 +4155,21 @@
         updateAllAcademicYears(data.academicYear);
       }
 
+      if (document.querySelector('.sync-consent-checked')) {
+        document.querySelector('.sync-consent-checked').checked = Boolean(data.consent?.checked);
+      }
+      if (document.querySelector('.sync-consent-date')) {
+        document.querySelector('.sync-consent-date').value = data.consent?.date || '';
+      }
+      if (document.querySelector('.sync-consent-signer')) {
+        document.querySelector('.sync-consent-signer').value = data.consent?.signer || '';
+      }
+      if (document.querySelector('.sync-assigned-therapists')) {
+        document.querySelector('.sync-assigned-therapists').value = rec.assignedTherapists || data.assignedTherapists || '';
+      }
+
       document.querySelectorAll('#sec-initial input, #sec-followup input, #sec-closing input').forEach((el, idx) => {
-        if (el.closest('.multi-select-menu') || el.closest('.dynamic-obs-tool-host')) return;
+        if (el.closest('.multi-select-menu') || el.closest('.dynamic-obs-tool-host') || el.type === 'checkbox') return;
         if (data.inputs && data.inputs[idx] !== undefined) el.value = data.inputs[idx];
       });
       document.querySelectorAll('#sec-initial select, #sec-followup select, #sec-closing select').forEach((el, idx) => {
@@ -3386,10 +4179,10 @@
         if (data.multiSelects && data.multiSelects[idx] !== undefined) setMultiSelectValues(el, data.multiSelects[idx]);
       });
       document.querySelectorAll('#sec-initial .inline-editable-text, #sec-followup .inline-editable-text, #sec-closing .inline-editable-text').forEach((el, idx) => {
-        if (data.inlineEditables && data.inlineEditables[idx] !== undefined) el.innerHTML = data.inlineEditables[idx];
+        if (data.inlineEditables && data.inlineEditables[idx] !== undefined) el.textContent = data.inlineEditables[idx];
       });
       document.querySelectorAll('#sec-initial .editable-area, #sec-followup .editable-area, #sec-closing .editable-area').forEach((el, idx) => {
-        if (data.editables && data.editables[idx] !== undefined) el.innerHTML = data.editables[idx];
+        if (data.editables && data.editables[idx] !== undefined) el.textContent = data.editables[idx];
       });
 
       if (data.dynamicHosts) {
@@ -3401,16 +4194,20 @@
         });
       }
 
-      allDailySessions = Array.isArray(data.dailySessions) ? data.dailySessions : [];
+      setActiveDailyList(Array.isArray(data.dailySessions) ? data.dailySessions : []);
       document.getElementById('dailyFilterStart').value = '';
       document.getElementById('dailyFilterEnd').value = '';
       renderDailyPages(null);
 
       setTimeout(() => {
         isApplyingRemoteData = false;
+        isDirty = false;
+        applyLockUiState();
         fitA4PagesToViewport();
-        setSyncIndicator('ok', '🔒 已解密載入完成 (即時自動存檔中)');
-      }, 150);
+        if (!currentCaseSignedInfo) {
+          setSyncIndicator('ok', `🔒 已安全載入 v${currentCaseVersion}`);
+        }
+      }, 120);
     } catch (err) {
       isApplyingRemoteData = false;
       setSyncIndicator('error', '❌ 載入病歷失敗');
@@ -3418,82 +4215,250 @@
     }
   }
 
-  function createNewCase() {
+  function confirmAndCreateNewCase() {
+    if (isDirty) {
+      if (!confirm('⚠️ 目前病歷尚有未儲存的變更，確定要捨棄並建立空白病歷嗎？')) return;
+    }
+    createNewCaseInternal();
+  }
+
+  function createNewCaseInternal() {
     isApplyingRemoteData = true;
     currentCaseId = "";
+    currentCaseVersion = 0;
+    currentCaseSignedInfo = null;
     document.getElementById('caseSelector').value = '';
 
     document.querySelectorAll('#sec-initial input, #sec-followup input, #sec-closing input').forEach(el => {
       if (el.closest('.multi-select-menu') || el.closest('.dynamic-obs-tool-host')) return;
-      el.value = '';
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
     });
     document.querySelectorAll('#sec-initial select, #sec-followup select, #sec-closing select').forEach(el => {
-      if (el.classList.contains('sync-mode')) {
-        el.value = '個別';
-      } else {
-        el.value = '';
-      }
+      el.value = el.classList.contains('sync-mode') ? '個別' : '';
     });
     document.querySelectorAll('.sync-past-therapy').forEach(el => setMultiSelectValues(el, ''));
-    document.querySelectorAll('.sync-freq').forEach(el => el.innerText = '一週一次，每次40分鐘');
+    document.querySelectorAll('.sync-freq').forEach(el => el.textContent = '一週一次，每次40分鐘');
 
     document.querySelectorAll('#sec-initial .editable-area, #sec-followup .editable-area, #sec-closing .editable-area').forEach(el => {
       if (el.classList.contains('default-followup-progress')) {
-        el.innerText = '個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務介入需要。';
+        el.textContent = '個案整體能力經學年大量介入後有明顯提升，但整體能力仍然較不穩定，下學年仍然有服務介入需要。';
       } else {
-        el.innerHTML = '';
+        el.textContent = '';
       }
     });
 
     initDynamicObsToolHosts();
-    allDailySessions = [];
+    dailySessionsByCaseId.set('__NEW_DRAFT__', []);
     renderDailyPages(null);
     initDefaultDates();
 
-    if (currentSession && currentSession.therapistName) {
-      document.querySelectorAll('.sync-therapist').forEach(el => el.value = currentSession.therapistName);
-    }
-
     setTimeout(() => {
       isApplyingRemoteData = false;
+      isDirty = false;
+      applyLockUiState();
       fitA4PagesToViewport();
       setSyncIndicator('ok', '🔒 空白新病歷已就緒');
     }, 100);
   }
 
-  async function deleteSelectedCase() {
-    const selector = document.getElementById('caseSelector');
-    const caseId = String(selector.value || currentCaseId || '').trim();
-    if (!caseId) {
-      alert('請先從下拉選單選擇要刪除的個案！');
+  async function openVersionHistoryModal() {
+    if (!currentCaseId) {
+      alert('請先選擇或儲存一份個案病歷，再檢視歷史版本鏈。');
       return;
     }
-    const label = selector.options[selector.selectedIndex]?.text || caseId;
-    if (!confirm(`確定要永久刪除個案「${label}」的雲端加密病歷嗎？此操作無法復原。`)) return;
+    document.getElementById('versionDiffBox').style.display = 'none';
+    document.getElementById('versionHistoryModal').classList.add('open');
+    const tbody = document.getElementById('versionHistoryTbody');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">正在讀取不可竄改版本鏈...</td></tr>';
 
     try {
-      await callBackendApi({ action: 'deleteCase', caseId });
-      currentCaseId = "";
-      await refreshCaseSelector('');
-      createNewCase();
-      alert('🗑️ 已成功從雲端刪除該個案紀錄。');
+      const res = await callBackendApi({ action: 'listCaseVersions', caseId: currentCaseId });
+      const versions = res.versions || [];
+      tbody.innerHTML = '';
+      versions.forEach(v => {
+        const tr = document.createElement('tr');
+        const signStatus = v.signInfo
+          ? `<span style="color:#15803d;font-weight:bold;">🔒 已簽署 (${escapeHtml(v.signInfo.signedBy)} · ${escapeHtml(v.signInfo.signedAt)})</span>`
+          : '<span style="color:#d97706;">未簽署草稿</span>';
+        tr.innerHTML = `
+          <td><strong>v${v.versionNo}</strong> ${v.isCurrent ? '<span class="sync-tag">現行</span>' : ''}</td>
+          <td>${escapeHtml(v.updatedAt || '')}</td>
+          <td>${escapeHtml(v.updatedBy || '')}</td>
+          <td>${signStatus}</td>
+          <td>${escapeHtml(v.retentionExpiryDate || '—')}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="mini-action-btn" onclick="viewHistoricalVersion(${v.versionNo})">👁️ 檢視</button>
+            <button type="button" class="mini-action-btn" onclick="compareWithCurrentVersion(${v.versionNo})">⚖️ 與現行對照</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     } catch (err) {
-      alert('❌ 刪除失敗：' + err.message);
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">載入失敗：${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
+  async function viewHistoricalVersion(vNo) {
+    closeModal('versionHistoryModal');
+    await loadCaseByIdAndVersion(currentCaseId, vNo);
+    alert(`📜 已載入歷史版本 v${vNo}。\n若需以此版本內容繼續修訂，請點擊「儲存新版本」產生新的版本號（不會覆蓋舊版本）。`);
+  }
+
+  async function compareWithCurrentVersion(targetVNo) {
+    const diffBox = document.getElementById('versionDiffBox');
+    const diffTitle = document.getElementById('versionDiffTitle');
+    const diffContent = document.getElementById('versionDiffContent');
+    diffBox.style.display = 'block';
+    diffTitle.textContent = `⚖️ 版本差異對照：歷史 v${targetVNo} vs 現行畫面白板`;
+    diffContent.textContent = '正在解密並比對欄位差異...';
+
+    try {
+      const res = await callBackendApi({ action: 'getCase', caseId: currentCaseId, versionNo: targetVNo });
+      const oldData = res.record.plainPayload || {};
+      const curData = collectFullCasePayload();
+      const diffs = [];
+
+      if (oldData.caseName !== curData.caseName) diffs.push(`• 個案姓名：[v${targetVNo}] ${oldData.caseName}  →  [現行] ${curData.caseName}`);
+      if (oldData.dob !== curData.dob) diffs.push(`• 出生日期：[v${targetVNo}] ${oldData.dob}  →  [現行] ${curData.dob}`);
+      if (oldData.evalDate !== curData.evalDate) diffs.push(`• 評估日期：[v${targetVNo}] ${oldData.evalDate}  →  [現行] ${curData.evalDate}`);
+
+      const oldEdits = oldData.editables || [];
+      const curEdits = curData.editables || [];
+      const maxLen = Math.max(oldEdits.length, curEdits.length);
+      for (let i = 0; i < maxLen; i++) {
+        if ((oldEdits[i] || '') !== (curEdits[i] || '')) {
+          diffs.push(`• 臨床文字區塊 #${i + 1} 已變更：\n   - [v${targetVNo}]: ${(oldEdits[i] || '(空白)').slice(0, 80)}\n   - [現行]: ${(curEdits[i] || '(空白)').slice(0, 80)}`);
+        }
+      }
+
+      if ((oldData.dailySessions || []).length !== (curData.dailySessions || []).length) {
+        diffs.push(`• 治療日報節數：[v${targetVNo}] ${(oldData.dailySessions || []).length} 節  →  [現行] ${(curData.dailySessions || []).length} 節`);
+      }
+
+      diffContent.textContent = diffs.length > 0 ? diffs.join('\n\n') : '✅ 該版本與目前畫面內容完全一致，無差異。';
+    } catch (err) {
+      diffContent.textContent = '❌ 對照失敗：' + err.message;
+    }
+  }
+
+  async function exportDataSubjectCopy() {
+    if (!currentCaseId) {
+      alert('⚠️ 請先選擇已儲存的個案病歷再匯出副本。');
+      return;
+    }
+    const purpose = prompt('依據第 5/SS/2017 號批示及第 8/2005 號法律，請輸入本次匯出個案副本之用途（將寫入不可竄改審計日誌）：', '當事人/監護人申請查閱個案副本');
+    if (purpose === null) return;
+
+    try {
+      await callBackendApi({
+        action: 'auditExportCopy',
+        caseId: currentCaseId,
+        versionNo: currentCaseVersion,
+        purpose: purpose.trim() || '臨床/當事人副本申請'
+      });
+      const fullCopy = {
+        exportedAt: new Date().toISOString(),
+        exportedBy: currentSession.email,
+        purpose: purpose.trim(),
+        caseId: currentCaseId,
+        versionNo: currentCaseVersion,
+        signedInfo: currentCaseSignedInfo,
+        record: collectFullCasePayload()
+      };
+      const blob = new Blob([JSON.stringify(fullCopy, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MSO_CaseCopy_${currentCaseId}_v${currentCaseVersion}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert('✅ 已完成個案完整副本匯出，並已寫入系統審計軌跡！');
+    } catch (err) {
+      alert('❌ 匯出權限驗證失敗：' + err.message);
+    }
+  }
+
+  async function archiveSelectedCase() {
+    if (!currentSession || currentSession.role !== 'admin') {
+      alert('權限不足：僅系統管理員 (Admin) 可執行病歷歸檔。');
+      return;
+    }
+    const caseId = String(currentCaseId || document.getElementById('caseSelector').value || '').trim();
+    if (!caseId) {
+      alert('請先選擇要歸檔的個案！');
+      return;
+    }
+    const reason = prompt('依據病歷保存規定，病歷不得物理銷毀，僅可執行邏輯歸檔。\n請輸入歸檔原因（必填，將寫入審計日誌）：');
+    if (!reason || !reason.trim()) {
+      alert('⚠️ 必須填寫歸檔原因方可執行。');
+      return;
+    }
+
+    try {
+      await callBackendApi({ action: 'archiveCase', caseId, reason: reason.trim() });
+      await refreshCaseSelector('');
+      createNewCaseInternal();
+      alert('🗄️ 該個案已標記為邏輯歸檔（原始版本鏈與審計軌跡完整保留）。');
+    } catch (err) {
+      alert('❌ 歸檔失敗：' + err.message);
+    }
+  }
+
+  // =========================================================================
+  // 11. XSS 防護、純文字貼上淨化 (H-01 / H-02) 與離開提醒 (I-03)
+  // =========================================================================
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
+  function bindPlainPasteHandlers() {
+    document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      if (el.dataset.pasteBound === '1') return;
+      el.dataset.pasteBound = '1';
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const plain = (e.clipboardData || window.clipboardData).getData('text/plain');
+        if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+          document.execCommand('insertText', false, plain);
+        } else {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount) {
+            sel.deleteFromDocument();
+            sel.getRangeAt(0).insertNode(document.createTextNode(plain));
+          }
+        }
+      });
+    });
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if (isDirty && currentSession) {
+      e.preventDefault();
+      e.returnValue = '您尚有未儲存的病歷變更，確定要離開嗎？';
+    }
+  });
+
   // =========================================================================
-  // 11. 系統初始化與全域自動儲存監聽
+  // 12. 系統初始化
   // =========================================================================
   window.addEventListener('DOMContentLoaded', async () => {
+    document.querySelectorAll('.footer-version-span').forEach(el => {
+      el.textContent = `表格版本︰${SYSTEM_VERSION}`;
+    });
+
+    const savedPrintMode = localStorage.getItem(STORAGE_KEY_PRINT_MODE) || 'multi-page';
+    document.getElementById('printModeSelect').value = savedPrintMode;
+    document.body.classList.remove('print-fit-single', 'print-multi-page');
+    document.body.classList.add('print-' + savedPrintMode);
+
     const autoYear = getCurrentAcademicYear();
     document.getElementById('academicYearControl').value = autoYear;
     updateAllAcademicYears(autoYear);
@@ -3501,26 +4466,30 @@
     initDynamicObsToolHosts();
     initDefaultDates();
     renderDailyPages(null);
+    bindPlainPasteHandlers();
     fitA4PagesToViewport();
 
-    document.querySelector('.workspace').addEventListener('input', (e) => {
-      if (isApplyingRemoteData) return;
+    document.querySelector('.workspace').addEventListener('input', () => {
+      if (isApplyingRemoteData || currentCaseSignedInfo) return;
+      isDirty = true;
       scheduleAutoSave();
     });
-    document.querySelector('.workspace').addEventListener('change', (e) => {
-      if (isApplyingRemoteData) return;
+    document.querySelector('.workspace').addEventListener('change', () => {
+      if (isApplyingRemoteData || currentCaseSignedInfo) return;
+      isDirty = true;
       scheduleAutoSave();
     });
 
-    const savedSessionRaw = sessionStorage.getItem(STORAGE_KEY_SESSION);
+    const savedSessionRaw = sessionStorage.getItem(STORAGE_KEY_SESSION_TOKEN);
     if (savedSessionRaw) {
       try {
-        currentSession = JSON.parse(savedSessionRaw);
-        if (currentSession && currentSession.email && currentSession.password) {
+        const parsed = JSON.parse(savedSessionRaw);
+        if (parsed && parsed.email && parsed.token) {
+          currentSession = parsed;
           await applyLoggedInSession();
         }
       } catch (e) {
-        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+        sessionStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
       }
     }
   });
