@@ -1197,10 +1197,15 @@
 
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;text-align:center;">
       <button type="button" class="mini-action-btn" onclick="toggleBackendUrlConfig()">⚙️ 設定 Google Sheets 後端連線 URL</button>
-      <div id="backendUrlBox" style="display:none;margin-top:10px;text-align:left;">
-        <label style="font-size:12px;color:#475569;font-weight:bold;">Google Apps Script Web App URL：</label>
+      <div id="backendUrlBox" style="display:none;margin-top:10px;text-align:left;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #cbd5e1;">
+        <label style="font-size:12px;color:#334155;font-weight:bold;">Google Apps Script Web App URL（須以 /exec 結尾）：</label>
         <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;margin-top:4px;">
-        <button type="button" class="btn btn-secondary" style="width:100%;margin-top:6px;padding:5px;font-size:12px;" onclick="saveBackendUrl()">儲存後端網址</button>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;padding:5px;font-size:12px;" onclick="saveBackendUrl()">💾 儲存網址</button>
+          <button type="button" class="btn btn-secondary" style="flex:1;padding:5px;font-size:12px;" onclick="testBackendConnection()">🧪 測試連線</button>
+          <button type="button" class="btn btn-secondary" style="padding:5px 8px;font-size:12px;" onclick="resetBackendUrl()" title="恢復內建預設部署網址">↩️ 預設</button>
+        </div>
+        <div id="backendTestStatus" style="font-size:11.5px;margin-top:6px;color:#475569;display:none;"></div>
       </div>
     </div>
   </div>
@@ -2101,8 +2106,14 @@
   function toggleBackendUrlConfig() {
     const box = document.getElementById('backendUrlBox');
     const inp = document.getElementById('gasUrlInput');
+    const statusEl = document.getElementById('backendTestStatus');
     inp.value = getGasUrl();
+    if (statusEl) statusEl.style.display = 'none';
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function validateGasWebAppUrl(url) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(String(url || '').trim());
   }
 
   function saveBackendUrl() {
@@ -2111,13 +2122,58 @@
       alert('請輸入有效的 Google Apps Script Web App 網址！');
       return;
     }
+    if (!validateGasWebAppUrl(val)) {
+      alert('⚠️ 網址格式不正確！請確認網址以 https://script.google.com/macros/s/ 開頭並以 /exec 結尾（勿使用 /dev 測試網址）。');
+      return;
+    }
     localStorage.setItem(STORAGE_KEY_GAS_URL, val);
     alert('✅ Google Sheets 後端網址已儲存！');
     document.getElementById('backendUrlBox').style.display = 'none';
   }
 
+  function resetBackendUrl() {
+    localStorage.removeItem(STORAGE_KEY_GAS_URL);
+    document.getElementById('gasUrlInput').value = DEFAULT_GAS_WEBAPP_URL;
+    const statusEl = document.getElementById('backendTestStatus');
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#0f766e';
+      statusEl.textContent = '↩️ 已恢復為系統內建預設後端部署網址。';
+    }
+  }
+
+  async function testBackendConnection() {
+    const val = document.getElementById('gasUrlInput').value.trim();
+    const statusEl = document.getElementById('backendTestStatus');
+    statusEl.style.display = 'block';
+    if (!validateGasWebAppUrl(val)) {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = '❌ 網址格式不符：須為 https://script.google.com/macros/s/.../exec';
+      return;
+    }
+    statusEl.style.color = '#475569';
+    statusEl.textContent = '⏳ 正在測試連線至 Google Apps Script 後端...';
+    try {
+      const resp = await fetch(val, { method: 'GET' });
+      const data = await resp.json();
+      if (data && data.ok) {
+        statusEl.style.color = '#15803d';
+        statusEl.textContent = `✅ 連線成功！後端服務：${data.service || 'MSO EMR Backend'}`;
+      } else {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = '⚠️ 伺服器有回應但狀態異常，請檢查 Apps Script 程式碼。';
+      }
+    } catch (e) {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = '❌ 連線失敗：請確認 Apps Script 部署權限「誰可以存取」已設為「所有人」，且網址正確。';
+    }
+  }
+
   // B-01: 前端計算加鹽 SHA-256 密碼雜湊 (密碼原文不離開瀏覽器)
   async function computeClientPasswordHash(email, plainPassword) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw { code: 'ERR_VALID', message: '目前瀏覽器環境不支援 Web Crypto 加密（請透過 https:// 或 http://localhost 開啟，勿使用不安全的 HTTP 區域網路位址）。' };
+    }
     const normalizedEmail = String(email || '').trim().toLowerCase();
     const raw = `MSO_CLIENT_AUTH_SALT_V3::${normalizedEmail}::${plainPassword}`;
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
@@ -2125,13 +2181,19 @@
   }
 
   async function computeContentSha256(obj) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw { code: 'ERR_VALID', message: '目前瀏覽器環境不支援 Web Crypto 雜湊運算。' };
+    }
     const json = JSON.stringify(obj);
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(json));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
   }
 
   // H-05 / I-04: 統一安全 API 呼叫與錯誤代碼對照
-  function mapSafeErrorMessage(errCode, fallbackMsg) {
+  function mapSafeErrorMessage(errCode, fallbackMsg, action) {
+    if (errCode === 'ERR_AUTH' && action === 'login') {
+      return fallbackMsg || '帳號或密碼不正確，請重新確認後再試。';
+    }
     const map = {
       'ERR_AUTH': '登入憑證無效或工作階段已逾時，請重新登入。',
       'ERR_LOCKED': '帳號因連續登入失敗已暫時鎖定 15 分鐘，請稍後再試。',
@@ -2141,7 +2203,7 @@
       'ERR_SIGNED_LOCKED': '此版本已完成臨床簽署並鎖定唯讀；請儲存為新版本後再行修改。',
       'ERR_CONFLICT': '版本衝突：其他治療師剛更新了此個案資料，請先重新載入最新版本。',
       'ERR_VALID': fallbackMsg || '輸入資料格式或必填欄位驗證未通過。',
-      'ERR_NET': '無法連線至雲端伺服器，資料已暫存於本機安全記憶體，請檢查網路後重試。'
+      'ERR_NET': fallbackMsg || '無法連線至雲端伺服器，資料已暫存於本機安全記憶體，請檢查網路後重試。'
     };
     return map[errCode] || fallbackMsg || '系統處理發生異常，請稍後再試。';
   }
@@ -2164,17 +2226,27 @@
       });
     } catch (netErr) {
       logClientDiagnostic('ERR_NET', payload.action || 'unknown');
-      throw { code: 'ERR_NET', message: mapSafeErrorMessage('ERR_NET') };
+      throw { code: 'ERR_NET', message: mapSafeErrorMessage('ERR_NET', null, payload.action) };
     }
 
-    const result = await resp.json();
+    let result;
+    try {
+      result = await resp.json();
+    } catch (parseErr) {
+      logClientDiagnostic('ERR_NET_PARSE', payload.action || 'unknown');
+      throw {
+        code: 'ERR_NET',
+        message: '後端回應格式異常（非 JSON）：請檢查 Google Apps Script 部署設定中「誰可以存取」是否設為「所有人」，且連線網址以 /exec 結尾。'
+      };
+    }
+
     if (!result.ok) {
       const code = result.code || 'ERR_SERVER';
       logClientDiagnostic(code, payload.action || 'unknown');
-      if (code === 'ERR_AUTH') {
+      if (code === 'ERR_AUTH' && payload.action !== 'login') {
         forceExpireSession('工作階段已逾時或被登出，請重新登入。');
       }
-      throw { code, message: mapSafeErrorMessage(code, result.error) };
+      throw { code, message: mapSafeErrorMessage(code, result.error, payload.action) };
     }
     if (currentSession) {
       currentSession.lastActivityAt = Date.now();
